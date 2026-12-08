@@ -76,7 +76,7 @@
     const url = new URL(location.href);
     url.searchParams.set('studio', '1');
     url.hash = 'virtualStudio';
-    if (url.href === location.href) location.reload();
+    if (url.search === location.search) location.reload();
     else location.replace(url.href);
   }
   let release = () => {};
