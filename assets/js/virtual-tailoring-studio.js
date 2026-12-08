@@ -3,6 +3,8 @@
   const mount = document.getElementById('timzy3d');
   if (!mount) return;
   const preview = document.getElementById('senator3dPreview');
+  // Retry links preserve the user's selected material and reopen the fitting room.
+  if (preview && new URLSearchParams(location.search).get('studio') === '1') preview.open = true;
   if (preview && !preview.open) {
     await new Promise(resolve => {
       function onToggle() {
@@ -33,7 +35,8 @@
   const storageKey = 'timzy-virtual-look';
   const saveButton = document.getElementById('studioSave');
   const viewButtons = Array.from(document.querySelectorAll('[data-studio-view]'));
-  const interactiveFields = [...Object.values(controls), ...viewButtons, saveButton];
+  const zoomButtons = Array.from(document.querySelectorAll('[data-studio-zoom]'));
+  const interactiveFields = [...Object.values(controls), ...viewButtons, ...zoomButtons, saveButton];
   interactiveFields.forEach(field => { field.disabled = true; });
   mount.setAttribute('aria-busy', 'true');
 
@@ -59,27 +62,54 @@
 
   const unavailable = 'The 3D preview is unavailable. You can still browse the catalogue below.';
   let stage = 'Loading 3D libraries';
+  function showStage(next) {
+    stage = next;
+    status.textContent = next + '…';
+  }
+  function withDeadline(promise, ms, label) {
+    let timer;
+    return Promise.race([promise, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(label + ' timed out')), ms);
+    })]).finally(() => clearTimeout(timer));
+  }
+  function retryStudio() {
+    const url = new URL(location.href);
+    url.searchParams.set('studio', '1');
+    url.hash = 'virtualStudio';
+    if (url.search === location.search) location.reload();
+    else location.replace(url.href);
+  }
+  let release = () => {};
   try {
-    const [THREE, { GLTFLoader }] = await Promise.all([
+    showStage(stage);
+    const [THREE, { GLTFLoader }] = await withDeadline(Promise.all([
       import('three'),
       import('https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/loaders/GLTFLoader.js'),
-    ]);
+    ]), 20000, '3D libraries');
     const loader = new GLTFLoader();
     async function loadModel(file) {
       const url = new URL('../models/' + file, import.meta.url);
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('Model unavailable: ' + response.status);
-      const data = await response.arrayBuffer();
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 30000);
+      let data;
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error('Model unavailable: ' + response.status);
+        data = await response.arrayBuffer();
+      } catch (error) {
+        if (controller.signal.aborted) throw new Error('Model download timed out');
+        throw error;
+      } finally { clearTimeout(timer); }
       if (data.byteLength < 20) throw new Error('Incomplete GLB: ' + file);
       const header = new DataView(data);
       if (header.getUint32(0, true) !== 0x46546c67 ||
           header.getUint32(4, true) !== 2 || header.getUint32(8, true) !== data.byteLength) {
         throw new Error('Invalid GLB header: ' + file);
       }
-      return (await loader.parseAsync(data, new URL('.', url).href)).scene;
+      return (await withDeadline(loader.parseAsync(data, new URL('.', url).href), 20000, 'Model processing')).scene;
     }
 
-    stage = 'Loading male avatar';
+    showStage('Loading male avatar');
     const avatar = await loadModel('timzy-male-avatar.glb?v=2');
     // The skinned meshes need current world matrices before measuring the posed avatar.
     avatar.updateMatrixWorld(true);
@@ -113,7 +143,7 @@
     scene.add(light);
 
     const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
-    stage = 'Initializing WebGL';
+    showStage('Initializing WebGL');
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
     catch { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'low-power' }); }
@@ -122,11 +152,34 @@
     let previousWidth = 0, previousHeight = 0, previousRatio = 0;
     let frame = null;
     let contextLost = false;
+    let zoom = 1;
+    let failed = false;
+    let observer;
+    const listeners = new AbortController();
+    release = () => {
+      failed = true;
+      listeners.abort();
+      observer?.disconnect();
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      const geometries = new Set(), materials = new Set(), textures = new Set();
+      scene.traverse(object => {
+        if (object.geometry) geometries.add(object.geometry);
+        for (const material of [object.material].flat().filter(Boolean)) {
+          materials.add(material);
+          for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+        }
+      });
+      textures.forEach(texture => texture.dispose());
+      materials.forEach(material => material.dispose());
+      geometries.forEach(geometry => geometry.dispose());
+      renderer.dispose();
+    };
     renderer.domElement.setAttribute('aria-label', 'Rotatable 3D outfit preview');
     mount.appendChild(renderer.domElement);
 
     function render() {
-      if (frame !== null || contextLost || (preview && !preview.open)) return;
+      if (failed || frame !== null || contextLost || (preview && !preview.open)) return;
       frame = requestAnimationFrame(() => {
         frame = null;
         if (!contextLost && (!preview || preview.open)) renderer.render(scene, camera);
@@ -135,11 +188,12 @@
     function resize() {
       const width = mount.clientWidth;
       const height = mount.clientHeight;
-      if (!width || !height) return;
+      if (failed || !width || !height) return;
       camera.aspect = width / height;
       const halfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const halfWidth = Math.hypot(size.x * root.scale.x, size.z * root.scale.z) / 2;
       const distance = Math.max(size.y / 2, halfWidth / camera.aspect) * 1.2 / halfFov + halfWidth;
+      camera.zoom = zoom;
       camera.position.set(0, size.y / 2, distance);
       camera.lookAt(0, size.y / 2, 0);
       camera.updateProjectionMatrix();
@@ -153,14 +207,25 @@
       }
       render();
     }
-    new ResizeObserver(resize).observe(mount);
+    if (typeof ResizeObserver === 'function') {
+      observer = new ResizeObserver(resize);
+      observer.observe(mount);
+    } else window.addEventListener('resize', resize, { signal: listeners.signal });
+    preview?.addEventListener('toggle', resize, { signal: listeners.signal });
     resize();
 
     document.querySelectorAll('[data-studio-view]').forEach(button => {
       button.addEventListener('click', () => {
         root.rotation.y = Number(button.dataset.studioView);
         render();
-      });
+      }, { signal: listeners.signal });
+    });
+    zoomButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.dataset.studioZoom === 'reset') { zoom = 1; root.rotation.y = 0; }
+        else zoom = Math.max(1, Math.min(1.8, zoom + Number(button.dataset.studioZoom)));
+        resize();
+      }, { signal: listeners.signal });
     });
 
     const canvas = renderer.domElement;
@@ -192,8 +257,9 @@
       if (event.pointerId === pointer) pointer = null;
     });
 
-    stage = 'Loading wardrobe model';
+    showStage('Loading wardrobe model');
     const wardrobe = await loadModel('timzy-wardrobe.glb');
+    model.add(wardrobe);
     const longTop = wardrobe.getObjectByName('LongTunic');
     const shortTop = wardrobe.getObjectByName('ShortTunic');
     const trousers = wardrobe.getObjectByName('Trousers');
@@ -237,22 +303,24 @@
       }
       resize();
     }
-    model.add(wardrobe);
     root.visible = true;
     for (const field of Object.values(controls)) field.addEventListener('change', applyLook);
-    stage = 'Applying outfit';
+    showStage('Applying outfit');
     applyLook();
     interactiveFields.forEach(field => { field.disabled = false; });
     controls.neckline.disabled = true;
     status.textContent = '3D wardrobe ready. Custom necklines temporarily unavailable.';
   } catch (error) {
     console.error('Timzy wardrobe initialization failed:', error);
+    release();
+    interactiveFields.forEach(field => { field.disabled = true; });
     mount.replaceChildren();
-    status.textContent = unavailable + ' (' + stage + ': ' + String(error?.message || error).slice(0,180) + ')';
+    status.textContent = unavailable + ' (' + stage + ').';
     const retry = document.createElement('button');
     retry.type = 'button';
     retry.textContent = 'Retry 3D preview';
-    retry.addEventListener('click', () => location.reload());
+    retry.className = 'btn btn-outline';
+    retry.addEventListener('click', retryStudio);
     mount.appendChild(retry);
   } finally {
     mount.setAttribute('aria-busy', 'false');
