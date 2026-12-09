@@ -89,3 +89,17 @@ assert.doesNotMatch(admin, /storefront-ui\.(?:js|css)/,
   'Private admin design stays separate from storefront');
 
 console.log('PASS: Timzy shared public UI, consistent header and cart, preserved features.');
+
+// Studio entry and recovery are discoverable on mobile; visual WebGL testing is separate.
+const studio = read('assets/js/virtual-tailoring-studio.js');
+assert.ok(read('index.html').includes('build-your-look.html?studio=1#virtualStudio'));
+assert.equal((builder.match(/id="studioStatus"/g)||[]).length, 1);
+assert.equal((builder.match(/class="studio-field"/g)||[]).length, 8);
+assert.ok(builder.indexOf('id="studioStatus"') < builder.indexOf('<h3>Build an outfit</h3>'));
+assert.ok(builder.includes('id="studioRetry" hidden'));
+assert.ok(studio.includes("location.hash === '#virtualStudio'"));
+assert.ok(studio.includes("window.addEventListener('hashchange', openFromLink)"));
+assert.ok(studio.includes('retry.hidden = false'));
+assert.ok(studio.includes('retry.hidden = true'));
+assert.ok(studio.includes('controls.neckline.disabled = true'));
+console.log('PASS: Studio entry, accessible feedback and recovery markup.');
