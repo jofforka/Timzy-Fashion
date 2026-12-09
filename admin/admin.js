@@ -751,6 +751,46 @@
     } finally { URL.revokeObjectURL(url); }
   }
 
+  async function prepareHostedOutfits() {
+    if (state.role !== "admin") return;
+    const button = $("#prepareHostedOutfits"), status = $("#outfitImportStatus");
+    if (button.disabled) return;
+    button.disabled = true;
+    const session = state.session;
+    const check = () => { if (state.role !== "admin" || state.session !== session) throw Error("Admin session changed."); };
+    const rows = [
+      ["Heritage Isi Agu","Outfits","Black and gold","Isi Agu velvet; plain black trousers"],
+      ["Charcoal Executive Suit","Outfits","Charcoal","Luxury Wool (proposed)"],
+      ["Midnight Navy Senator","Senator","Navy","TR Superfine Navy Blue"],
+      ["Burgundy Signature Senator","Senator","Burgundy","TR Superfine Dark Burgundy"],
+      ["Slate Blue Senator","Senator","Slate blue","Supplier slate blue sample"],
+      ["Chocolate Signature Senator","Senator","Chocolate brown","TR Superfine Coffee Brown"]
+    ];
+    try {
+      const entries = rows.map(([name,category,color,fabricType],i) => {
+        const sku = "TF-CONCEPT-"+String(i+1).padStart(3,"0");
+        return {name,category,color,fabricType,sku,id:sku.toLowerCase(),url:new URL("../assets/img/outfit-concepts/"+sku+".webp",location.href).href};
+      });
+      for (const row of entries) {
+        const response = await fetch(row.url,{method:"HEAD",cache:"no-cache"});
+        if (!response.ok || !String(response.headers.get("content-type")).startsWith("image/")) throw Error("Hosted image not available: "+row.sku);
+      }
+      check();
+      if (!confirm("Prepare six outfit drafts with no prices? Existing IDs will be skipped.")) return;
+      let created=0, skipped=0;
+      for (const row of entries) {
+        check();
+        const ref=fb.db.collection(collections.products).doc(row.id);
+        const stamp=firebase.firestore.FieldValue.serverTimestamp();
+        const product={name:row.name,sku:row.sku,category:row.category,storeSection:"outfits",productType:"Custom Sewing",status:"Draft",price:null,salePrice:null,stockOnHand:null,sizes:"Custom",color:row.color,fabricType:row.fabricType,materialProductId:"",measurementRequired:true,description:"Made-to-measure "+row.name+". AI design preview; fabric match and availability subject to confirmation.",images:[row.url],image1:row.url,variants:[],featured:false,badge:"",tags:"Made to measure",createdAt:stamp,updatedAt:stamp};
+        const added=await fb.db.runTransaction(async tx=>{check();const existing=await tx.get(ref);if(existing.exists)return false;check();tx.set(ref,product);return true;});
+        if(added)created++;else skipped++;
+      }
+      status.textContent=created+" drafts created; "+skipped+" existing skipped. Enter prices before publishing.";
+    } catch(error) { status.textContent="Preparation stopped: "+error.message; }
+    finally {button.disabled=false;if(state.role==="admin"&&state.session===session){try{await loadProducts();renderAll();}catch{toast("Reload products to see saved drafts.");}}}
+  }
+
   async function importOutfitDrafts(files) {
     if (state.role !== "admin") return;
     const button = $("#importOutfitsBtn"), status = $("#outfitImportStatus");
@@ -1031,6 +1071,7 @@
 
     $("#quickAddProduct").addEventListener("click", openNewProduct);
     $("#addProductBtn").addEventListener("click", openNewProduct);
+    $("#prepareHostedOutfits").addEventListener("click", prepareHostedOutfits);
     $("#importOutfitsBtn").addEventListener("click", () => { if (state.role === "admin") $("#outfitImportFiles").click(); });
     $("#outfitImportFiles").addEventListener("change", event => { const files = Array.from(event.target.files); event.target.value = ""; if (files.length) importOutfitDrafts(files); });
     $("#closeProductModal").addEventListener("click", closeEditor);
