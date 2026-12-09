@@ -732,6 +732,25 @@
     renderAll();
   }
 
+  async function normalizeOutfitImage(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      await new Promise((resolve,reject) => { img.onload = resolve; img.onerror = () => reject(Error("Cannot decode " + file.name)); img.src = url; });
+      const scale = Math.min(1,1600 / Math.max(img.naturalWidth,img.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1,Math.round(img.naturalWidth*scale));
+      canvas.height = Math.max(1,Math.round(img.naturalHeight*scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw Error("Image conversion unavailable.");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve,"image/jpeg",0.9));
+      if (!blob || blob.type !== "image/jpeg") throw Error("JPEG conversion failed.");
+      return new File([blob],file.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg"});
+    } finally { URL.revokeObjectURL(url); }
+  }
+
   async function importOutfitDrafts(files) {
     if (state.role !== "admin") return;
     const button = $("#importOutfitsBtn"), status = $("#outfitImportStatus");
@@ -762,12 +781,18 @@
         status.textContent = "Importing " + row.name + "… (" + created + " created, " + skipped + " skipped)";
         const ref = fb.db.collection(collections.products).doc(row.id);
         if ((await ref.get({source:"server"})).exists) { skipped++; continue; }
-        const base64 = await fileToBase64(file);
+        const uploadFile = await normalizeOutfitImage(file);
+        const base64 = await fileToBase64(uploadFile);
         checkSession();
-        const response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"uploadProductImage",token,productId:row.id,category:row.category,fileName:file.name,mimeType:file.type,base64})});
+        const response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"uploadProductImage",token,productId:row.id,category:row.category,fileName:uploadFile.name,mimeType:uploadFile.type,base64})});
         if (!response.ok) throw Error("Image upload failed for " + row.name);
         const result = await response.json();
-        if (!result.ok || typeof result.url !== "string" || !/^https:\/\//i.test(result.url)) throw Error("Invalid image upload response for " + row.name);
+        if (!result.ok) {
+          const detail = String(result.error || result.message || "").toLowerCase();
+          const reason = /token|unauthor|permission|forbidden/.test(detail) ? "Upload authorization rejected; check admin upload settings" : /mime|format|type|extension/.test(detail) ? "Storage rejected the image format" : /quota|limit|size/.test(detail) ? "Storage quota or size limit" : "Storage service rejected the upload";
+          throw Error(reason + " for " + row.name);
+        }
+        if (typeof result.url !== "string" || !/^https:\/\//i.test(result.url)) throw Error("Storage returned no valid HTTPS image URL for " + row.name);
         checkSession();
         const stamp = firebase.firestore.FieldValue.serverTimestamp();
         const product = {name:row.name.trim(),sku:String(row.sku || row.id).slice(0,100),category:row.category,productType:"Custom Sewing",status:"Draft",price:null,salePrice:null,stockOnHand:null,sizes:"Custom",color:String(row.color || "").slice(0,100),fabricType:String(row.fabricType || "").slice(0,300),materialProductId:"",measurementRequired:true,description:String(row.description || "").slice(0,2000),imageSource:"AI design preview; fabric match subject to confirmation",images:[result.url],image1:result.url,variants:[],featured:false,badge:"",tags:"Made to measure",createdAt:stamp,updatedAt:stamp};
