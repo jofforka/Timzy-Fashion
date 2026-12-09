@@ -1133,6 +1133,18 @@
     });
     $("#deleteProductBtn").addEventListener("click", () => deleteProduct().catch(error => toast(error.message)));
     $("#imageUploadInput").addEventListener("change", event => handleImageFiles(event.target.files));
+    $("#addHostedMaterialImage").addEventListener("click", () => {
+      if (state.role !== "admin") return;
+      const input = $("#hostedMaterialImage");
+      const path = input.value.trim();
+      if (!/^assets\/img\/materials\/[a-z0-9][a-z0-9-]*\.(?:jpg|jpeg|png|webp)$/i.test(path)) {
+        return toast("Enter an image path under assets/img/materials/.");
+      }
+      if (state.replaceAll) return toast("Reopen the editor before adding a hosted image.");
+      if (!state.images.includes(path)) state.images.push(path);
+      input.value = "";
+      renderImagePreviews();
+    });
     $("#replaceAllImages").addEventListener("click", () => {
       state.replaceAll = true;
       state.images = [];
