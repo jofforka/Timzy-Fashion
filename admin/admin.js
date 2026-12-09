@@ -677,6 +677,7 @@
       return toast("Complete the required product fields.");
     }
 
+    if (placement.sectionOf(product) === "outfits" && product.status === "Published" && !(product.price > 0)) return toast("Enter a positive selling price before publishing an outfit.");
     const stockInput = $("#productForm").elements.stockOnHand.value;
     product.stockOnHand = product.variants.length ? (product.variants.every(v=>Number.isSafeInteger(v.stockOnHand)) ? product.variants.reduce((sum,v)=>sum+v.stockOnHand,0) : null) : stockInput === "" ? null : Number(stockInput);
     if (product.stockOnHand !== null && (!Number.isSafeInteger(product.stockOnHand) || product.stockOnHand < 0)) return toast("Enter a valid stock quantity.");
@@ -729,6 +730,57 @@
     closeEditor();
     await loadProducts();
     renderAll();
+  }
+
+  async function importOutfitDrafts(files) {
+    if (state.role !== "admin") return;
+    const button = $("#importOutfitsBtn"), status = $("#outfitImportStatus");
+    if (button.disabled) return;
+    button.disabled = true;
+    const session = state.session;
+    const checkSession = () => { if (state.role !== "admin" || session !== state.session) throw Error("Admin session changed."); };
+    try {
+      const manifest = files.find(f => f.name === "products.json");
+      if (!manifest || manifest.size > 200000) throw Error("Select the extracted products.json and its outfit images together.");
+      const rows = JSON.parse(await manifest.text());
+      if (!Array.isArray(rows) || !rows.length || rows.length > 50) throw Error("Import 1–50 outfits at a time.");
+      const ids = new Set();
+      const entries = rows.map(row => {
+        if (!row || !/^tf-concept-[a-z0-9-]{1,60}$/.test(row.id) || ids.has(row.id) || typeof row.name !== "string" || !row.name.trim() || row.name.length > 150 || !["Senator","Agbada","Outfits","Clothing"].includes(row.category)) throw Error("Invalid or duplicate outfit record.");
+        ids.add(row.id);
+        const file = files.find(f => f.name === row.imageFile);
+        if (!file || !["image/webp","image/jpeg","image/png"].includes(file.type) || file.size > 5000000) throw Error("Missing or invalid image for " + row.name);
+        return {row,file};
+      });
+      if (!confirm("Import " + entries.length + " outfit drafts? Existing product IDs will be skipped.")) return;
+      const endpoint = String(state.settings.googleDriveUploadUrl || cfg.googleDriveUploadUrl || "").trim();
+      const token = String(state.settings.googleDriveUploadToken || cfg.googleDriveUploadToken || "").trim();
+      if (!endpoint) throw Error("Google Drive upload is not configured.");
+      let created = 0, skipped = 0;
+      for (const {row,file} of entries) {
+        checkSession();
+        status.textContent = "Importing " + row.name + "… (" + created + " created, " + skipped + " skipped)";
+        const ref = fb.db.collection(collections.products).doc(row.id);
+        if ((await ref.get({source:"server"})).exists) { skipped++; continue; }
+        const base64 = await fileToBase64(file);
+        checkSession();
+        const response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"uploadProductImage",token,productId:row.id,category:row.category,fileName:file.name,mimeType:file.type,base64})});
+        if (!response.ok) throw Error("Image upload failed for " + row.name);
+        const result = await response.json();
+        if (!result.ok || typeof result.url !== "string" || !/^https:\/\//i.test(result.url)) throw Error("Invalid image upload response for " + row.name);
+        checkSession();
+        const stamp = firebase.firestore.FieldValue.serverTimestamp();
+        const product = {name:row.name.trim(),sku:String(row.sku || row.id).slice(0,100),category:row.category,productType:"Custom Sewing",status:"Draft",price:null,salePrice:null,stockOnHand:null,sizes:"Custom",color:String(row.color || "").slice(0,100),fabricType:String(row.fabricType || "").slice(0,300),materialProductId:"",measurementRequired:true,description:String(row.description || "").slice(0,2000),imageSource:"AI design preview; fabric match subject to confirmation",images:[result.url],image1:result.url,variants:[],featured:false,badge:"",tags:"Made to measure",createdAt:stamp,updatedAt:stamp};
+        const added = await fb.db.runTransaction(async tx => { checkSession(); const existing = await tx.get(ref); if(existing.exists) return false; tx.set(ref,product); return true; });
+        if (added) created++; else skipped++;
+      }
+      status.textContent = "Import complete: " + created + " drafts created, " + skipped + " existing skipped. Add prices before publishing.";
+    } catch (error) {
+      status.textContent = "Import stopped: " + error.message + ". Previously saved drafts are retained; retry skips existing IDs.";
+    } finally {
+      button.disabled = false;
+      if (state.role === "admin" && session === state.session) { try { await loadProducts(); renderAll(); } catch { toast("Reload products to see saved drafts."); } }
+    }
   }
 
   async function deleteProduct() {
@@ -954,6 +1006,8 @@
 
     $("#quickAddProduct").addEventListener("click", openNewProduct);
     $("#addProductBtn").addEventListener("click", openNewProduct);
+    $("#importOutfitsBtn").addEventListener("click", () => { if (state.role === "admin") $("#outfitImportFiles").click(); });
+    $("#outfitImportFiles").addEventListener("change", event => { const files = Array.from(event.target.files); event.target.value = ""; if (files.length) importOutfitDrafts(files); });
     $("#closeProductModal").addEventListener("click", closeEditor);
     $("#cancelProductBtn").addEventListener("click", closeEditor);
     $("#seedFabricDrafts")?.addEventListener("click", async () => {
