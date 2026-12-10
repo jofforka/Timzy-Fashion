@@ -4,7 +4,15 @@
   if (!mount) return;
   const preview = document.getElementById('senator3dPreview');
   // Retry links preserve the user's selected material and reopen the fitting room.
-  if (preview && new URLSearchParams(location.search).get('studio') === '1') preview.open = true;
+  function openFromLink() {
+    if (preview && (new URLSearchParams(location.search).get('studio') === '1' ||
+        location.hash === '#virtualStudio')) preview.open = true;
+  }
+  openFromLink();
+  window.addEventListener('hashchange', openFromLink);
+  document.querySelectorAll('a[href="#virtualStudio"]').forEach(link => {
+    link.addEventListener('click', () => { if (preview) preview.open = true; });
+  });
   if (preview && !preview.open) {
     await new Promise(resolve => {
       function onToggle() {
@@ -17,6 +25,7 @@
   }
 
   const status = document.getElementById('studioStatus');
+  const retry = document.getElementById('studioRetry');
   const controls = {
     build: document.getElementById('studioBuild'),
     top: document.getElementById('studioOutfit'),
@@ -79,6 +88,7 @@
     if (url.search === location.search) location.reload();
     else location.replace(url.href);
   }
+  retry.addEventListener('click', retryStudio);
   let release = () => {};
   try {
     showStage(stage);
@@ -232,11 +242,13 @@
     canvas.addEventListener('webglcontextlost', event => {
       event.preventDefault();
       contextLost = true;
-      status.textContent = '3D graphics interrupted. Waiting for recovery…';
+      status.textContent = '3D graphics interrupted. Retry the preview if it does not recover automatically.';
+      retry.hidden = false;
     });
     canvas.addEventListener('webglcontextrestored', () => {
       contextLost = false;
-      status.textContent = root.visible ? '3D wardrobe ready.' : 'Loading interactive preview…';
+      retry.hidden = true;
+      status.textContent = root.visible ? '3D wardrobe ready. Custom necklines temporarily unavailable.' : 'Loading interactive preview…';
       resize();
     });
     let pointer = null;
@@ -309,19 +321,14 @@
     applyLook();
     interactiveFields.forEach(field => { field.disabled = false; });
     controls.neckline.disabled = true;
-    status.textContent = '3D wardrobe ready. Custom necklines temporarily unavailable.';
+    status.textContent = contextLost ? '3D graphics interrupted. Retry the preview if it does not recover automatically.' : '3D wardrobe ready. Custom necklines temporarily unavailable.';
   } catch (error) {
     console.error('Timzy wardrobe initialization failed:', error);
     release();
     interactiveFields.forEach(field => { field.disabled = true; });
     mount.replaceChildren();
     status.textContent = unavailable + ' (' + stage + ').';
-    const retry = document.createElement('button');
-    retry.type = 'button';
-    retry.textContent = 'Retry 3D preview';
-    retry.className = 'btn btn-outline';
-    retry.addEventListener('click', retryStudio);
-    mount.appendChild(retry);
+    retry.hidden = false;
   } finally {
     mount.setAttribute('aria-busy', 'false');
   }
