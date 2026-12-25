@@ -167,6 +167,37 @@ const {doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,writ
  assert.deepEqual(await research.createOnly(args),{created:0,skipped:12});
  console.log('PASS: Research draft import under live-equivalent rules, no overwrite, no unprivileged read/publish, idempotency.');
 
+ // Exact existing bespoke design publication uses real Firestore transactions and owner rules.
+ const outfitPublication=require('../../admin/outfit-concept-publication.js');
+ const testOutfits=outfitPublication.rows.map(r=>({
+   name:r.name,category:r.category,sku:r.sku,storeSection:"outfits",productType:"Custom Sewing",
+   status:"Draft",price:null,salePrice:null,stockOnHand:null,sizes:"Custom",color:r.color,fabricType:r.fabricType,
+   measurementRequired:true,description:r.oldDescription,images:[r.url],image1:r.url,variants:[],badge:""
+ }));
+ for(let i=0;i<testOutfits.length;i++){
+   const ref='products/'+outfitPublication.rows[i].id;
+   await ok(setDoc(doc(owner,ref),testOutfits[i]));
+   await no(getDoc(doc(anon,ref)));
+   for(const db of [anon,staff,investor,impostor])await no(updateDoc(doc(db,ref),{status:"Published"}));
+ }
+ const publishArgs={
+   db:{runTransaction:work=>runTransaction(owner,tx=>work({
+     get:async ref=>{const snap=await tx.get(ref);return {exists:snap.exists(),data:()=>snap.data()};},
+     update:(ref,data)=>tx.update(ref,data)
+   }))},
+   collection:{doc:id=>doc(owner,'products/'+id)},timestamp:now,check:()=>{}
+ };
+ const published=await outfitPublication.publishExisting(publishArgs);
+ assert.equal(published.updated.length,6);
+ for(const r of outfitPublication.rows){
+   const product=(await ok(getDoc(doc(anon,'products/'+r.id)))).data();
+   assert.equal(product.status,"Published");assert.equal(product.price,null);assert.equal(product.stockOnHand,null);
+   assert.equal(product.sizes,"Custom");assert.deepEqual(product.variants,[]);
+   assert.equal(product.badge,outfitPublication.badge);assert.match(product.description,/not a photograph of a finished garment/);
+ }
+ assert.equal((await outfitPublication.publishExisting(publishArgs)).updated.length,0);
+ console.log('PASS: Exact six bespoke concept publications, private before publication, no commerce mutation, owner-only and idempotent.');
+
  // Investor stock movement must work for the owner in one atomic commit.
  const ledgerPath='investorLedger/investor-a/products/public';
  const ledgerDoc=doc(owner,ledgerPath);

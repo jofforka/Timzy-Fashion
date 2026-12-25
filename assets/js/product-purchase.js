@@ -56,7 +56,8 @@
 
   const isMaterial = p => /^(fabrics?|materials?)$/i.test(String(p?.category || ''));
 
-  const isEnquiryOnly = p => isMaterial(p) && String(p.status).toLowerCase() === 'published' && !p.raw?.sampleListing && !(Number(p.price)>0) && !p.variants?.length;
+  const isOutfit = p => /^(senator|agbada|outfits?|ready-made|clothing)$/i.test(String(p?.category || '')) || /^(ready-made|custom sewing)$/i.test(String(p?.productType || ''));
+  const isEnquiryOnly = p => (isMaterial(p) || isOutfit(p)) && String(p.status).toLowerCase() === 'published' && !p.raw?.sampleListing && !(Number(p.price)>0) && !p.variants?.length;
 
   // Only a verified product-to-material ID is an exact match.
   // A shared fabric family (Brocade/Aso Oke) is offered as related, not identical.
@@ -156,14 +157,17 @@
     }
 
     if (isEnquiryOnly(p)) {
+      const material=isMaterial(p), concept=p.badge==="Design concept · enquiry only";
       detail.querySelectorAll('.detail-row').forEach(row => {
         const label=row.firstElementChild?.textContent?.trim(), value=row.querySelector('b');
         if (!value) return;
-        const text={Material:'Confirm sample with Timzy',Colour:'Confirm actual shade',Delivery:'Confirm availability and timing',Includes:'Fabric only'}[label];
+        const text={Material:'Confirm sample with Timzy',Colour:'Confirm actual shade',Delivery:'Confirm availability and timing',Includes:material?'Fabric only':concept?'Bespoke design · quote required':'Enquiry required'}[label];
         if(text)value.textContent=text;
       });
-      existingActions.outerHTML = '<section class="product-purchase" aria-label="Material enquiry"><h2>Enquire about this material</h2><p>Confirm price, stock, colour, selling unit and exact fabric with Timzy. Photographs may be reference examples, not confirmed stock.</p><button type="button" class="btn btn-primary" id="materialEnquiryBtn">Enquire on WhatsApp</button></section>';
-      detail.querySelector('#materialEnquiryBtn')?.addEventListener('click',()=>app.whatsapp.send('Hi Timzy Fashion, I would like to enquire about '+p.name+'. Please confirm the available sample, price and selling unit.'));
+      const heading=material?'Enquire about this material':concept?'Enquire about this bespoke design':'Enquire about this outfit';
+      const copy=material?'Confirm price, stock, colour, selling unit and exact fabric with Timzy. Photographs may be reference examples, not confirmed stock.':concept?'Illustrative design concept, not a finished-garment photograph or ready-made inventory. Confirm fabric, measurements, price and making time with Timzy.':'Confirm availability, fabric, fit and price with Timzy.';
+      existingActions.outerHTML = '<section class="product-purchase" aria-label="Product enquiry"><h2>'+heading+'</h2><p>'+copy+'</p><button type="button" class="btn btn-primary" id="materialEnquiryBtn">Enquire on WhatsApp</button></section>';
+      detail.querySelector('#materialEnquiryBtn')?.addEventListener('click',()=>app.whatsapp.send('Hi Timzy Fashion, I would like to enquire about '+p.name+'. '+(material?'Please confirm the available sample, price and selling unit.':'Please confirm fabric, fitting options, price and making time.')));
       return;
     }
     const options = p.variants?.length ? [] : sizeOptions(p.sizes);

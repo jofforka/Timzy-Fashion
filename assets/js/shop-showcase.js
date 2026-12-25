@@ -18,7 +18,7 @@
 
   const materials = p => /^(fabrics?|materials?)$/i.test(String(p.category || ''))
     || /^(fabrics?\s*\/\s*materials?)$/i.test(String(p.productType || ''));
-  const isEnquiryOnly = p => materials(p) && String(p.status).toLowerCase() === 'published' && !p.raw?.sampleListing && !(Number(p.price)>0) && !p.variants?.length;
+  const isEnquiryOnly = p => (materials(p) || outfits(p)) && String(p.status).toLowerCase() === 'published' && !p.raw?.sampleListing && !(Number(p.price)>0) && !p.variants?.length;
   const outfits = p => /^(senator|agbada|outfits?|ready-made|clothing)$/i.test(String(p.category || ''))
     || (/^(ready-made|custom sewing)$/i.test(String(p.productType || '')) && !materials(p));
 
@@ -43,7 +43,7 @@
     const enquiry = isEnquiryOnly(p);
     const tag = preview
       ? '<span class="showcase-card__badge">Sample preview</span>'
-      : enquiry ? '<span class="showcase-card__badge">Enquiry only</span>'
+      : enquiry ? '<span class="showcase-card__badge">'+(p.badge==="Design concept · enquiry only"?"Design concept · enquiry only":"Enquiry only")+'</span>'
       : soldOut ? '<span class="showcase-card__badge">Sold out</span>'
         : outfits(p) && /custom sewing/i.test(String(p.productType || ''))
           ? '<span class="showcase-card__badge">Made to measure</span>' : '';
