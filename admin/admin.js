@@ -1106,6 +1106,25 @@
       } catch (error) { toast(error.message || "Could not prepare fabrics."); }
       finally { button.disabled = false; }
     });
+    $("#publishExistingOutfitConcepts")?.addEventListener("click",async()=>{
+      if(state.role!=="admin")return;
+      const button=$("#publishExistingOutfitConcepts"),status=$("#outfitPublicationStatus");
+      if(button.disabled||!confirm("Publish exactly six existing bespoke design concepts as enquiry-only? These are illustrative previews, not finished-garment photographs or ready-made inventory. Prices, stock, sizes and variants remain unchanged."))return;
+      const session=state.session,uid=state.uid;
+      const check=()=>{if(state.role!=="admin"||state.session!==session||state.uid!==uid)throw Error("Admin session changed.");};
+      button.disabled=true;status.textContent="Verifying design images…";
+      try {
+        for(const row of window.TimzyOutfitPublication.rows){
+          check();
+          const response=await fetch(new URL("../"+row.path,location.href),{method:"HEAD",cache:"no-cache"});
+          if(!response.ok||!String(response.headers.get("content-type")).startsWith("image/"))throw Error("Design image unavailable: "+row.name);
+        }
+        const result=await window.TimzyOutfitPublication.publishExisting({db:fb.db,collection:fb.db.collection(collections.products),check,timestamp:()=>firebase.firestore.FieldValue.serverTimestamp()});
+        check();
+        status.textContent="Published: "+(result.updated.join(", ")||"none")+". "+Object.entries(result.diagnostics).map(([id,reasons])=>id+": "+reasons.join("; ")).join(" | ");
+        await loadProducts();renderAll();
+      }catch(error){status.textContent=error.message||"Publication failed.";}finally{button.disabled=false;}
+    });
     $("#repairMaterialCatalogue")?.addEventListener("click", async () => {
       if (state.role !== "admin") return;
       const button=$("#repairMaterialCatalogue"), status=$("#materialRepairStatus");
