@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const cp=require('node:child_process');const {test}=require('node:test');
+test('All fitting assets are present and valid',()=>assert.doesNotThrow(()=>cp.execFileSync(process.execPath,['scripts/check-3d-assets.cjs'])));
+test('Still tint does not recolour skin or embroidery',async()=>{let source=fs.readFileSync('assets/js/studio-stills.js','utf8');const mod=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));let pixels=new Uint8ClampedArray([180,180,180,255,100,90,80,255]);const mask=new Uint8ClampedArray([255,255,255,255,0,0,0,255]);mod.tintPixels(pixels,mask,0x345847);assert.deepEqual([...pixels.slice(4)],[100,90,80,255]);assert(pixels[1]>pixels[0]);});

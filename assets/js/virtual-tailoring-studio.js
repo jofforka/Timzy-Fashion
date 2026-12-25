@@ -1,4 +1,5 @@
 /* Timzy virtual tailoring studio. */
+import { STUDIO_COLORS as colors, renderStill } from "./studio-stills.js";
 (async function () {
   const mount = document.getElementById('timzy3d');
   if (!mount) return;
@@ -27,17 +28,30 @@
     trouserColor: document.getElementById('studioTrouser'),
     shoeColor: document.getElementById('studioShoe'),
   };
-  const colors = {
-    navy: 0x203451, black: 0x252525, cream: 0xd5c6a5,
-    burgundy: 0x713645, forest: 0x345847, brown: 0x59402d,
-  };
   const buildScales = { slim: [0.89, 0.91], standard: [1, 1], broad: [1.13, 1.15] };
   const storageKey = 'timzy-virtual-look';
   const saveButton = document.getElementById('studioSave');
   const viewButtons = Array.from(document.querySelectorAll('[data-studio-view]'));
   const zoomButtons = Array.from(document.querySelectorAll('[data-studio-zoom]'));
   const interactiveFields = [...Object.values(controls), ...viewButtons, ...zoomButtons, saveButton];
-  interactiveFields.forEach(field => { field.disabled = true; });
+  const still=document.getElementById('studioStill'), stillImage=document.getElementById('studioStillImage'), renderLabel=document.getElementById('studioRenderLabel'), imageError=document.getElementById('studioImageError'),retryButton=document.getElementById('studioRetry');
+  let mode='still', stillAngle=0, stillZoom=1, stillRequest=0;
+  const stillFields=[controls.top,controls.topColor,...viewButtons,...zoomButtons,saveButton];
+  const ref=document.getElementById('studioFabricReference');const brief=document.getElementById('styleBrief');
+  function displayReference(){if(!ref||!brief)return;const img=brief.querySelector('#briefPreview img'),name=brief.querySelector('#briefPreview h3');ref.hidden=!img;if(img){ref.querySelector('img').src=img.src;ref.querySelector('span').textContent=name?.textContent||'Selected fabric';}}
+  if(brief&&typeof MutationObserver==='function'){new MutationObserver(displayReference).observe(brief,{childList:true,subtree:true});displayReference();}
+  interactiveFields.forEach(field=>{field.disabled=!stillFields.includes(field)});
+  function selectView(angle){viewButtons.forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(Number(b.dataset.studioView)-angle)<.02)))}
+  function drawStill(){
+    if(mode!=='still')return;
+    const request=++stillRequest;imageError.hidden=true;still.classList.remove('is-ready');stillImage.hidden=false;
+    const scale='scale('+stillZoom+')';still.style.transform=scale;stillImage.style.transform=scale;
+    renderStill(still,stillImage,controls.top.value,stillAngle,controls.topColor.value,()=>mode==='still'&&request===stillRequest).catch(()=>{if(mode==='still'&&request===stillRequest){stillImage.hidden=true;imageError.hidden=false}});
+  }
+  controls.top.addEventListener('change',drawStill);controls.topColor.addEventListener('change',drawStill);
+  viewButtons.forEach(b=>b.addEventListener('click',()=>{if(mode!=='still')return;const a=Number(b.dataset.studioView);stillAngle=Math.round(a*180/Math.PI);if(stillAngle===360)stillAngle=0;selectView(a);drawStill()}));
+  zoomButtons.forEach(b=>b.addEventListener('click',()=>{if(mode!=='still')return;if(b.dataset.studioZoom==='reset'){stillZoom=1;stillAngle=0;selectView(0)}else stillZoom=Math.max(1,Math.min(1.8,stillZoom+Number(b.dataset.studioZoom)));drawStill()}));
+  retryButton.addEventListener('click',retryStudio);
   mount.setAttribute('aria-busy', 'true');
 
   document.getElementById('studioSave').addEventListener('click', () => {
@@ -60,7 +74,8 @@
     // Preferences are optional when storage cannot be read.
   }
 
-  const unavailable = 'The 3D preview is unavailable. You can still browse the catalogue below.';
+  selectView(0);drawStill();
+  const unavailable = 'Live 3D is unavailable on this browser. Style, colour and three rendered views remain available; build, trousers and footwear require live 3D.';
   let stage = 'Loading 3D libraries';
   function showStage(next) {
     stage = next;
@@ -109,13 +124,13 @@
       return (await withDeadline(loader.parseAsync(data, new URL('.', url).href), 20000, 'Model processing')).scene;
     }
 
-    showStage('Loading male avatar');
-    const avatar = await loadModel('timzy-male-avatar.glb?v=2');
+    showStage('Loading mannequin and wardrobe');
+    const [avatar,wardrobe,robe,sleeves] = await Promise.all([loadModel('timzy-male-avatar.glb?v=2'),loadModel('timzy-wardrobe.glb'),loadModel('timzy-agbada.glb'),loadModel('timzy-tailored-fit.glb')]);
     // The skinned meshes need current world matrices before measuring the posed avatar.
     avatar.updateMatrixWorld(true);
     // Relax the arms for the fit of the Senator sleeves.
     for (const [side, angle] of [['L', -0.24], ['R', 0.24]]) {
-      const bone = avatar.getObjectByName('upperarm01' + side);
+      const bone = avatar.getObjectByName('upperarm01' + side) || avatar.getObjectByName('upperarm01.'+side);
       if (!bone?.isBone) continue;
       const worldRotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.25, 0, angle));
       const parentRotation = bone.parent.getWorldQuaternion(new THREE.Quaternion());
@@ -127,7 +142,7 @@
     if (!Number.isFinite(size.length()) || size.y <= 0) throw new Error('Invalid avatar bounds');
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf0ede7);
+    scene.background = new THREE.Color(0x2a2724);
     const root = new THREE.Group();
     const model = new THREE.Group();
     const center = bounds.getCenter(new THREE.Vector3());
@@ -137,16 +152,22 @@
     scene.add(root);
     // Keep the unclothed base mesh out of view until an outfit is available.
     root.visible = false;
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8c8a84, 2.4));
-    const light = new THREE.DirectionalLight(0xffffff, 2.2);
-    light.position.set(3, 7, 5);
-    scene.add(light);
+    const mannequin=new THREE.MeshStandardMaterial({color:0x987f64,roughness:.62,metalness:0});
+    const skinMeshes=[];
+    avatar.traverse(o=>{if(o.isSkinnedMesh){o.material=mannequin;const idx=o.geometry.index;skinMeshes.push({mesh:o,original:idx?Array.from(idx.array):Array.from({length:o.geometry.attributes.position.count},(_,i)=>i)});}});
+    const skinMask=style=>{for(const {mesh,original} of skinMeshes){const a=mesh.geometry.attributes.position;const keep=i=>{const x=Math.abs(a.getX(i)),y=a.getY(i);return y>=1.535 || (x>=(style==='polo'?.31:.43)&&y>=.85&&y<=(style==='polo'?1.48:1.20))};const indices=[];for(let i=0;i<original.length;i+=3){if(keep(original[i])&&keep(original[i+1])&&keep(original[i+2]))indices.push(original[i],original[i+1],original[i+2])}mesh.geometry.setIndex(indices);mesh.geometry.clearGroups();}};
+    scene.add(new THREE.HemisphereLight(0xffffff,0x8c7663,1.35));
+    function softLight(color,intensity,x,y,z){const light=new THREE.DirectionalLight(color,intensity);light.position.set(x,y,z);scene.add(light);return light;}
+    softLight(0xffefda,2.5,-3,5,4);softLight(0xdde8ff,1.0,3,3,2);softLight(0xffdfb3,1.4,2,4,-4);
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x393530,roughness:.88}));floor.rotation.x=-Math.PI/2;floor.position.y=-.012;scene.add(floor);
+    const shadowCanvas=document.createElement('canvas');shadowCanvas.width=128;shadowCanvas.height=128;const sh=shadowCanvas.getContext('2d');const gr=sh.createRadialGradient(64,64,6,64,64,62);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');sh.fillStyle=gr;sh.fillRect(0,0,128,128);const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.9),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-.009;scene.add(shadow);
 
     const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
     showStage('Initializing WebGL');
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
     catch { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'low-power' }); }
+    renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
     // Limit drawing-buffer cost on high-density mobile displays.
     const maxRenderPixels = 1200000;
     let previousWidth = 0, previousHeight = 0, previousRatio = 0;
@@ -176,7 +197,7 @@
       renderer.dispose();
     };
     renderer.domElement.setAttribute('aria-label', 'Rotatable 3D outfit preview');
-    mount.appendChild(renderer.domElement);
+    renderer.domElement.hidden=true;mount.appendChild(renderer.domElement);
 
     function render() {
       if (failed || frame !== null || contextLost || (preview && !preview.open)) return;
@@ -191,7 +212,7 @@
       if (failed || !width || !height) return;
       camera.aspect = width / height;
       const halfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      const halfWidth = Math.hypot(size.x * root.scale.x, size.z * root.scale.z) / 2;
+      const robeWidth=controls.top.value==='agbada'?1.42: size.x; const halfWidth = Math.hypot(Math.max(size.x,robeWidth)*root.scale.x, size.z * root.scale.z) / 2;
       const distance = Math.max(size.y / 2, halfWidth / camera.aspect) * 1.2 / halfFov + halfWidth;
       camera.zoom = zoom;
       camera.position.set(0, size.y / 2, distance);
@@ -216,13 +237,13 @@
 
     document.querySelectorAll('[data-studio-view]').forEach(button => {
       button.addEventListener('click', () => {
-        root.rotation.y = Number(button.dataset.studioView);
+        if(mode!=='3d')return;root.rotation.y = Number(button.dataset.studioView);selectView(root.rotation.y);
         render();
       }, { signal: listeners.signal });
     });
     zoomButtons.forEach(button => {
       button.addEventListener('click', () => {
-        if (button.dataset.studioZoom === 'reset') { zoom = 1; root.rotation.y = 0; }
+        if(mode!=='3d')return; if (button.dataset.studioZoom === 'reset') { zoom = 1; root.rotation.y = 0; }
         else zoom = Math.max(1, Math.min(1.8, zoom + Number(button.dataset.studioZoom)));
         resize();
       }, { signal: listeners.signal });
@@ -230,14 +251,10 @@
 
     const canvas = renderer.domElement;
     canvas.addEventListener('webglcontextlost', event => {
-      event.preventDefault();
-      contextLost = true;
-      status.textContent = '3D graphics interrupted. Waiting for recovery…';
+      event.preventDefault();contextLost=true;mode='still';canvas.hidden=true;still.hidden=false;renderLabel.textContent='Rendered style • three views';interactiveFields.forEach(f=>{f.disabled=!stillFields.includes(f)});status.textContent='Live graphics interrupted. Rendered style views remain available.';retryButton.hidden=false;drawStill();
     });
     canvas.addEventListener('webglcontextrestored', () => {
-      contextLost = false;
-      status.textContent = root.visible ? '3D wardrobe ready.' : 'Loading interactive preview…';
-      resize();
+      contextLost=false;if(!root.visible)return;mode='3d';canvas.hidden=false;still.hidden=true;stillImage.hidden=true;imageError.hidden=true;renderLabel.textContent='Interactive 3D';retryButton.hidden=true;interactiveFields.forEach(f=>{f.disabled=false});controls.neckline.disabled=true;applyLook();status.textContent='3D wardrobe ready.';
     });
     let pointer = null;
     let lastX = 0;
@@ -257,9 +274,9 @@
       if (event.pointerId === pointer) pointer = null;
     });
 
-    showStage('Loading wardrobe model');
-    const wardrobe = await loadModel('timzy-wardrobe.glb');
-    model.add(wardrobe);
+    showStage('Applying tailored wardrobe');
+    model.add(wardrobe,robe,sleeves);const tailoredTrousers=sleeves.getObjectByName('TailoredTrousers');if(!tailoredTrousers)throw new Error('Tailored trouser asset missing');const fittedSleeves=sleeves.children.filter(o=>o!==tailoredTrousers);
+    for(const name of ['LongTunic','ShortTunic'])wardrobe.getObjectByName(name)?.traverse(o=>{if(o.isMesh&&/long[ _-]*sleeve/i.test(o.name))o.visible=false;});
     const longTop = wardrobe.getObjectByName('LongTunic');
     const shortTop = wardrobe.getObjectByName('ShortTunic');
     const trousers = wardrobe.getObjectByName('Trousers');
@@ -280,22 +297,26 @@
       return materials;
     }
     const slots = [
-      [controls.topColor, new Set([...findMaterials(longTop, 'Main fabric'), ...findMaterials(shortTop, 'Main fabric'), ...findMaterials(polo, 'Main fabric')])],
-      [controls.trouserColor, new Set([...findMaterials(trousers, 'Main fabric'), ...findMaterials(relaxed, 'Main fabric')])],
+      [controls.topColor, new Set([...findMaterials(longTop, 'Main fabric'), ...findMaterials(shortTop, 'Main fabric'), ...findMaterials(polo, 'Main fabric'), ...Array.from(findMaterials(sleeves,'Main fabric')).filter(m=>!m.name.includes('trousers')), ...Array.from(findMaterials(robe,'Main fabric')).filter(m=>!m.name.includes('trousers'))])],
+      [controls.trouserColor, new Set([...findMaterials(trousers, 'Main fabric'), ...findMaterials(relaxed, 'Main fabric'), ...findMaterials(robe,'Main fabric trousers'), ...findMaterials(tailoredTrousers,'Main fabric trousers')])],
       [controls.shoeColor, new Set([...findMaterials(shoes, 'Shoe upper'), ...findMaterials(tall, 'Shoe upper')])],
     ];
     if (slots.some(([, materials]) => materials.size === 0)) throw new Error('Missing wardrobe materials');
 
-    // Keep GLTF geometry intact until a validated replacement asset is available.
+    // Micro-weave normal map for the untextured tailored garments only.
+    const weave=document.createElement('canvas');weave.width=weave.height=128;const wc=weave.getContext('2d');const pixels=wc.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const i=(y*128+x)*4;pixels.data[i]=127+Math.round(8*Math.sin(x*Math.PI/2));pixels.data[i+1]=127+Math.round(8*Math.sin(y*Math.PI/2));pixels.data[i+2]=255;pixels.data[i+3]=255}wc.putImageData(pixels,0,0);const weaveTex=new THREE.CanvasTexture(weave);weaveTex.wrapS=weaveTex.wrapT=THREE.RepeatWrapping;weaveTex.repeat.set(16,16);for(const group of [wardrobe,sleeves])group.traverse(o=>{if(!o.isMesh)return;for(const m of [o.material].flat()){if(m.name.startsWith('Main fabric')){m.roughness=.82;m.metalness=0;if(o.geometry.attributes.uv&&!m.normalMap){m.normalMap=weaveTex;m.normalScale.set(.32,.32)}m.needsUpdate=true}}});
+    // The licensed patterned robe is a distinct garment mesh, not a scaled tunic.
     function applyLook() {
       controls.neckline.disabled = true;
       const [width, depth] = buildScales[controls.build.value];
-      root.scale.set(width, 1, depth);
+      root.scale.set(width, 1, depth);skinMask(controls.top.value);
+      robe.visible=controls.top.value==='agbada';fittedSleeves.forEach(o=>{o.visible=['long','short'].includes(controls.top.value)});
       longTop.visible = controls.top.value === 'long';
       shortTop.visible = controls.top.value === 'short';
       polo.visible = controls.top.value === 'polo';
-      trousers.visible = controls.trouserStyle.value === 'tapered';
-      relaxed.visible = !trousers.visible;
+      trousers.visible=false;tailoredTrousers.visible=!robe.visible&&controls.trouserStyle.value==='tapered';
+      relaxed.visible=!robe.visible&&!tailoredTrousers.visible;
+      controls.trouserStyle.disabled=robe.visible;
       shoes.visible = controls.shoeStyle.value === 'ankle';
       tall.visible = !shoes.visible;
       for (const [field, materials] of slots) {
@@ -303,25 +324,19 @@
       }
       resize();
     }
-    root.visible = true;
+    mode='3d';still.hidden=true;stillImage.hidden=true;imageError.hidden=true;renderer.domElement.hidden=false;renderLabel.textContent='Interactive 3D';retryButton.hidden=true;root.visible = true;
     for (const field of Object.values(controls)) field.addEventListener('change', applyLook);
     showStage('Applying outfit');
-    applyLook();
     interactiveFields.forEach(field => { field.disabled = false; });
+    applyLook();
     controls.neckline.disabled = true;
-    status.textContent = '3D wardrobe ready. Custom necklines temporarily unavailable.';
+    status.textContent = '3D wardrobe ready. Drag to rotate and explore the selected design.';
   } catch (error) {
     console.error('Timzy wardrobe initialization failed:', error);
     release();
-    interactiveFields.forEach(field => { field.disabled = true; });
-    mount.replaceChildren();
-    status.textContent = unavailable + ' (' + stage + ').';
-    const retry = document.createElement('button');
-    retry.type = 'button';
-    retry.textContent = 'Retry 3D preview';
-    retry.className = 'btn btn-outline';
-    retry.addEventListener('click', retryStudio);
-    mount.appendChild(retry);
+    mode='still';mount.querySelectorAll('canvas:not(#studioStill)').forEach(c=>c.remove());still.hidden=false;stillImage.hidden=false;renderLabel.textContent='Rendered style • three views';
+    interactiveFields.forEach(field => { field.disabled = !stillFields.includes(field); });
+    status.textContent = unavailable;retryButton.hidden=false;drawStill();
   } finally {
     mount.setAttribute('aria-busy', 'false');
   }

@@ -25,7 +25,7 @@ const bootstrap = admin => `
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base='http://127.0.0.1:'+server.address().port;
- const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const errors=[];
  async function page(admin=false,viewport={width:1280,height:900}){
    const context=await browser.newContext({viewport});
@@ -36,6 +36,12 @@ const bootstrap = admin => `
    });
    await context.route('**/assets/js/firebase.js',route=>route.fulfill({body:bootstrap(admin),contentType:'text/javascript'}));
    await context.route('https://fonts.googleapis.com/**',route=>route.abort());
+   await context.route('https://cdn.jsdelivr.net/npm/three@0.160.1/**',route=>{
+     const rel=new URL(route.request().url()).pathname.split('three@0.160.1/')[1];
+     const file=path.resolve(__dirname,'node_modules/three',rel);
+     if(!file.startsWith(path.join(__dirname,'node_modules/three')+path.sep))return route.abort();
+     return route.fulfill({body:fs.readFileSync(file),contentType:'text/javascript'});
+   });
    const p=await context.newPage();p.on('pageerror',e=>{errors.push(e.message);console.error('Browser page error:',e.message);});return p;
  }
  try{
@@ -215,6 +221,33 @@ const bootstrap = admin => `
      assert.equal(response.status(),200,route+' should load');
      assert(await shop.locator('body').isVisible(),route+' should render');
    }
+   // A real WebGL browser must render the distinct tailored and textured meshes.
+   await shop.goto(base+'/build-your-look.html?studio=1#virtualStudio');
+   await shop.waitForFunction(()=>document.querySelector('#studioRenderLabel')?.textContent==='Interactive 3D',{},{timeout:60000});
+   const liveCanvas=shop.locator('#timzy3d canvas:not(#studioStill)');
+   assert(await liveCanvas.isVisible());
+   await shop.locator('#studioOutfit').selectOption('agbada');await shop.locator('[data-studio-view="0"]').click();await shop.waitForTimeout(200);
+   const robeImage=await liveCanvas.screenshot();
+   await shop.locator('#studioOutfit').selectOption('long');await shop.waitForTimeout(200);
+   const tunicImage=await liveCanvas.screenshot();assert.notDeepEqual(robeImage,tunicImage,'Actual 3D garment switch changes the render');
+   for(const style of ['short','polo','agbada','long']){await shop.locator('#studioOutfit').selectOption(style);await shop.locator('#studioColor').selectOption('navy');await shop.locator('[data-studio-view="1.5708"]').click();await shop.locator('[data-studio-view="3.14159"]').click();assert(await liveCanvas.isVisible());}
+   await shop.locator('#studioBuild').selectOption('broad');await shop.locator('#studioTrouserStyle').selectOption('relaxed');await shop.locator('#studioShoeStyle').selectOption('tall');await shop.locator('[data-studio-zoom="0.2"]').click();await shop.locator('[data-studio-zoom="reset"]').click();
+   assert(await shop.locator('#studioSave').isEnabled());
+   // Block external 3D libraries: the honest rendered views must remain interactive.
+   const fallback=await page(false,{width:390,height:844});
+   await fallback.route('https://cdn.jsdelivr.net/npm/three@0.160.1/**',r=>r.abort());
+   await fallback.goto(base+'/build-your-look.html?studio=1#virtualStudio');
+   await fallback.waitForFunction(()=>document.querySelector('#studioRenderLabel')?.textContent.includes('three views'));
+   await fallback.locator('#studioStill.is-ready').waitFor();
+   assert(await fallback.locator('#studioBuild').isDisabled());
+   const state=()=>fallback.locator('#studioStill').evaluate(c=>c.toDataURL());
+   const defaultView=await state();
+   await fallback.locator('#studioColor').selectOption('forest');await fallback.waitForFunction(old=>document.querySelector('#studioStill').classList.contains('is-ready')&&document.querySelector('#studioStill').toDataURL()!==old,defaultView);
+   const tinted=await state();
+   await fallback.locator('#studioOutfit').selectOption('short');await fallback.waitForFunction(old=>document.querySelector('#studioStill').classList.contains('is-ready')&&document.querySelector('#studioStill').toDataURL()!==old,tinted);
+   const front=await state();await fallback.locator('[data-studio-view="1.5708"]').click();await fallback.waitForFunction(old=>document.querySelector('#studioStill').classList.contains('is-ready')&&document.querySelector('#studioStill').toDataURL()!==old,front);
+   await fallback.locator('#studioSave').click();assert(await fallback.locator('#studioStatus').textContent().then(x=>x.includes('saved')));
+   console.log('PASS: actual WebGL garment switching, rotations, build, trousers and footwear; colourized rendered fallback with library unavailable.');
    assert.deepEqual(errors,[]);
 
    console.log('PASS: Chromium mobile storefront, all 14 images/colors, 3 cards, admin draft import/edit/save, idempotency, Firebase writes, blocked unknown commerce, variant basket/WhatsApp, stale price and legacy outfit.');
