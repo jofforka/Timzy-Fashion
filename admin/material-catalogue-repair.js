@@ -3,7 +3,9 @@
   "use strict";
   const allowed = {"nigerian-wax":"Nigerian Wax",adire:"Adire","luxury-wool":"LUXURY WOOL",jonkoso:"JONKOSO",alabamu:"Alabamu Viscose Rayon Suiting","tr-superfine":"TR Superfine Eco Friendly by Linkloom"};
   const publish = new Set(["nigerian-wax","adire","luxury-wool","jonkoso"]);
-  const blank = v => v == null || v === "" || (Array.isArray(v) && !v.length);
+  const blank = v => v == null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.length);
+  const noCommerce = v => blank(v) || v === 0;
+  const absentText = v => v == null || (typeof v === "string" && !v.trim());
   const canonical = v => String(v || "").replace(/^\.\.\//,"");
   const gallery = p => [...new Set([...(Array.isArray(p.images)?p.images:[]),p.image,...Array.from({length:8},(_,i)=>p["image"+(i+1)])].filter(Boolean).map(canonical))].sort();
   function validate(m) {
@@ -15,11 +17,38 @@
     }
     return m.entries;
   }
-  function patchFor(r,p,timestamp) {
-    if (!p||p.name!==r.name||p.category!=="Fabrics"||p.storeSection!=="materials"||p.productType!=="Fabric / Material") return null;
+  // Diagnostics are owner-only and restricted to the exact catalogue guard fields.
+  const safeText = v => typeof v === "string" ? v.trim().slice(0,100) : v == null ? "(missing)" : "(non-text)";
+  const safeGallery = list => list.map(v=>/^assets\/img\/[a-z0-9/_.-]+$/i.test(v)?v:"(non-local image path)").slice(0,10);
+  function guardIssues(r,p) {
+    if (!p) return ["record not found"];
     const goingLive=publish.has(r.id);
-    if (p.status !== (goingLive?"Draft":"Published") || String(p.description||"")!==r.expectedDescription) return null;
-    if (goingLive && (!["price","salePrice","stockOnHand","sizes","sku","variants","color","fabricType"].every(k=>blank(p[k]))||JSON.stringify(gallery(p))!==JSON.stringify(r.expectedImages.map(canonical).sort()))) return null;
+    const issues=[];
+    if (p.name!==r.name) issues.push("name (expected "+r.name+"; observed "+safeText(p.name)+")");
+    if (p.category!=="Fabrics") issues.push("category (expected Fabrics; observed "+safeText(p.category)+")");
+    if (p.storeSection!=="materials" && !(goingLive && absentText(p.storeSection))) issues.push("section (observed "+safeText(p.storeSection)+")");
+    if (p.productType!=="Fabric / Material" && !(goingLive && absentText(p.productType))) issues.push("type (observed "+safeText(p.productType)+")");
+    if (p.status!==(goingLive?"Draft":"Published")) issues.push("status (observed "+safeText(p.status)+")");
+    if (String(p.description||"")!==r.expectedDescription) issues.push("description mismatch");
+    if(goingLive){
+      const nonempty=[
+        ...["price","salePrice","stockOnHand","quantity"].filter(k=>!noCommerce(p[k])),
+        ...["sizes","size","sku","variants","color","colour","fabricType"].filter(k=>!blank(p[k]))
+      ];
+      if(nonempty.length) issues.push("nonempty fields: "+nonempty.join(", "));
+      const observed=gallery(p),expected=r.expectedImages.map(canonical).sort();
+      if(JSON.stringify(observed)!==JSON.stringify(expected)) issues.push("gallery (expected "+JSON.stringify(safeGallery(expected))+"; observed "+JSON.stringify(safeGallery(observed))+")");
+      if (p.images != null && !Array.isArray(p.images)) issues.push("invalid image gallery type");
+    }
+    return issues;
+  }
+  function alreadyApplied(r,p) {
+    return !!p && p.name===r.name && p.category==="Fabrics" && p.status==="Published" && p.description===r.description &&
+      (!publish.has(r.id)||JSON.stringify(gallery(p))===JSON.stringify((r.image?[r.image]:r.expectedImages).map(canonical).sort()));
+  }
+  function patchFor(r,p,timestamp) {
+    if (guardIssues(r,p).length) return null;
+    const goingLive=publish.has(r.id);
     const patch={description:r.description,updatedAt:timestamp};
     if (goingLive) patch.status="Published";
     if (r.image) Object.assign(patch,{images:[r.image],image1:r.image,imageSource:r.imageSource.credit+". "+r.imageSource.changes});
@@ -33,16 +62,17 @@
       const refs=rows.map(r=>collection.doc(r.id));
       const snapshots=await Promise.all(refs.map(ref=>tx.get(ref)));
       check();
-      const updated=[],skipped=[];
+      const updated=[],skipped=[],diagnostics={};
       rows.forEach((r,i)=>{
-        const patch=snapshots[i].exists&&patchFor(r,snapshots[i].data(),timestamp());
-        if (!patch) {skipped.push(r.id);return;}
+        const p=snapshots[i].exists?snapshots[i].data():null;
+        const patch=patchFor(r,p,timestamp());
+        if (!patch) {skipped.push(r.id);diagnostics[r.id]=alreadyApplied(r,p)?["already applied"]:guardIssues(r,p);return;}
         tx.update(refs[i],patch);updated.push(r.id);
       });
-      return {updated,skipped};
+      return {updated,skipped,diagnostics};
     });
   }
-  const api={validate,patchFor,repair};
+  const api={validate,patchFor,guardIssues,repair};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.TimzyMaterialRepair=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

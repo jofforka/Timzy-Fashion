@@ -1125,7 +1125,7 @@
         }
         const result=await window.TimzyMaterialRepair.repair({db:fb.db,collection:fb.db.collection(collections.products),manifest,check,timestamp:()=>firebase.firestore.FieldValue.serverTimestamp()});
         check();
-        status.textContent="Updated: "+(result.updated.join(", ")||"none")+". Guarded/skipped: "+(result.skipped.join(", ")||"none")+".";
+        status.textContent="Updated: "+(result.updated.join(", ")||"none")+". Guarded/skipped: "+(result.skipped.join(", ")||"none")+". "+Object.entries(result.diagnostics||{}).map(([id,reasons])=>id+": "+reasons.join("; ")).join(" | ");
         await loadProducts();renderAll();
       } catch(error){status.textContent=error.message||"Catalogue repair failed.";}
       finally{button.disabled=false;}

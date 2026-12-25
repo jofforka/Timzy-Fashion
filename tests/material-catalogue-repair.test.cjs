@@ -15,6 +15,18 @@ for(const r of rows){
  assert.equal(repair.patchFor(r,{...p,status:"Archived"},123),null);
  if(draft){
   assert.equal(repair.patchFor(r,{...p,price:4000},123),null);
+  const legacy={...p,price:0,salePrice:0,stockOnHand:0,quantity:0,storeSection:"",productType:undefined};
+  const legacyPatch=repair.patchFor(r,legacy,123);
+  assert.ok(legacyPatch,r.id+" accepts zero/missing legacy defaults");
+  assert.ok(!("price" in legacyPatch)&&!("stockOnHand" in legacyPatch)&&!("storeSection" in legacyPatch)&&!("productType" in legacyPatch));
+  assert.ok(repair.guardIssues(r,{...p,price:1},123).some(x=>x.includes("price")));
+  assert.ok(repair.guardIssues(r,{...p,productType:"Custom Sewing"}).some(x=>x.includes("type")));
+  assert.ok(repair.guardIssues(r,{...p,storeSection:"outfits"}).some(x=>x.includes("section")));
+  assert.ok(repair.guardIssues(r,{...p,quantity:1}).some(x=>x.includes("quantity")));
+  assert.ok(repair.guardIssues(r,{...p,images:["https://example.com/secret?token=abc"]}).some(x=>x.includes("non-local image path")));
+  assert.ok(!repair.guardIssues(r,{...p,images:["https://example.com/secret?token=abc"]}).join(" ").includes("token"));
+  assert.equal(repair.patchFor(r,{...p,price:"0"},123),null);
+  assert.equal(repair.patchFor(r,{...p,category:"Agbada"},123),null);
   assert.equal(repair.patchFor(r,{...p,images:["unexpected.jpg"]},123),null);
   assert.equal(repair.patchFor(r,{...p,variants:[{}]},123),null);
  }
