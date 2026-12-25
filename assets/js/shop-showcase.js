@@ -18,6 +18,7 @@
 
   const materials = p => /^(fabrics?|materials?)$/i.test(String(p.category || ''))
     || /^(fabrics?\s*\/\s*materials?)$/i.test(String(p.productType || ''));
+  const isEnquiryOnly = p => materials(p) && String(p.status).toLowerCase() === 'published' && !p.raw?.sampleListing && !(Number(p.price)>0) && !p.variants?.length;
   const outfits = p => /^(senator|agbada|outfits?|ready-made|clothing)$/i.test(String(p.category || ''))
     || (/^(ready-made|custom sewing)$/i.test(String(p.productType || '')) && !materials(p));
 
@@ -39,8 +40,10 @@
     const soldOut = String(p.status || '').toLowerCase() === 'out of stock' ||
       (Number.isSafeInteger(p.stockOnHand) && p.stockOnHand === 0);
     const preview = p.raw?.sampleListing === true;
+    const enquiry = isEnquiryOnly(p);
     const tag = preview
       ? '<span class="showcase-card__badge">Sample preview</span>'
+      : enquiry ? '<span class="showcase-card__badge">Enquiry only</span>'
       : soldOut ? '<span class="showcase-card__badge">Sold out</span>'
         : outfits(p) && /custom sewing/i.test(String(p.productType || ''))
           ? '<span class="showcase-card__badge">Made to measure</span>' : '';
@@ -53,7 +56,7 @@
       <div class="showcase-card__body">
         <h3 class="showcase-card__title"><a href="${url}">${name}</a></h3>
         <strong class="showcase-card__price">${Number(p.price)>0 ? money(p.price) : "Enquire for price"}</strong>
-        <a class="showcase-card__buy" href="${url}" aria-label="View ${name} and buy">${soldOut ? "View Details" : "View &amp; Buy"} <span aria-hidden="true">→</span></a>
+        <a class="showcase-card__buy" href="${url}" aria-label="View ${name}${enquiry ? " and enquire" : " and buy"}">${enquiry ? "View &amp; Enquire" : soldOut ? "View Details" : "View &amp; Buy"} <span aria-hidden="true">→</span></a>
       </div>
     </article>`;
   };

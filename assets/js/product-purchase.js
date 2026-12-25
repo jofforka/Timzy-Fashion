@@ -56,6 +56,8 @@
 
   const isMaterial = p => /^(fabrics?|materials?)$/i.test(String(p?.category || ''));
 
+  const isEnquiryOnly = p => isMaterial(p) && String(p.status).toLowerCase() === 'published' && !p.raw?.sampleListing && !(Number(p.price)>0) && !p.variants?.length;
+
   // Only a verified product-to-material ID is an exact match.
   // A shared fabric family (Brocade/Aso Oke) is offered as related, not identical.
   function resolveMaterial(p, products = app.products) {
@@ -153,6 +155,17 @@
       if (back) { back.href = 'shop.html?section=materials#products'; back.textContent = '← Back to materials'; }
     }
 
+    if (isEnquiryOnly(p)) {
+      detail.querySelectorAll('.detail-row').forEach(row => {
+        const label=row.firstElementChild?.textContent?.trim(), value=row.querySelector('b');
+        if (!value) return;
+        const text={Material:'Confirm sample with Timzy',Colour:'Confirm actual shade',Delivery:'Confirm availability and timing',Includes:'Fabric only'}[label];
+        if(text)value.textContent=text;
+      });
+      existingActions.outerHTML = '<section class="product-purchase" aria-label="Material enquiry"><h2>Enquire about this material</h2><p>Confirm price, stock, colour, selling unit and exact fabric with Timzy. Photographs may be reference examples, not confirmed stock.</p><button type="button" class="btn btn-primary" id="materialEnquiryBtn">Enquire on WhatsApp</button></section>';
+      detail.querySelector('#materialEnquiryBtn')?.addEventListener('click',()=>app.whatsapp.send('Hi Timzy Fashion, I would like to enquire about '+p.name+'. Please confirm the available sample, price and selling unit.'));
+      return;
+    }
     const options = p.variants?.length ? [] : sizeOptions(p.sizes);
     const oneOption = options.length === 1;
     const custom = String(p.sizes || '').toLowerCase() === 'custom';
@@ -241,5 +254,5 @@
     form.querySelector('[data-purchase-action="bag"]')?.addEventListener('click', () => process('bag'));
   };
 
-  window.TimzyPurchase = { sizeOptions, addSelectedItem, resolveMaterial };
+  window.TimzyPurchase = { sizeOptions, addSelectedItem, resolveMaterial, isEnquiryOnly };
 })();

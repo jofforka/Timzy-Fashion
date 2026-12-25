@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "nigerian-wax",
+      "name": "Nigerian Wax",
+      "expectedDescription": "Nigerian wax print fabric for garments and other sewing projects.",
+      "expectedImages": [],
+      "image": "assets/img/materials/research/ankara.webp",
+      "imageSource": {
+        "type": "Research reference (not actual product photo)",
+        "author": "Lyndadelz",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Ankara_fabrics.jpg",
+        "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/7/73/Ankara_fabrics.jpg",
+        "sourceSha256": "77994d65a3cf23f870797af65b50a8887c89a71cd26cec37d37e0db33a5faa17",
+        "outputSha256": "7a1e582e5475d392c5b2872da361db1d5654debfd24c356456a5e9d7ba3583d1",
+        "outputWidth": 768,
+        "outputHeight": 1024,
+        "outputBytes": 159992,
+        "changes": "EXIF orientation normalized, resized without crop to fit 1100px; encoded WebP. No recolour or retouch.",
+        "credit": "Reference photograph: Lyndadelz — CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/ — https://commons.wikimedia.org/wiki/File:Ankara_fabrics.jpg"
+      },
+      "description": "Wax-print fabric with repeating motifs for traditional and contemporary garments. Reference image only; not a guaranteed Timzy stock sample. Confirm physical pattern, shade, fibre, price and availability with Timzy. Reference photograph: Lyndadelz — CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/ — https://commons.wikimedia.org/wiki/File:Ankara_fabrics.jpg. EXIF orientation normalized, resized without crop to fit 1100px; encoded WebP. No recolour or retouch."
+    },
+    {
+      "id": "adire",
+      "name": "Adire",
+      "expectedDescription": "Adire fabric in assorted designs, including floral, circular, striped and geometric patterns.",
+      "expectedImages": [],
+      "image": "assets/img/materials/research/adire.webp",
+      "imageSource": {
+        "credit": "Reference photograph: Olaniyan Olushola — CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/ — https://commons.wikimedia.org/wiki/File:Aso_Adire.jpg",
+        "changes": "EXIF orientation normalized, resized without crop to fit 1100px; encoded WebP. No recolour or retouch.",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Aso_Adire.jpg",
+        "sourceSha256": "cde06f0117a53076ea738459b2a66dda85057aa5ef40417e2e93cfae8649eedf",
+        "outputSha256": "ca10f8c88f1ce9a896f74e80b979afd922227565364b57d7381bd516b6cfeae2",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "description": "Adire is a Yoruba resist-dyed textile tradition, associated with geometric, floral and other patterned cloth. Reference image only; not a guaranteed Timzy stock sample. Confirm physical pattern, shade, fibre, price and availability with Timzy. Reference photograph: Olaniyan Olushola — CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/ — https://commons.wikimedia.org/wiki/File:Aso_Adire.jpg. EXIF orientation normalized, resized without crop to fit 1100px; encoded WebP. No recolour or retouch."
+    },
+    {
+      "id": "luxury-wool",
+      "name": "LUXURY WOOL",
+      "expectedDescription": "",
+      "expectedImages": [
+        "assets/img/materials/luxury-wool.jpg"
+      ],
+      "description": "Suiting material presented in a range of shades for tailored garments. The existing image shows a fabric assortment, not a confirmed individual shade or stock level. Confirm actual composition (including wool content), physical sample, price and availability with Timzy."
+    },
+    {
+      "id": "jonkoso",
+      "name": "JONKOSO",
+      "expectedDescription": "",
+      "expectedImages": [
+        "assets/img/materials/jonkoso.jpg"
+      ],
+      "description": "Material listed for tailored garments and coordinated designs. The existing photograph shows a fabric assortment. Confirm the actual sample, fibre, shade, selling unit, price and availability with Timzy."
+    },
+    {
+      "id": "alabamu",
+      "name": "Alabamu Viscose Rayon Suiting",
+      "expectedDescription": "",
+      "description": "Suiting fabric for native and contemporary tailoring. Select a listed colour and confirm the physical shade and material specification with Timzy. Prepared colour previews are illustrative and may differ from the physical sample."
+    },
+    {
+      "id": "tr-superfine",
+      "name": "TR Superfine Eco Friendly by Linkloom",
+      "expectedDescription": "",
+      "description": "Suiting material listed for tailored native and contemporary styles. Confirm the actual sample, fibre specification and shade with Timzy. Prepared colour previews are illustrative and may differ from the physical sample; environmental claims require supplier documentation."
+    }
+  ]
+}

@@ -1106,11 +1106,35 @@
       } catch (error) { toast(error.message || "Could not prepare fabrics."); }
       finally { button.disabled = false; }
     });
+    $("#repairMaterialCatalogue")?.addEventListener("click", async () => {
+      if (state.role !== "admin") return;
+      const button=$("#repairMaterialCatalogue"), status=$("#materialRepairStatus");
+      if(button.disabled||!confirm("Publish Nigerian Wax, Adire, Luxury Wool and Jonkoso as enquiry-only, and update two existing descriptions? Price, stock and variants remain untouched. Unverified brands and unnamed material stay private.")) return;
+      const session=state.session,uid=state.uid;
+      const check=()=>{if(state.role!=="admin"||state.session!==session||state.uid!==uid)throw Error("Admin session changed.");};
+      button.disabled=true;status.textContent="Checking material images…";
+      try {
+        const response=await fetch("../data/material-catalogue-repair.json",{cache:"no-store"});
+        if(!response.ok)throw Error("Could not load repair manifest.");
+        const manifest=await response.json();
+        const rows=window.TimzyMaterialRepair.validate(manifest);
+        for(const row of rows) for(const path of row.image?[row.image]:(row.expectedImages||[])){
+          check();
+          const image=await fetch(new URL("../"+path,location.href),{method:"HEAD",cache:"no-cache"});
+          if(!image.ok||!String(image.headers.get("content-type")).startsWith("image/"))throw Error("Image unavailable: "+row.name);
+        }
+        const result=await window.TimzyMaterialRepair.repair({db:fb.db,collection:fb.db.collection(collections.products),manifest,check,timestamp:()=>firebase.firestore.FieldValue.serverTimestamp()});
+        check();
+        status.textContent="Updated: "+(result.updated.join(", ")||"none")+". Guarded/skipped: "+(result.skipped.join(", ")||"none")+".";
+        await loadProducts();renderAll();
+      } catch(error){status.textContent=error.message||"Catalogue repair failed.";}
+      finally{button.disabled=false;}
+    });
     $("#seedResearchDrafts")?.addEventListener("click", async () => {
       if (state.role !== "admin") return;
       const button = $("#seedResearchDrafts"), status = $("#researchImportStatus");
       if (button.disabled) return;
-      if (!confirm("Prepare six sourcing-only material drafts? Existing records will be skipped. No prices or stock will be entered, and nothing will be published.")) return;
+      if (!confirm("Prepare unique sourcing-only material drafts? Existing records will be skipped. No prices or stock will be entered, and nothing will be published.")) return;
       const session = state.session, uid = state.uid;
       const check = () => { if (state.role !== "admin" || state.session !== session || state.uid !== uid) throw Error("Admin session changed."); };
       button.disabled = true;

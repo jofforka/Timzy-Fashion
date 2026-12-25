@@ -15,3 +15,6 @@ Atiku was not imported because no exact commercially reusable fabric photograph 
 ```sh
 node --test tests/material-research-import.test.cjs
 ```
+
+## Owner-reviewed existing catalogue repair
+The separate repair action updates four exact existing Draft products to Published as enquiry-only (Nigerian Wax, Adire, LUXURY WOOL, JONKOSO) and two empty descriptions (Alabamu and TR Superfine). Exact guarded fields and reference-photo credits are in data/material-catalogue-repair.json. Price, stock, units and variants are never changed. The Nigerian Wax reference replaces the fallback image; Ankara is skipped by alias in draft import. Adire uses the licensed reference from Olaniyan Olushola (CC BY-SA 4.0). The images are references, not confirmed inventory. High Target, Hollandis and unnamed Draft Material stay private pending exact product photos/identification. The owner may run the repair only after verifying all image URLs. Any mismatched record is skipped and reported.
