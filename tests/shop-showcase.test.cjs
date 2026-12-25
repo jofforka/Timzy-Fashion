@@ -93,6 +93,11 @@ assert.equal(app.cart.count(), 0, 'Browsing does not modify bag');
 assert.match(card, /Made to measure/, 'Custom sewing is not represented as ready-made');
 const readyMade = app.products.find(p => p.productType === 'Ready-Made');
 assert.doesNotMatch(app.card(readyMade), /Made to measure/);
+const inquiry={...first,category:"Fabrics",productType:"Fabric / Material",status:"Published",price:null,stockOnHand:null,variants:[],raw:{}};
+assert.match(app.card(inquiry),/View &amp; Enquire/);
+assert.match(app.card(inquiry),/Enquiry only/);
+assert.match(app.card({...inquiry,price:5000}),/View &amp; Buy/);
+assert.doesNotMatch(app.card({...inquiry,variants:[{color:"Blue"}]}),/View &amp; Enquire/);
 const injected = app.card({ ...first, id: 'x"><img src=x>', name:'<script>alert(1)</script>' });
 assert.doesNotMatch(injected, /<script>/, 'Product names escaped');
 assert.doesNotMatch(injected, /data-product-id="x"><img/, 'IDs escaped');
@@ -121,7 +126,7 @@ assert.equal(nodes['.floating-whatsapp'].href, 'https://wa.me/' + win.TIMZY_CONF
 assert.match(shop, /Ready-made &amp; Outfits/);
 assert.match(shop, /Fabrics &amp; Materials/);
 assert.match(shop, /shop-showcase\.css\?v=10/);
-assert.match(shop, /shop-showcase\.js\?v=5/);
+assert.match(shop, /shop-showcase\.js\?v=6/);
 assert.match(shop, /class="shop-bag-btn" data-open-bag/);
 assert.match(shop, /id="products"/);
 assert.doesNotMatch(shop, /Find your next|signature style|showcase-intro-note/,
@@ -154,6 +159,9 @@ assert.ok(highlighted && scrolled && focused, 'Linked material receives accessib
 doc.body.classList.contains = name => name === 'page-product';
 vm.runInContext(read('assets/js/product-purchase.js'), ctx);
 const purchase = win.TimzyPurchase;
+assert.equal(purchase.isEnquiryOnly(inquiry),true);
+assert.equal(purchase.isEnquiryOnly({...inquiry,price:5000}),false);
+assert.equal(purchase.addSelectedItem(inquiry,'yard',1),false);
 assert.ok(purchase, 'Product purchase functionality retained');
 assert.equal(JSON.stringify(Array.from(purchase.sizeOptions('M, L, XL, XXL'))),
   JSON.stringify(['M','L','XL','XXL']));
@@ -184,7 +192,7 @@ assert.equal(purchase.addSelectedItem(first, 'Custom', 100), false);
 assert.ok(app.cart.list().some(item => item.name.includes(' — Custom')));
 assert.ok(app.checkout.message({name:'Example',phone:'0800000000'}).includes(' — Custom'));
 
-assert.match(productHTML, /product-purchase\.js\?v=3/);
+assert.match(productHTML, /product-purchase\.js\?v=4/);
 assert.match(productHTML, /product-purchase\.css\?v=3/);
 assert.doesNotMatch(productHTML, /muted-section|Care &amp; Finishing|Care & Finishing/,
   'Redundant product details section removed');
@@ -226,3 +234,5 @@ assert.equal(placement.sectionOf({category:'Senator',productType:'Custom Sewing'
 console.log('PASS: Admin section choices feed the correct storefront tabs without changing the public data schema.');
 
 assert.doesNotMatch(shop, /class="collection-brand-mark"/, "No duplicate logo in collection hero");
+
+require("./material-catalogue-repair.test.cjs");
