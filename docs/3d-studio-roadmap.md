@@ -27,3 +27,8 @@
 
 ## Cost and scope
 Existing infrastructure first. No paid assets, services, real payments or production data changes authorized by this phase. Merchant data and physical sample validation are required before advertising realistic tailoring accuracy.
+
+## Final fitting preview upgrade
+- Added existing CC BY 4.0 Agbada model as a distinct selectable style; the source mesh and embroidery are preserved. New sleeves follow the posed arm joints, the original tapered trousers were locally refined, and skin under garments is masked to reduce intersections. Rendered front/side/back fallback uses the same assets and a fabric-only mask to preview illustrative tint on browsers without WebGL.
+- Attribution: Innerscene/MakeHuman base mannequin CC0; Agbada by Prostudios CC BY 4.0 (linked in the studio); wool trousers from MakeHuman Pants 01 CC0, adapted; new runtime geometry and rendered images derived from those installed assets. `scripts/render-fitting-previews.py` reproduces the geometry and PNG renders using Blender; WebP assets are derived from those renders. No new paid or remote assets.
+- These previews are style illustrations, not cloth simulation or exact merchant product geometry. The displayed fabric reference comes from the actual selected catalogue swatch, not a promise that its physical colour or drape is reproduced. Real measurement-based tailoring needs merchant patterns and physical fit acceptance.
