@@ -70,6 +70,36 @@
       "name": "TR Superfine Eco Friendly by Linkloom",
       "expectedDescription": "",
       "description": "Suiting material listed for tailored native and contemporary styles. Confirm the actual sample, fibre specification and shade with Timzy. Prepared colour previews are illustrative and may differ from the physical sample; environmental claims require supplier documentation."
+    },
+    {
+      "id": "high-target",
+      "name": "High Target",
+      "expectedDescription": "High Target fabric for garments and other sewing projects.",
+      "expectedImages": [],
+      "expectedImageSource": "",
+      "image": "assets/img/materials/sample-photo-pending.svg",
+      "imageSource": {
+        "type": "Original neutral sample-pending notice; not a fabric photograph",
+        "credit": "Timzy Fashion sample-pending notice (not a fabric photograph); external reference: https://phoenixhitarget.net/product/10046/",
+        "changes": "No third-party photo copied or embedded. The exact physical sample remains to be confirmed.",
+        "sourcePage": "https://phoenixhitarget.net/product/10046/"
+      },
+      "description": "High Target wax-print material is listed for garment making and other tailoring projects. Exact sample photograph pending. View an external Phoenix Hitarget example for reference only; Timzy’s exact print, shade, brand label, fibre, price and availability must be confirmed before ordering."
+    },
+    {
+      "id": "hollandis",
+      "name": "Hollandis",
+      "expectedDescription": "Hollandis fabric for garments and other sewing projects.",
+      "expectedImages": [],
+      "expectedImageSource": "",
+      "image": "assets/img/materials/sample-photo-pending.svg",
+      "imageSource": {
+        "type": "Original neutral sample-pending notice; not a fabric photograph",
+        "credit": "Timzy Fashion sample-pending notice (not a fabric photograph); external reference: https://wellbornfabrics.com.ng/c/hollandais/",
+        "changes": "No third-party photo copied or embedded. The exact physical sample remains to be confirmed.",
+        "sourcePage": "https://wellbornfabrics.com.ng/c/hollandais/"
+      },
+      "description": "Hollandis is a market name associated with Hollandais-style wax-print material for garment making. Exact sample photograph pending. View an external category example for reference only; Timzy’s manufacturer, print, shade, fibre, price and availability must be confirmed before ordering."
     }
   ]
 }

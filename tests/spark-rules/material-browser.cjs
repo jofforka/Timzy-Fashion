@@ -21,7 +21,7 @@ const bootstrap = admin => `
    const url=new URL(req.url,'http://localhost');
    const file=path.resolve(root,'.'+decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname));
    if(!file.startsWith(root+path.sep)){res.writeHead(403);return res.end();}
-   try {const body=fs.readFileSync(file);res.setHeader('Content-Type',({'html':'text/html','js':'text/javascript','json':'application/json','css':'text/css','webp':'image/webp','jpg':'image/jpeg'})[file.split('.').pop()]||'application/octet-stream');res.end(body);}catch{res.writeHead(404);res.end();}
+   try {const body=fs.readFileSync(file);res.setHeader('Content-Type',({'html':'text/html','js':'text/javascript','json':'application/json','css':'text/css','webp':'image/webp','jpg':'image/jpeg','svg':'image/svg+xml'})[file.split('.').pop()]||'application/octet-stream');res.end(body);}catch{res.writeHead(404);res.end();}
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base='http://127.0.0.1:'+server.address().port;
@@ -301,6 +301,40 @@ const bootstrap = admin => `
    const front=await state();await fallback.locator('[data-studio-view="1.5708"]').click();await fallback.waitForFunction(old=>document.querySelector('#studioStill').classList.contains('is-ready')&&document.querySelector('#studioStill').toDataURL()!==old,front);
    await fallback.locator('#studioSave').click();assert(await fallback.locator('#studioStatus').textContent().then(x=>x.includes('saved')));
    console.log('PASS: actual WebGL garment switching, rotations, build, trousers and footwear; colourized rendered fallback with library unavailable.');
+   // Verify the real owner repair action plus honest pending-sample product presentation.
+   const namedRepair=require('../../data/material-catalogue-repair.json').entries.filter(r=>['high-target','hollandis'].includes(r.id));
+   await admin.goto(base+'/admin/index.html');
+   await admin.waitForFunction(()=>window.TimzyAdmin?.state.role==='admin');
+   await admin.evaluate(async entries=>{
+     const products=TIMZY_FIREBASE.db.collection('products');
+     for(const r of entries) await products.doc(r.id).set({
+       name:r.name,category:'Fabrics',status:'Draft',price:0,salePrice:0,stockOnHand:0,quantity:0,
+       description:r.expectedDescription,images:r.expectedImages,imageSource:r.expectedImageSource
+     });
+     await products.doc('draft-material').set({name:'Draft Material',category:'Fabrics',status:'Draft',price:0});
+   },namedRepair);
+   await admin.locator('[data-view="products"]').first().click();
+   admin.once('dialog',d=>d.accept());
+   await admin.locator('#repairMaterialCatalogue').click();
+   await admin.waitForFunction(()=>document.querySelector('#materialRepairStatus').textContent.includes('Updated:') && document.querySelector('#materialRepairStatus').textContent.split('Guarded/skipped:')[0].includes('high-target') && document.querySelector('#materialRepairStatus').textContent.split('Guarded/skipped:')[0].includes('hollandis'));
+   for(const r of namedRepair){
+     const val=await admin.evaluate(async id=>(await TIMZY_FIREBASE.db.collection('products').doc(id).get()).data(),r.id);
+     assert.equal(val.status,'Published');assert.equal(val.price,0);assert.equal(val.stockOnHand,0);assert.deepEqual(val.images,[r.image]);
+     await shop.goto(base+'/product.html?id='+r.id);
+     await shop.locator('section[aria-label="External material reference"]').waitFor();
+     assert(await shop.locator('#materialEnquiryBtn').isVisible());
+     assert.equal(await shop.locator('section[aria-label="External material reference"] a').getAttribute('href'),r.imageSource.sourcePage);
+     assert.equal(await shop.locator('section[aria-label="External material reference"] a').getAttribute('rel'),'noopener noreferrer');
+     assert((await shop.locator('#mainImage').getAttribute('src')).endsWith(r.image));
+     await shop.waitForFunction(()=>document.querySelector('#mainImage')?.complete&&document.querySelector('#mainImage').naturalWidth===720);
+     assert.equal(await shop.locator('.fabric-zoom-trigger').count(),0);
+     assert.equal(await shop.locator('.angle-explorer').count(),0);
+   }
+   const unknown=await admin.evaluate(async()=>(await TIMZY_FIREBASE.db.collection('products').doc('draft-material').get()).data());
+   assert.equal(unknown.status,'Draft');
+   await shop.goto(base+'/product.html?id=draft-material');
+   await shop.waitForFunction(()=>document.querySelector('#productDetails').textContent.includes('not found'));
+   console.log('PASS: owner-only named sample repair through actual admin UI, zero commerce changes, neutral product visuals, safe external links, no zoom, unnamed draft remains hidden.');
    assert.deepEqual(errors,[]);
 
    console.log('PASS: Chromium mobile storefront, all 14 images/colors, 3 cards, admin draft import/edit/save, idempotency, Firebase writes, blocked unknown commerce, variant basket/WhatsApp, stale price and legacy outfit.');

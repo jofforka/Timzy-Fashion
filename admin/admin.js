@@ -1128,7 +1128,7 @@
     $("#repairMaterialCatalogue")?.addEventListener("click", async () => {
       if (state.role !== "admin") return;
       const button=$("#repairMaterialCatalogue"), status=$("#materialRepairStatus");
-      if(button.disabled||!confirm("Publish Nigerian Wax, Adire, Luxury Wool and Jonkoso as enquiry-only, and update two existing descriptions? Price, stock and variants remain untouched. Unverified brands and unnamed material stay private.")) return;
+      if(button.disabled||!confirm("Publish the six named materials as enquiry-only and update two existing descriptions? High Target and Hollandis use a sample-pending notice, not an actual photo. No prices, stock, variants or unidentified material will be changed.")) return;
       const session=state.session,uid=state.uid;
       const check=()=>{if(state.role!=="admin"||state.session!==session||state.uid!==uid)throw Error("Admin session changed.");};
       button.disabled=true;status.textContent="Checking material images…";
