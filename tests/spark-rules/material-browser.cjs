@@ -221,6 +221,50 @@ const bootstrap = admin => `
      assert.equal(response.status(),200,route+' should load');
      assert(await shop.locator('body').isVisible(),route+' should render');
    }
+   // Photo-first design studio: genuine catalogue photo fixtures, not invented angle labels.
+   await shop.goto(base+'/build-your-look.html');
+   await shop.locator('#designWorkbench .design-empty').waitFor();
+   assert(!(await shop.locator('#designChoice').count()),'No photo-bearing products: no sample substitution');
+   await admin.evaluate(async()=>{
+     const products=TIMZY_FIREBASE.db.collection('products');
+     const photo={category:'Agbada',status:'Published',name:'Royal Ivory Agbada',description:'Front embroidery and flowing outer robe',images:['assets/img/hero-agbada-white.jpg','assets/img/hero-senator-grey.jpg']};
+     await products.doc('executive-gold-wristwatch').set(photo);
+     await products.doc('studio-out').set({...photo,name:'Black Agbada',status:'Out of Stock'});
+     await products.doc('studio-draft').set({...photo,name:'Hidden draft garment',status:'Draft'});
+   });
+   for(const width of [320,390,768,1280]){
+     await shop.setViewportSize({width,height:844});
+     await shop.goto(base+'/build-your-look.html');
+     await shop.locator('#designChoice').waitFor();
+     assert.equal(await shop.locator('#designChoice option').count(),2);
+     assert.equal(await shop.locator('#designChoice').inputValue(),'executive-gold-wristwatch');
+     await shop.waitForFunction(()=>document.querySelector('.design-visual img')?.naturalWidth>0);
+     assert((await shop.locator('.design-visual').boundingBox()).y<420,'Reference photo should be near the top');
+     assert(await shop.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'No horizontal overflow');
+     assert.equal(await shop.locator('#senator3dPreview').getAttribute('open'),null);
+     assert.equal(await shop.locator('script[src*="virtual-tailoring-studio"]').count(),0);
+     await shop.locator('.design-thumb').nth(1).click();
+     assert.match(await shop.locator('.design-caption').textContent(),/photo 2 of 2/i);
+     assert.match(await shop.locator('.design-zoom').getAttribute('href'),/hero-senator-grey.jpg$/);
+     await shop.locator('.design-concept summary').click();
+     await shop.locator('.design-concept img').waitFor();
+     assert.match(await shop.locator('.design-concept .design-note').textContent(),/not a photograph/);
+     await shop.locator('#designChoice').selectOption('studio-out');
+     assert.match(await shop.locator('.design-stock').textContent(),/Out of stock/);
+     assert(await shop.locator('.design-concept').isHidden());
+     await shop.locator('#designFabric').selectOption('alabamu');
+     await shop.locator('#designColor').selectOption('Black');
+     assert.match(await shop.locator('.design-swatch').textContent(),/Black/);
+     await shop.locator('#designAlter0').selectOption('Stand collar');
+     await shop.evaluate(()=>{window._message='';window._printed=0;Timzy.whatsapp.send=m=>window._message=m;window.print=()=>window._printed++;window._bag=JSON.stringify(Timzy.cart.list());});
+     await shop.getByRole('button',{name:'Prepare WhatsApp enquiry'}).click();
+     assert.match(await shop.evaluate(()=>window._message),/Black Agbada[\s\S]*Stand collar[\s\S]*Black[\s\S]*enquiry, not an order/);
+     await shop.getByRole('button',{name:'Print design brief'}).click();
+     assert.equal(await shop.evaluate(()=>window._printed),1);
+     assert(await shop.evaluate(()=>window._bag===JSON.stringify(Timzy.cart.list())),'Enquiry creates no cart changes');
+   }
+   await shop.setViewportSize({width:390,height:844});
+   console.log('PASS: Photo-first garment references, numbered real photos, labelled AI illustration, published/out-of-stock/draft controls, material colour, requested tailoring details, explicit print and enquiry, no cart mutation, four widths.');
    // A real WebGL browser must render the distinct tailored and textured meshes.
    await shop.goto(base+'/build-your-look.html?studio=1#virtualStudio');
    await shop.waitForFunction(()=>document.querySelector('#studioRenderLabel')?.textContent==='Interactive 3D',{},{timeout:60000});
