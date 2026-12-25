@@ -7,12 +7,21 @@
     try { const u = new URL(value); return u.protocol === 'https:' ? u.href : ''; }
     catch { return ''; }
   };
+  // WhatsApp requires the international number without '+', spaces or the
+  // national trunk prefix. Timzy is in Nigeria; keep international numbers as supplied.
+  const whatsappDigits = value => {
+    if (typeof value !== 'string' || !/^\+?[0-9 ()-]+$/.test(value.trim())) return '';
+    let digits = value.replace(/[^0-9]/g, '');
+    if (/^0[789]\d{9}$/.test(digits)) digits = '234' + digits.slice(1);
+    else if (digits.startsWith('00')) digits = digits.slice(2);
+    return /^[1-9]\d{7,14}$/.test(digits) ? digits : '';
+  };
   fb.db.collection('publicSettings').doc('contact').onSnapshot(doc => {
     if (!doc.exists) return;
     const c = doc.data();
     const setText = (selector, value) => { if (value) document.querySelectorAll(selector).forEach(el => { el.textContent = value; }); };
     const setHref = (selector, value) => { if (value) document.querySelectorAll(selector).forEach(el => { el.href = value; }); };
-    const digits = typeof c.whatsapp === 'string' && /^[0-9]{8,15}$/.test(c.whatsapp) ? c.whatsapp : '';
+    const digits = whatsappDigits(c.whatsapp);
     if (digits) {
       window.TIMZY_CONFIG = window.TIMZY_CONFIG || {};
       window.TIMZY_CONFIG.whatsappNumber = digits;

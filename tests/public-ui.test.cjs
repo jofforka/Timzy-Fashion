@@ -89,3 +89,17 @@ assert.doesNotMatch(admin, /storefront-ui\.(?:js|css)/,
   'Private admin design stays separate from storefront');
 
 console.log('PASS: Timzy shared public UI, consistent header and cart, preserved features.');
+
+// The public CMS may store a Nigerian domestic mobile number. Never send
+// visitors to an invalid national-format wa.me link or change merchant data.
+const vm = require('node:vm');
+for (const [number,expected] of [['07012345678','2347012345678'],['+234 701 234 5678','2347012345678'],['00442012345678','442012345678'],['not-a-number','2348114599250']]) {
+  const link={href:'https://wa.me/2348114599250'};
+  const window={TIMZY_CONFIG:{whatsappNumber:'2348114599250'},TIMZY_FIREBASE:{db:{collection(){return {doc(){return {onSnapshot(fn){fn({exists:true,data:()=>({whatsapp:number})})}}}}}}}};
+  const document={querySelectorAll(selector){return selector==='a[href^="https://wa.me/"]'?[link]:[]},querySelector(){return null}};
+  vm.runInNewContext(read('assets/js/public-contact.js'),{window,document,URL,console});
+  assert.equal(window.TIMZY_CONFIG.whatsappNumber,expected);
+  assert.equal(link.href,'https://wa.me/'+expected);
+}
+assert.match(shopStyles,/body\.page-shop\.timzy-public \.floating-whatsapp \{display:none!important\}/);
+console.log('PASS: Nigerian WhatsApp routing, international numbers, invalid input fallback and unobstructed gallery.');
