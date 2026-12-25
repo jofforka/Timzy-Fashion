@@ -126,7 +126,7 @@ assert.equal(nodes['.floating-whatsapp'].href, 'https://wa.me/' + win.TIMZY_CONF
 assert.match(shop, /Ready-made &amp; Outfits/);
 assert.match(shop, /Fabrics &amp; Materials/);
 assert.match(shop, /shop-showcase\.css\?v=10/);
-assert.match(shop, /shop-showcase\.js\?v=5/);
+assert.match(shop, /shop-showcase\.js\?v=6/);
 assert.match(shop, /class="shop-bag-btn" data-open-bag/);
 assert.match(shop, /id="products"/);
 assert.doesNotMatch(shop, /Find your next|signature style|showcase-intro-note/,
@@ -192,7 +192,7 @@ assert.equal(purchase.addSelectedItem(first, 'Custom', 100), false);
 assert.ok(app.cart.list().some(item => item.name.includes(' — Custom')));
 assert.ok(app.checkout.message({name:'Example',phone:'0800000000'}).includes(' — Custom'));
 
-assert.match(productHTML, /product-purchase\.js\?v=3/);
+assert.match(productHTML, /product-purchase\.js\?v=4/);
 assert.match(productHTML, /product-purchase\.css\?v=3/);
 assert.doesNotMatch(productHTML, /muted-section|Care &amp; Finishing|Care & Finishing/,
   'Redundant product details section removed');
