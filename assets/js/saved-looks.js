@@ -14,6 +14,10 @@
   const originalCard = app.card;
   const originalFiltered = app.catalog.filtered;
   const safe = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const updateIndicator = () => {
+    const indicator = document.getElementById('filterIndicator');
+    if (indicator) indicator.textContent = app.search || onlySaved || app.sort !== 'featured' ? 'Filters active' : '';
+  };
   const updateCount = () => {
     const button = document.getElementById('savedLooksFilter');
     if (button) {
@@ -33,6 +37,12 @@
     const rows = originalFiltered();
     return onlySaved ? rows.filter(p => saved.has(String(p.id))) : rows;
   };
+  const originalRender = app.catalog.render;
+  app.catalog.render = () => { originalRender(); updateIndicator(); };
+  document.querySelector('#chips')?.addEventListener('click', event => {
+    const tab = event.target.closest('[data-category]');
+    if (tab && tab.dataset.category !== app.activeCategory) { onlySaved = false; updateCount(); }
+  });
   const controls = document.querySelector('.shop-controls');
   if (!controls) return;
   const filter = document.createElement('button');

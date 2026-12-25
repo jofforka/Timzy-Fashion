@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><title>Timzy Fashion | Shop Premium Outfits & Fabrics</title><meta name="description" content="Shop Timzy Fashion premium outfits, fabrics and materials. Explore the collection, choose available colors, and discover fashion training."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css?v=8.5"><link rel="stylesheet" href="assets/css/storefront-ui.css?v=2"><link rel="stylesheet" href="assets/css/shop-showcase.css?v=4"><link rel="stylesheet" href="assets/css/material-studio.css?v=1"><style>.saved-look-btn,.saved-looks-filter{cursor:pointer;border:1px solid #9d8257;border-radius:999px;padding:10px 16px;background:transparent;color:inherit;min-height:44px}.saved-look-btn{margin:0 14px 14px}.saved-look-btn[aria-pressed="true"],.saved-looks-filter[aria-pressed="true"]{background:#b9965a;color:#161616}.saved-look-btn:focus-visible,.saved-looks-filter:focus-visible{outline:3px solid #b9965a;outline-offset:3px}</style></head><body class="page-shop timzy-public page-storefront-home"><a class="showcase-skip-link" href="#main-content">Skip to collection</a><div class="luxury-bg"></div><header class="site-header"><nav class="container nav">
+<!doctype html><html lang="en"><head><title>Timzy Fashion | Shop Premium Outfits & Fabrics</title><meta name="description" content="Shop Timzy Fashion premium outfits, fabrics and materials. Explore the collection, choose available colors, and discover fashion training."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css?v=8.5"><link rel="stylesheet" href="assets/css/storefront-ui.css?v=2"><link rel="stylesheet" href="assets/css/shop-showcase.css?v=9"><link rel="stylesheet" href="assets/css/material-studio.css?v=1"><style>.saved-look-btn,.saved-looks-filter{cursor:pointer;border:1px solid #9d8257;border-radius:999px;padding:10px 16px;background:transparent;color:inherit;min-height:44px}.saved-look-btn{margin:0 14px 14px}.saved-look-btn[aria-pressed="true"],.saved-looks-filter[aria-pressed="true"]{background:#b9965a;color:#161616}.saved-look-btn:focus-visible,.saved-looks-filter:focus-visible{outline:3px solid #b9965a;outline-offset:3px}</style></head><body class="page-shop timzy-public page-storefront-home"><a class="showcase-skip-link" href="#main-content">Skip to collection</a><div class="luxury-bg"></div><header class="site-header"><nav class="container nav">
 <a class="brand" href="index.html"><img class="brand-logo" src="assets/img/timzy-logo.png" alt="Timzy Fashion">
 <span class="brand-copy"><span class="brand-name">TIMZY FASHION</span><span class="brand-sub">Dress the Complete Gentleman</span></span></a>
 <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
@@ -7,20 +7,10 @@
 </nav></header><main id="main-content">
   <section id="products" class="shop-minimal container" aria-labelledby="shop-heading">
     <header class="shop-heading">
-      <h1 id="shop-heading">The Collection</h1>
-      <p>Browse outfits and materials.</p>
-    </header>
-    <nav class="shop-sections" id="chips" aria-label="Shop collections">
-      <button class="shop-section-tab active" type="button" data-category="Outfits" aria-pressed="true">
-        <span>Ready-made &amp; Outfits</span>
-        <small>Clothing &amp; tailoring</small>
-      </button>
-      <button class="shop-section-tab" type="button" data-category="Materials" aria-pressed="false">
-        <span>Fabrics &amp; Materials</span>
-        <small>Choose your fabric</small>
-      </button>
-    </nav>
-    <div class="shop-controls">
+      <div class="collection-title-row"><h1 id="shop-heading"><i>The</i> <em>Collection</em></h1></div>
+      <details class="shop-discovery" id="shopDiscovery">
+        <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Search &amp; filters</span><span id="filterIndicator" aria-live="polite"></span></summary>
+        <div class="shop-controls">
       <label class="showcase-sr-only" for="search">Search products</label>
       <input id="search" class="field" type="search" autocomplete="off" placeholder="Search this collection" aria-label="Search this collection">
       <label class="showcase-sr-only" for="sortProducts">Sort products</label>
@@ -31,7 +21,17 @@
         <option value="price-high">Price: high to low</option>
         <option value="name">Name: A to Z</option>
       </select>
-    </div>
+        </div>
+      </details>
+    </header>
+    <nav class="shop-sections" id="chips" aria-label="Shop collections">
+      <button class="shop-section-tab active" type="button" data-category="Outfits" aria-pressed="true">
+        <svg class="collection-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 6 6 13 2 26l9 4 4-9v21h18V21l4 9 9-4-4-13-11-7-7 6zM24 12v22M20 6l4 6 4-6"/></svg><span>Outfits &amp; Ready-made</span>
+      </button>
+      <button class="shop-section-tab" type="button" data-category="Materials" aria-pressed="false">
+        <svg class="collection-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="12" cy="13" rx="7" ry="7"/><ellipse cx="12" cy="13" rx="3" ry="3"/><path d="M12 6h25a7 7 0 0 1 0 14H12M12 20h25M19 13h19"/><ellipse cx="12" cy="32" rx="7" ry="7"/><ellipse cx="12" cy="32" rx="3" ry="3"/><path d="M12 25h25a7 7 0 0 1 0 14H12M19 32h19"/></svg><span>Fabrics &amp; Materials</span>
+      </button>
+    </nav>
     <div class="shop-result-line">
       <h2 id="sectionTitle">Ready-made &amp; Outfits</h2>
       <span id="productCount" role="status" aria-live="polite">Loading products…</span>
@@ -43,9 +43,9 @@
   </section>
 </main><a class="floating-whatsapp" href="https://wa.me/2348114599250" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">💬</a><footer class="site-footer"><div class="container shop-footer">
 <span>© <span id="year"></span> Timzy Fashion</span>
-<div><a href="shop.html">Shop</a><a href="contact.html">Contact</a><a href="login.html">Account Login</a></div>
+<div><a href="shop.html">Shop</a><a href="contact.html">Contact</a><a href="https://wa.me/2348114599250" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="login.html">Account Login</a></div>
 </div></footer><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/firebase.js"></script><script src="assets/js/app.js?v=launch3"></script><script src="assets/js/storefront-ui.js?v=1"></script><script src="assets/js/storefront-preview.js?v=1"></script><script src="assets/js/shop-showcase.js?v=4"></script><script src="assets/js/fabric-profile.js?v=1"></script><script src="assets/js/material-studio.js?v=2"></script><script src="assets/js/saved-looks.js?v=1"></script><script src="assets/js/public-contact.js?v=2"></script></body></html>
+<script src="assets/js/firebase.js"></script><script src="assets/js/app.js?v=launch3"></script><script src="assets/js/storefront-ui.js?v=1"></script><script src="assets/js/storefront-preview.js?v=1"></script><script src="assets/js/shop-showcase.js?v=5"></script><script src="assets/js/fabric-profile.js?v=1"></script><script src="assets/js/material-studio.js?v=3"></script><script src="assets/js/saved-looks.js?v=2"></script><script src="assets/js/public-contact.js?v=2"></script></body></html>
