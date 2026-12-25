@@ -791,6 +791,35 @@
     finally {button.disabled=false;if(state.role==="admin"&&state.session===session){try{await loadProducts();renderAll();}catch{toast("Reload products to see saved drafts.");}}}
   }
 
+  async function prepareAtelierDrafts() {
+    if (state.role !== "admin") return;
+    const button = $("#prepareAtelierDrafts"), status = $("#atelierDraftStatus");
+    if (button.disabled || !confirm("Prepare ten NEW outfit design drafts for private review? Existing records are preserved. No stock, price or size values are entered and nothing will be published.")) return;
+    const session = state.session, uid = state.uid;
+    const check = () => { if (state.role !== "admin" || state.session !== session || state.uid !== uid) throw Error("Admin session changed."); };
+    button.disabled = true;
+    status.textContent = "Checking ten design concept images…";
+    try {
+      const response = await fetch("../data/outfit-atelier.draft.json", {cache:"no-store"});
+      if (!response.ok) throw Error("Could not load atelier draft catalogue.");
+      const manifest = await response.json(), rows = window.TimzyOutfitAtelier.validate(manifest);
+      await Promise.all(rows.map(async row => {
+        check();
+        const image = await fetch(new URL("../" + row.image1, location.href), {method:"HEAD",cache:"no-cache"});
+        if (!image.ok || !String(image.headers.get("content-type")).startsWith("image/")) throw Error("Design concept image unavailable: " + row.name);
+      }));
+      check();
+      const result = await window.TimzyOutfitAtelier.createOnly({
+        db:fb.db, collection:fb.db.collection(collections.products), manifest, check,
+        timestamp:() => firebase.firestore.FieldValue.serverTimestamp()
+      });
+      check();
+      status.textContent = result.created + " new outfit concept drafts created; " + result.skipped + " matching records preserved. Nothing published.";
+      await loadProducts(); renderAll();
+    } catch (error) { status.textContent = error.message || "Could not prepare atelier catalogue."; }
+    finally { button.disabled = false; }
+  }
+
   async function importOutfitDrafts(files) {
     if (state.role !== "admin") return;
     const button = $("#importOutfitsBtn"), status = $("#outfitImportStatus");
@@ -1072,6 +1101,7 @@
     $("#quickAddProduct").addEventListener("click", openNewProduct);
     $("#addProductBtn").addEventListener("click", openNewProduct);
     $("#prepareHostedOutfits").addEventListener("click", prepareHostedOutfits);
+    $("#prepareAtelierDrafts")?.addEventListener("click", prepareAtelierDrafts);
     $("#importOutfitsBtn").addEventListener("click", () => { if (state.role === "admin") $("#outfitImportFiles").click(); });
     $("#outfitImportFiles").addEventListener("change", event => { const files = Array.from(event.target.files); event.target.value = ""; if (files.length) importOutfitDrafts(files); });
     $("#closeProductModal").addEventListener("click", closeEditor);
