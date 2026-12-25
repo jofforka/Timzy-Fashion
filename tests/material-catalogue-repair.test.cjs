@@ -5,7 +5,7 @@ const manifest=require('../data/material-catalogue-repair.json');
 const rows=repair.validate(manifest);
 for(const r of rows){
  const draft=!!r.expectedImages;
- const p={name:r.name,category:"Fabrics",storeSection:"materials",productType:"Fabric / Material",status:draft?"Draft":"Published",description:r.expectedDescription,images:r.expectedImages||[],price:draft?null:5000,stockOnHand:draft?null:4,variants:draft?[]:[{price:5000}]};
+ const p={name:r.name,category:"Fabrics",storeSection:"materials",productType:"Fabric / Material",status:draft?"Draft":"Published",description:r.expectedDescription,images:r.expectedImages||[],imageSource:r.expectedImageSource||"",price:draft?null:5000,stockOnHand:draft?null:4,variants:draft?[]:[{price:5000}]};
  const patch=repair.patchFor(r,p,123);
  assert.ok(patch,r.id);
  assert.equal(patch.description,r.description);
@@ -30,9 +30,14 @@ for(const r of rows){
   assert.equal(repair.patchFor(r,{...p,images:["unexpected.jpg"]},123),null);
   assert.equal(repair.patchFor(r,{...p,variants:[{}]},123),null);
  }
+ if(r.expectedImageSource!==undefined){assert.equal(repair.patchFor(r,{...p,imageSource:"already supplied"},123),null);assert.equal(patch.image1,"assets/img/materials/sample-photo-pending.svg");}
  if(r.image)assert.ok(fs.existsSync(require('node:path').join(__dirname,'..',r.image)));
 }
 assert.throws(()=>repair.validate({...manifest,entries:rows.map((r,i)=>i===0?{...r,id:"high-target"}:r)}));
+for(const r of rows.filter(x=>x.expectedImageSource!==undefined)) {
+ const bad=structuredClone(manifest);bad.entries.find(x=>x.id===r.id).image="assets/img/materials/research/ankara.webp";
+ assert.throws(()=>repair.validate(bad),/Invalid pending sample/);
+}
 const research=require('../admin/material-research-import.js');
 const ankara=require('../data/material-research.draft.json').products.find(r=>r.id==="tf-research-ankara");
 assert.ok(research.duplicate(ankara,{id:"nigerian-wax",data:()=>({name:"Nigerian Wax",category:"Fabrics"})}));
