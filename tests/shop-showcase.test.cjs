@@ -120,8 +120,8 @@ assert.equal(nodes['.floating-whatsapp'].href, 'https://wa.me/' + win.TIMZY_CONF
 
 assert.match(shop, /Ready-made &amp; Outfits/);
 assert.match(shop, /Fabrics &amp; Materials/);
-assert.match(shop, /shop-showcase\.css\?v=8/);
-assert.match(shop, /shop-showcase\.js\?v=4/);
+assert.match(shop, /shop-showcase\.css\?v=9/);
+assert.match(shop, /shop-showcase\.js\?v=5/);
 assert.match(shop, /class="shop-bag-btn" data-open-bag/);
 assert.match(shop, /id="products"/);
 assert.doesNotMatch(shop, /Find your next|signature style|showcase-intro-note/,

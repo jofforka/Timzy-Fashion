@@ -133,6 +133,10 @@ const bootstrap = admin => `
      for(const id of ['alabamu','sanrose']) await TIMZY_FIREBASE.db.collection('fabricProfiles').doc(id).set({composition:'Test composition',weight:'Test weight',feel:'Test feel',breathability:'Test airflow',care:'Test care',uses:'Test use',videoUrl:'https://example.com/fabric.mp4',occasions:['work']});
    });
    await shop.goto(base+'/shop.html?section=materials');
+   await shop.locator('.showcase-card').first().waitFor();
+   assert(await shop.locator('#studioOccasion').isHidden(),'Fabric tools start collapsed');
+   assert(await shop.locator('#search').isHidden(),'Search starts collapsed');
+   await shop.locator('.material-studio--disclosure summary').click();
    await shop.locator('#compareFirst').selectOption('alabamu');
    await shop.locator('#compareSecond').selectOption('sanrose');
    await shop.locator('#compareFabrics').click();
@@ -142,6 +146,11 @@ const bootstrap = admin => `
    await shop.locator('#studioOccasion').selectOption('graduation');
    assert.equal(await shop.locator('#productGrid [data-product-id]').count(),0);
    assert.match(await shop.locator('#studioStatus').textContent(),/No materials are tagged/);
+   await shop.locator('#chips [data-category="Outfits"]').click();
+   assert(await shop.locator('.material-studio--disclosure').isHidden());
+   await shop.locator('#chips [data-category="Materials"]').click();
+   assert(await shop.locator('#studioOccasion').isHidden());
+   assert.equal(await shop.locator('#productGrid [data-product-id]').count(),3,'Previous occasion filter cleared on switch');
    await shop.goto(base+'/product.html?id=alabamu');
    await shop.locator('#createFabricLook').waitFor();
    assert.equal(await shop.locator('video.studio-video').count(),1);
@@ -166,6 +175,37 @@ const bootstrap = admin => `
    await shop.evaluate(()=>Timzy.cart.save([]));
    await shop.locator('[data-purchase-action="bag"]').click();
    assert.equal(await shop.evaluate(()=>Timzy.cart.validationError()),'');
+   // The actual home and shop entrypoints, tested at small phone, regular phone, tablet and desktop widths.
+   for (const width of [320,390,768,1280]) {
+     await shop.setViewportSize({width,height:844});
+     for (const route of ['/index.html','/shop.html']) {
+       await shop.goto(base+route);
+       await shop.locator('.showcase-card').first().waitFor();
+       assert(await shop.locator('#search').isHidden());
+       assert((await shop.locator('.showcase-card').first().boundingBox()).y < 320, `${route} ${width}: first outfit should appear near the top`);
+       assert(await shop.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+       await shop.locator('#shopDiscovery summary').click();
+       await shop.locator('#search').fill('no-such-product');
+       assert.equal(await shop.locator('.showcase-card').count(),0);
+       await shop.locator('#chips [data-category="Materials"]').click();
+       assert(await shop.locator('#search').isHidden());
+       assert.equal(await shop.locator('#search').inputValue(),'');
+       assert(await shop.locator('#studioOccasion').isHidden());
+       assert.equal(await shop.locator('.showcase-card').count(),3);
+       assert((await shop.locator('.showcase-card').first().boundingBox()).y < 360, `${route} ${width}: materials should appear near the top`);
+       assert(await shop.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+       await shop.locator('.saved-look-btn').first().click();
+       await shop.locator('#shopDiscovery summary').click();
+       await shop.locator('#savedLooksFilter').click();
+       assert.equal(await shop.locator('.showcase-card').count(),1);
+       await shop.locator('.saved-look-btn').first().click();
+       await shop.locator('#chips [data-category="Outfits"]').click();
+       assert(await shop.locator('.showcase-card').count()>0);
+       assert(await shop.locator('.material-studio--disclosure').isHidden());
+     }
+   }
+   await shop.setViewportSize({width:390,height:844});
+   console.log('PASS: Product-first home and shop, four screen widths, collapsed search and fabric tools, category switching, saved looks and no horizontal overflow.');
    // Public entrypoint smoke: homepage remains the store and essential routes render on mobile.
    await shop.goto(base+'/index.html');
    await shop.locator('#productGrid').waitFor();

@@ -82,9 +82,25 @@
     return rows;
   };
 
+  const originalRender = app.catalog.render;
+  app.catalog.render = () => {
+    originalRender();
+    const notice = document.querySelector('#catalogSampleNotice');
+    if (notice) notice.hidden = !app.catalog.filtered().some(p => p.raw?.sampleListing === true);
+  };
+
   app.catalog.init = () => {
     if (!document.querySelector('#productGrid')) return;
     app.catalog.chips();
+    const discovery = document.querySelector('#shopDiscovery');
+    document.querySelector('#chips')?.addEventListener('click', e => {
+      const tab = e.target.closest('[data-category]');
+      if (!tab || tab.dataset.category === app.activeCategory) return;
+      app.search = '';
+      const search = document.querySelector('#search');
+      if (search) search.value = '';
+      if (discovery) discovery.open = false;
+    });
     app.catalog.bind();
     app.catalog.render();
     const title = document.querySelector('#sectionTitle');
