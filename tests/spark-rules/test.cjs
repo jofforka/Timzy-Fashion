@@ -142,6 +142,27 @@ const {doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,writ
    await ok(updateDoc(doc(owner,'products/'+id),{variants:[{...product.variants[0],price:100,stockOnHand:5,sizes:['yard']}]}));
  }
  console.log('PASS: Prepared material writes, draft privacy, public variants, every-slot investor-field rejection and commercial validation.');
+ // Owner-only atelier concepts, actual create-only importer and unpublished records.
+ const atelierAssert=require('node:assert/strict');
+ const atelier=require('../../admin/outfit-atelier-import.js');
+ const atelierManifest=JSON.parse(fs.readFileSync('data/outfit-atelier.draft.json','utf8'));
+ const atelierArgs=db=>({db:{runTransaction:work=>runTransaction(db,tx=>work({
+  get:async ref=>({exists:(await tx.get(ref)).exists()}),set:(ref,data)=>tx.set(ref,data)
+ }))},collection:{get:()=>getDocs(collection(db,'products')),doc:id=>doc(db,'products/'+id)},manifest:atelierManifest,timestamp:now,check:()=>{}});
+ const preserved={name:'Existing outfit',status:'Published',price:75000,stockOnHand:2};
+ await ok(setDoc(doc(owner,'products/'+atelierManifest.products[0].id),preserved));
+ atelierAssert.deepEqual(await atelier.createOnly(atelierArgs(owner)),{created:9,skipped:1});
+ atelierAssert.deepEqual((await getDoc(doc(owner,'products/'+atelierManifest.products[0].id))).data(),preserved);
+ for(const row of atelierManifest.products.slice(1)){
+   const ref='products/'+row.id,written=(await ok(getDoc(doc(owner,ref)))).data();
+   atelierAssert.equal(written.status,'Draft');atelierAssert.equal(written.price,null);atelierAssert.equal(written.salePrice,null);
+   atelierAssert.equal(written.stockOnHand,null);atelierAssert.equal(written.sizes,'');atelierAssert.equal(written.image1,row.image1);
+   atelierAssert.match(written.imageSource,/AI-generated/);
+   for(const db of [anon,staff,investor,impostor]){await no(getDoc(doc(db,ref)));await no(updateDoc(doc(db,ref),{status:'Published'}));}
+ }
+ for(const db of [anon,staff,investor,impostor])await no(atelier.createOnly(atelierArgs(db)));
+ atelierAssert.deepEqual(await atelier.createOnly(atelierArgs(owner)),{created:0,skipped:10});
+ console.log('PASS: Ten outfit concepts, owner-only create-only transaction, existing listing preserved, nine private drafts, no unauthorized reads/publish and idempotency.');
  // Execute the actual create-only research importer against Firestore Emulator.
  const assert = require('node:assert/strict');
  const research = require('../../admin/material-research-import.js');

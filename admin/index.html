@@ -99,6 +99,7 @@
           </select>
           <button id="seedFabricDrafts" data-admin-only type="button">Prepare missing fabric drafts</button>
           <button id="seedResearchDrafts" data-admin-only type="button">Prepare unique material research drafts</button><button id="publishExistingOutfitConcepts" data-admin-only type="button">Publish six existing bespoke outfit concepts</button><small id="outfitPublicationStatus" data-admin-only role="status" aria-live="polite">Illustrative made-to-measure designs, enquiry only. No prices or stock changed.</small><button id="repairMaterialCatalogue" data-admin-only type="button">Repair existing material listings</button><small id="materialRepairStatus" data-admin-only role="status" aria-live="polite">Publish six named enquiry-only materials; update two descriptions. High Target and Hollandis show sample-pending notices. The unnamed material stays private.</small><small id="researchImportStatus" data-admin-only role="status" aria-live="polite">Research references are not actual inventory. Confirm material and availability before publishing.</small>
+          <button id="prepareAtelierDrafts" data-admin-only class="primary-btn" type="button">Prepare 10 new design drafts</button><small id="atelierDraftStatus" data-admin-only role="status" aria-live="polite">AI design concepts only. Private owner review; no stock, sizes, prices or publication.</small>
           <button id="prepareHostedOutfits" data-admin-only class="primary-btn" type="button">Prepare outfit collection</button><button id="importOutfitsBtn" data-admin-only class="primary-btn" type="button">Import outfit drafts</button><input id="outfitImportFiles" type="file" multiple accept=".json,.webp,.jpg,.jpeg,.png" hidden><p id="outfitImportStatus" data-admin-only role="status" aria-live="polite"></p><button id="addProductBtn" data-admin-only class="primary-btn" type="button">+ New Product</button>
         </div>
 
@@ -383,7 +384,8 @@
   <script src="../assets/js/config.js"></script>
   <script src="../assets/js/firebase.js"></script>
   <script src="product-placement.js?v=1"></script>
-  <script src="../assets/js/fabric-profile.js?v=1"></script><script src="material-research-import.js?v=2"></script><script src="material-catalogue-repair.js?v=3"></script><script src="outfit-concept-publication.js?v=1"></script><script src="admin.js?v=material-sample1"></script>
+  <script src="outfit-atelier-import.js?v=1"></script>
+  <script src="../assets/js/fabric-profile.js?v=1"></script><script src="material-research-import.js?v=2"></script><script src="material-catalogue-repair.js?v=3"></script><script src="outfit-concept-publication.js?v=1"></script><script src="admin.js?v=atelier-and-material-sample1"></script>
   <script src="spark-roles.js?v=investor-ledger-2"></script>
 </body>
 </html>

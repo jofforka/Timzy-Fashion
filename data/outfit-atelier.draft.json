@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "products": [
+    {
+      "id": "tf-atelier-navy-diagonal-kaftan",
+      "sku": "TF-ATELIER-NAVY-DIAGONAL-KAFTAN",
+      "name": "Navy Diagonal Stitch Kaftan",
+      "category": "Senator",
+      "storeSection": "outfits",
+      "productType": "Custom Sewing",
+      "status": "Draft",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "color": "Midnight navy",
+      "fabricType": "Suggested fabric: medium-weight smooth suiting or senator cloth; ask the tailor to test stitch detail and drape.",
+      "description": "Long two-piece native design with a narrow stand collar, concealed front placket, diagonal tonal stitching across one chest panel, long cuffed sleeves and straight trousers.",
+      "imageSource": {
+        "type": "AI-generated original design concept",
+        "outputSha256": "8e97494a62b28774329caa33c871da4c2444da1ebe1cd8b9b5c9a7b4f3a6f7ad",
+        "outputBytes": 17858,
+        "width": 512,
+        "height": 768
+      },
+      "images": [
+        "assets/img/outfit-concepts/atelier/navy-diagonal-kaftan.webp"
+      ],
+      "image1": "assets/img/outfit-concepts/atelier/navy-diagonal-kaftan.webp",
+      "variants": []
+    },
+    {
+      "id": "tf-atelier-sage-welt-pocket-set",
+      "sku": "TF-ATELIER-SAGE-WELT-POCKET-SET",
+      "name": "Sage Welt Pocket Set",
+      "category": "Outfits",
+      "storeSection": "outfits",
+      "productType": "Custom Sewing",
+      "status": "Draft",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "color": "Muted sage",
+      "fabricType": "Suggested fabric: breathable linen blend or medium-weight cotton; confirm opacity and pocket construction.",
+      "description": "Relaxed short-sleeve native top with a round neckline, twin horizontal welt chest detailing, clean sleeve hems, curved tunic hem and straight matching trousers.",
+      "imageSource": {
+        "type": "AI-generated original design concept",
+        "outputSha256": "6d83d6d21daff53bb1675b90367942492ebcdac56cea40fddafa4942d20adce6",
+        "outputBytes": 21158,
+        "width": 512,
+        "height": 768
+      },
+      "images": [
+        "assets/img/outfit-concepts/atelier/sage-welt-pocket-set.webp"
+      ],
+      "image1": "assets/img/outfit-concepts/atelier/sage-welt-pocket-set.webp",
+      "variants": []
+    },
+    {
+      "id": "tf-atelier-camel-safari-four-pocket",
+      "sku": "TF-ATELIER-CAMEL-SAFARI-FOUR-POCKET",
+      "name": "Camel Four-Pocket Safari Set",
+      "category": "Outfits",
+      "storeSection": "outfits",
+      "productType": "Custom Sewing",
+      "status": "Draft",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "color": "Camel",
+      "fabricType": "Suggested fabric: cotton twill or structured linen blend; confirm button and pocket reinforcement.",
+      "description": "Structured long-sleeve safari jacket with a pointed collar, four flap patch pockets, warm metal-tone buttons, curved jacket hem and coordinated tapered trousers.",
+      "imageSource": {
+        "type": "AI-generated original design concept",
+        "outputSha256": "5c1dd00db890178892ab8900babacccd555e25c9e219a3358ceed5896ce611f2",
+        "outputBytes": 24486,
+        "width": 512,
+        "height": 768
+      },
+      "images": [
+        "assets/img/outfit-concepts/atelier/camel-safari-four-pocket.webp"
+      ],
+      "image1": "assets/img/outfit-concepts/atelier/camel-safari-four-pocket.webp",
+      "variants": []
+    },
+    {
+      "id": "tf-atelier-charcoal-bronze-border",
+      "sku": "TF-ATELIER-CHARCOAL-BRONZE-BORDER",
+      "name": "Charcoal Bronze Border Kaftan",
+      "category": "Senator",
+      "storeSection": "outfits",
+      "productType": "Custom Sewing",
+      "status": "Draft",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "color": "Charcoal and bronze",
+      "fabricType": "Suggested fabric: smooth medium-weight suiting with contrasting embroidery thread; agree the exact motif and placement.",
+      "description": "Longline native tunic with a stand collar, discreet centre closure and narrow bronze geometric embroidered band running vertically beside it; long cuffs and straight dark trousers.",
+      "imageSource": {
+        "type": "AI-generated original design concept",
+        "outputSha256": "b0f7076715ce5c629ea2d63918d5f1730ad93614756fef364f5bf55ef099e433",
+        "outputBytes": 22024,
+        "width": 512,
+        "height": 768
+      },
+      "images": [
+        "assets/img/outfit-concepts/atelier/charcoal-bronze-border.webp"
+      ],
+      "image1": "assets/img/outfit-concepts/atelier/charcoal-bronze-border.webp",
+      "variants": []
+    },
+    {
+      "id": "tf-atelier-burgundy-long-robe",
+      "sku": "TF-ATELIER-BURGUNDY-LONG-ROBE",
+      "name": "Burgundy Tonal Long Robe",
+      "category": "Outfits",
+      "storeSection": "outfits",
+      "productType": "Custom Sewing",
+      "status": "Draft",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "color": "Deep burgundy",
+      "fabricType": "Suggested fabric: breathable soft woven cotton, cotton blend or lightweight suiting; confirm robe length and movement.",
+      "description": "Calf-to-ankle-length robe with round neckline, tonal embroidery around the neck and upper centre placket, straight sleeves and subtle side slits, worn with coordinated trousers.",
+      "imageSource": {
+        "type": "AI-generated original design concept",
+        "outputSha256": "f46a2ab3c3b21e06d39756f18f789acdd3ae0e4327acdf6d1ba49c2f26685d38",
+        "outputBytes": 17098,
+        "width": 512,
+        "height": 768
+      },
+      "images": [
+        "assets/img/outfit-concepts/atelier/burgundy-long-robe.webp"
+      ],
+      "image1": "assets/img/outfit-concepts/atelier/burgundy-long-robe.webp",
+      "variants": []
+    },
+    {
+      "id": "tf-atelier-sand-resort-cuff",
+      "sku": "TF-ATELIER-SAND-RESORT-CUFF",
+      "name": "Sand Embroidered Cuff Resort Set",
+      "category": "Outfits",
+      "storeSection": "outfits",
+      "productType": "Custom Sewing",
+      "status": "Draft",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "color": "Sand and ivory",
+      "fabricType": "Suggested fabric: linen or linen blend for the shirt, cotton or lightweight suiting for trousers; confirm embroidery on the physical fabric.",
+      "description": "Relaxed sand short-sleeved shirt with spread collar, half-button placket, curved hem and cream geometric embroidery around the sleeve ends, paired with plain ivory straight trousers.",
+      "imageSource": {
+        "type": "AI-generated original design concept",
+        "outputSha256": "31d5a788088193c368c97a999303dc3c6ece0bec486ce569a67d2d08663b55b8",
+        "outputBytes": 19110,
+        "width": 512,
+        "height": 768
+      },
+      "images": [
+        "assets/img/outfit-concepts/atelier/sand-resort-cuff.webp"
+      ],
+      "image1": "assets/img/outfit-concepts/atelier/sand-resort-cuff.webp",
+      "variants": []
+    },
+    {
+      "id": "tf-atelier-chocolate-waistcoat",
+      "sku": "TF-ATELIER-CHOCOLATE-WAISTCOAT",
+      "name": "Chocolate Double-Breasted Waistcoat Set",
+      "category": "Outfits",
+      "storeSection": "outfits",
+      "productType": "Custom Sewing",
+      "status": "Draft",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "color": "Chocolate brown",
+      "fabricType": "Suggested fabric: medium-weight wool blend or structured suiting, with a breathable lining if appropriate.",
+      "description": "Tailored double-breasted waistcoat with broad lapels and welt pockets over a matching slim collarless long-sleeved shirt, finished with straight pressed trousers.",
+      "imageSource": {
+        "type": "AI-generated original design concept",
+        "outputSha256": "003cb87be0d2e3c4422e9f30f0c813525cc1f8036ebcd5f7b8b580c06fd54904",
+        "outputBytes": 18382,
+        "width": 512,
+        "height": 768
+      },
+      "images": [
+        "assets/img/outfit-concepts/atelier/chocolate-waistcoat.webp"
+      ],
+      "image1": "assets/img/outfit-concepts/atelier/chocolate-waistcoat.webp",
+      "variants": []
+    },
+    {
+      "id": "tf-atelier-steel-inset-robe",
+      "sku": "TF-ATELIER-STEEL-INSET-ROBE",
+      "name": "Steel Blue Inset Robe",
+      "category": "Outfits",
+      "storeSection": "outfits",
+      "productType": "Custom Sewing",
+      "status": "Draft",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "color": "Smoky steel blue and grey",
+      "fabricType": "Suggested fabric: soft woven cotton blend or lightweight suiting with a compatible textured inset; confirm panel shrinkage and wash compatibility.",
+      "description": "Simple full-length long-sleeve robe with round neckline and a contrasting rectangular woven panel at the centre chest, relaxed straight silhouette and restrained finish.",
+      "imageSource": {
+        "type": "AI-generated original design concept",
+        "outputSha256": "2d8c34463157df6ae3ae0558ec7fa8a8c25da44eafc86c17f6828f5204d749ce",
+        "outputBytes": 15424,
+        "width": 512,
+        "height": 768
+      },
+      "images": [
+        "assets/img/outfit-concepts/atelier/steel-inset-robe.webp"
+      ],
+      "image1": "assets/img/outfit-concepts/atelier/steel-inset-robe.webp",
+      "variants": []
+    },
+    {
+      "id": "tf-atelier-indigo-striped-jacket",
+      "sku": "TF-ATELIER-INDIGO-STRIPED-JACKET",
+      "name": "Indigo Stripe Tailored Jacket",
+      "category": "Outfits",
+      "storeSection": "outfits",
+      "productType": "Custom Sewing",
+      "status": "Draft",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "color": "Ivory and indigo",
+      "fabricType": "Suggested fabric: structured cotton or linen blend with woven stripes; tailor to align stripe placement at seams and confirm fabric availability.",
+      "description": "Ivory tailored jacket featuring narrow indigo woven-look vertical stripes, notch lapels, three front buttons and flap hip pockets; shown over a dark top with plain indigo trousers.",
+      "imageSource": {
+        "type": "AI-generated original design concept",
+        "outputSha256": "281c675b97957755e6740d897fd063bf3ef1e5577d227670aef8526c758d62e1",
+        "outputBytes": 60474,
+        "width": 768,
+        "height": 1024
+      },
+      "images": [
+        "assets/img/outfit-concepts/atelier/indigo-striped-jacket.webp"
+      ],
+      "image1": "assets/img/outfit-concepts/atelier/indigo-striped-jacket.webp",
+      "variants": []
+    },
+    {
+      "id": "tf-atelier-forest-pintuck-native",
+      "sku": "TF-ATELIER-FOREST-PINTUCK-NATIVE",
+      "name": "Forest Pintuck Native Set",
+      "category": "Senator",
+      "storeSection": "outfits",
+      "productType": "Custom Sewing",
+      "status": "Draft",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "color": "Forest green",
+      "fabricType": "Suggested fabric: medium-weight smooth cotton blend or senator cloth; tailor to test pintuck construction and comfortable chest ease.",
+      "description": "Mid-thigh native tunic with a small stand collar, concealed centre fastening, evenly spaced vertical pintucks in a broad chest panel, long narrow cuffs and matching pressed trousers.",
+      "imageSource": {
+        "type": "AI-generated original design concept",
+        "outputSha256": "5268fc66062a62b0771929b16a6fec61f7ea23354e9e84580d41b21821e3d117",
+        "outputBytes": 31056,
+        "width": 768,
+        "height": 1024
+      },
+      "images": [
+        "assets/img/outfit-concepts/atelier/forest-pintuck-native.webp"
+      ],
+      "image1": "assets/img/outfit-concepts/atelier/forest-pintuck-native.webp",
+      "variants": []
+    }
+  ]
+}

@@ -301,6 +301,22 @@ const bootstrap = admin => `
    const front=await state();await fallback.locator('[data-studio-view="1.5708"]').click();await fallback.waitForFunction(old=>document.querySelector('#studioStill').classList.contains('is-ready')&&document.querySelector('#studioStill').toDataURL()!==old,front);
    await fallback.locator('#studioSave').click();assert(await fallback.locator('#studioStatus').textContent().then(x=>x.includes('saved')));
    console.log('PASS: actual WebGL garment switching, rotations, build, trousers and footwear; colourized rendered fallback with library unavailable.');
+   // Actual admin UI: hosted image checks, private create-only import and repeat safety.
+   await admin.locator('#prepareAtelierDrafts').waitFor();
+   admin.once('dialog',d=>d.accept());
+   await admin.locator('#prepareAtelierDrafts').click();
+   await admin.waitForFunction(()=>document.querySelector('#atelierDraftStatus')?.textContent.includes('10 new outfit concept drafts created'));
+   await admin.waitForFunction(()=>window.TimzyAdmin.state.products.filter(p=>p.id.startsWith('tf-atelier-')).length===10);
+   const newDrafts=await admin.evaluate(()=>window.TimzyAdmin.state.products.filter(p=>p.id.startsWith('tf-atelier-')));
+   assert.equal(newDrafts.length,10);
+   assert(newDrafts.every(p=>p.status==='Draft'&&p.price===null&&p.stockOnHand===null&&p.sizes===''));
+   admin.once('dialog',d=>d.accept());
+   await admin.locator('#prepareAtelierDrafts').click();
+   await admin.waitForFunction(()=>document.querySelector('#atelierDraftStatus')?.textContent.includes('10 matching records preserved'));
+   await shop.goto(base+'/build-your-look.html');
+   await shop.locator('#designChoice').waitFor();
+   assert(!(await shop.locator('#designChoice option').evaluateAll(opts=>opts.some(o=>o.value.startsWith('tf-atelier-')))),'Private concepts excluded from public design selector');
+   console.log('PASS: Actual admin button, hosted images, ten unpriced private drafts, repeat import and public selector exclusion.');
    // Verify the real owner repair action plus honest pending-sample product presentation.
    const namedRepair=require('../../data/material-catalogue-repair.json').entries.filter(r=>['high-target','hollandis'].includes(r.id));
    await admin.goto(base+'/admin/index.html');
