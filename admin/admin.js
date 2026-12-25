@@ -1106,6 +1106,36 @@
       } catch (error) { toast(error.message || "Could not prepare fabrics."); }
       finally { button.disabled = false; }
     });
+    $("#seedResearchDrafts")?.addEventListener("click", async () => {
+      if (state.role !== "admin") return;
+      const button = $("#seedResearchDrafts"), status = $("#researchImportStatus");
+      if (button.disabled) return;
+      if (!confirm("Prepare six sourcing-only material drafts? Existing records will be skipped. No prices or stock will be entered, and nothing will be published.")) return;
+      const session = state.session, uid = state.uid;
+      const check = () => { if (state.role !== "admin" || state.session !== session || state.uid !== uid) throw Error("Admin session changed."); };
+      button.disabled = true;
+      status.textContent = "Checking reference images…";
+      try {
+        const response = await fetch("../data/material-research.draft.json", {cache:"no-store"});
+        if (!response.ok) throw Error("Could not load research catalogue.");
+        const manifest = await response.json();
+        const rows = window.TimzyMaterialResearch.validate(manifest);
+        for (const row of rows) {
+          check();
+          const image = await fetch(new URL("../" + row.image1, location.href), {method:"HEAD", cache:"no-cache"});
+          if (!image.ok || !String(image.headers.get("content-type")).startsWith("image/")) throw Error("Reference image unavailable: " + row.name);
+        }
+        check();
+        const result = await window.TimzyMaterialResearch.createOnly({
+          db:fb.db, collection:fb.db.collection(collections.products), manifest, check,
+          timestamp:() => firebase.firestore.FieldValue.serverTimestamp()
+        });
+        check();
+        status.textContent = result.created + " research drafts created; " + result.skipped + " matching existing records preserved. No products published.";
+        await loadProducts(); renderAll();
+      } catch (error) { status.textContent = error.message || "Could not prepare research catalogue."; }
+      finally { button.disabled = false; }
+    });
     $("#addVariantStock").addEventListener("click", () => { const field = $("#productForm").elements.variantsJson; const list = JSON.parse(field.value || "[]"); if (list.length >= 8) return toast("Maximum 8 colours."); list.push({color:"",image:"",stockOnHand:null,sizes:[]}); field.value = JSON.stringify(list); renderVariantStock(); });
     $("#productForm").addEventListener("submit", event => saveProduct(event).catch(error => toast(error.message)));
     $("#loadFabricPreset")?.addEventListener("click", () => {

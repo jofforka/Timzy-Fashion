@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "notes": "Reference images for owner’s private sourcing review only. These are not Timzy inventory. Existing products are never modified. Before publishing, confirm actual supplier, specification, physical shade, price and stock. Preserve attribution when retaining a reference photo.",
+  "products": [
+    {
+      "id": "tf-research-aso-oke",
+      "name": "Aso Oke Woven Fabric",
+      "aliases": [
+        "aso oke",
+        "asooke"
+      ],
+      "description": "Traditional strip-woven cloth associated with Yoruba ceremonial and contemporary designs, including agbada and caps. Texture and weave vary across samples.",
+      "status": "Draft",
+      "category": "Fabrics",
+      "storeSection": "materials",
+      "productType": "Fabric / Material",
+      "sku": "TF-RESEARCH-ASO-OKE",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "variants": [],
+      "images": [
+        "assets/img/materials/research/aso-oke.webp"
+      ],
+      "image1": "assets/img/materials/research/aso-oke.webp",
+      "measurementRequired": false,
+      "imageSource": {
+        "type": "Research reference (not actual product photo)",
+        "author": "Rhodapenmarck (Ariane Mawaffo)",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:D%C3%A9tail_de_tissu_Aso_oke%2C_Nigeria%2C_collection_priv%C3%A9e_de_Ariane_Mawaffo.jpg",
+        "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/0/0e/D%C3%A9tail_de_tissu_Aso_oke%2C_Nigeria%2C_collection_priv%C3%A9e_de_Ariane_Mawaffo.jpg",
+        "sourceSha256": "1c4453866dea68710f2cb023ab43d8551ada5b13e1686d209df5d6bfe2ada52d",
+        "outputSha256": "aa09cdd48fbcc83ecd9aea4a66fcb606f36d5d30550834ef1218e73cd7540952",
+        "outputWidth": 804,
+        "outputHeight": 1100,
+        "outputBytes": 195020,
+        "changes": "EXIF orientation normalized, resized without crop to fit 1100px; encoded WebP. No recolour or retouch.",
+        "credit": "Reference photograph: Rhodapenmarck (Ariane Mawaffo) — CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/ — https://commons.wikimedia.org/wiki/File:D%C3%A9tail_de_tissu_Aso_oke%2C_Nigeria%2C_collection_priv%C3%A9e_de_Ariane_Mawaffo.jpg"
+      }
+    },
+    {
+      "id": "tf-research-ankara",
+      "name": "Ankara Wax-Print Fabric",
+      "aliases": [
+        "ankara",
+        "african wax print",
+        "wax print"
+      ],
+      "description": "Printed fabric with bold colours and repeating patterns for statement garments and coordinated traditional or contemporary designs. Fibre and finish vary by supplier.",
+      "status": "Draft",
+      "category": "Fabrics",
+      "storeSection": "materials",
+      "productType": "Fabric / Material",
+      "sku": "TF-RESEARCH-ANKARA",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "variants": [],
+      "images": [
+        "assets/img/materials/research/ankara.webp"
+      ],
+      "image1": "assets/img/materials/research/ankara.webp",
+      "measurementRequired": false,
+      "imageSource": {
+        "type": "Research reference (not actual product photo)",
+        "author": "Lyndadelz",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Ankara_fabrics.jpg",
+        "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/7/73/Ankara_fabrics.jpg",
+        "sourceSha256": "77994d65a3cf23f870797af65b50a8887c89a71cd26cec37d37e0db33a5faa17",
+        "outputSha256": "7a1e582e5475d392c5b2872da361db1d5654debfd24c356456a5e9d7ba3583d1",
+        "outputWidth": 768,
+        "outputHeight": 1024,
+        "outputBytes": 159992,
+        "changes": "EXIF orientation normalized, resized without crop to fit 1100px; encoded WebP. No recolour or retouch.",
+        "credit": "Reference photograph: Lyndadelz — CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/ — https://commons.wikimedia.org/wiki/File:Ankara_fabrics.jpg"
+      }
+    },
+    {
+      "id": "tf-research-guipure",
+      "name": "Guipure Lace Fabric",
+      "aliases": [
+        "guipure",
+        "cord lace"
+      ],
+      "description": "Decorative lace with connected motifs and open spaces, suitable for detailing and occasion garments. Confirm the actual motif, colour, fibre and backing needs before tailoring.",
+      "status": "Draft",
+      "category": "Fabrics",
+      "storeSection": "materials",
+      "productType": "Fabric / Material",
+      "sku": "TF-RESEARCH-GUIPURE",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "variants": [],
+      "images": [
+        "assets/img/materials/research/guipure.webp"
+      ],
+      "image1": "assets/img/materials/research/guipure.webp",
+      "measurementRequired": false,
+      "imageSource": {
+        "type": "Research reference (not actual product photo)",
+        "author": "Joedkins",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Guipure.jpg",
+        "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Guipure.jpg",
+        "sourceSha256": "0492c0a4a7eb698e211f74318f13a80504fbc808d4b0c6bd3e982160516f918c",
+        "outputSha256": "bf77e6395e18203abc8fa934f8dd27afad9f9e357b67d8601033aa69d5c2023a",
+        "outputWidth": 1100,
+        "outputHeight": 1078,
+        "outputBytes": 347638,
+        "changes": "EXIF orientation normalized, resized without crop to fit 1100px; encoded WebP. No recolour or retouch.",
+        "credit": "Reference photograph: Joedkins — CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/ — https://commons.wikimedia.org/wiki/File:Guipure.jpg"
+      }
+    },
+    {
+      "id": "tf-research-linen",
+      "name": "Woven Linen Fabric",
+      "aliases": [
+        "linen"
+      ],
+      "description": "A woven linen-style material candidate for relaxed tailoring and contemporary native styles. Confirm fibre content, cloth weight and actual shade with a physical supplier sample.",
+      "status": "Draft",
+      "category": "Fabrics",
+      "storeSection": "materials",
+      "productType": "Fabric / Material",
+      "sku": "TF-RESEARCH-LINEN",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "variants": [],
+      "images": [
+        "assets/img/materials/research/linen.webp"
+      ],
+      "image1": "assets/img/materials/research/linen.webp",
+      "measurementRequired": false,
+      "imageSource": {
+        "type": "Research reference (not actual product photo)",
+        "author": "Vassil",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Lin_tissage.jpg",
+        "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Lin_tissage.jpg",
+        "sourceSha256": "cfc8ddebc5b169baab8ca88e5a7e981eee20a7a633941137227b2ddf0fa5b5cf",
+        "outputSha256": "b70fd54ade850b275408dad3d308b67d10e4d9f35c16dd42aa3270bea3c4ee9f",
+        "outputWidth": 1100,
+        "outputHeight": 778,
+        "outputBytes": 322132,
+        "changes": "EXIF orientation normalized, resized without crop to fit 1100px; encoded WebP. No recolour or retouch.",
+        "credit": "Reference photograph: Vassil — Public domain (PD-self) — https://creativecommons.org/publicdomain/mark/1.0/ — https://commons.wikimedia.org/wiki/File:Lin_tissage.jpg"
+      }
+    },
+    {
+      "id": "tf-research-jacquard",
+      "name": "Patterned Jacquard Fabric",
+      "aliases": [
+        "jacquard",
+        "brocade",
+        "damask"
+      ],
+      "description": "Pattern-woven fabric for distinctive tailoring and ceremonial accents. Motif, sheen, fibre and cloth weight vary by sample and must be checked before sourcing.",
+      "status": "Draft",
+      "category": "Fabrics",
+      "storeSection": "materials",
+      "productType": "Fabric / Material",
+      "sku": "TF-RESEARCH-JACQUARD",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "variants": [],
+      "images": [
+        "assets/img/materials/research/jacquard.webp"
+      ],
+      "image1": "assets/img/materials/research/jacquard.webp",
+      "measurementRequired": false,
+      "imageSource": {
+        "type": "Research reference (not actual product photo)",
+        "author": "Rico Cilliers (processing), colormass (photography)",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Quatrefoil_jacquard_fabric_(Rico_Cilliers_and_colormass_via_Poly_Haven).webp",
+        "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Quatrefoil_jacquard_fabric_%28Rico_Cilliers_and_colormass_via_Poly_Haven%29.webp",
+        "sourceSha256": "1f8eaf7083c5c8d54315f9ab2bd33b147f30730edfb6b1dd2fa996c9376725e8",
+        "outputSha256": "619786d2a921b7946c30c68f6fbedb46d92c20b74b38655841748785c56a1595",
+        "outputWidth": 1100,
+        "outputHeight": 550,
+        "outputBytes": 55784,
+        "changes": "EXIF orientation normalized, resized without crop to fit 1100px; encoded WebP. No recolour or retouch.",
+        "credit": "Reference photograph: Rico Cilliers (processing), colormass (photography) — CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/ — https://commons.wikimedia.org/wiki/File:Quatrefoil_jacquard_fabric_(Rico_Cilliers_and_colormass_via_Poly_Haven).webp"
+      }
+    },
+    {
+      "id": "tf-research-seersucker",
+      "name": "Striped Seersucker Fabric",
+      "aliases": [
+        "seersucker"
+      ],
+      "description": "Puckered striped cloth candidate for textured casual tailoring and relaxed designs. Confirm the physical sample, stripe scale, fibre composition and availability with the supplier.",
+      "status": "Draft",
+      "category": "Fabrics",
+      "storeSection": "materials",
+      "productType": "Fabric / Material",
+      "sku": "TF-RESEARCH-SEERSUCKER",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "variants": [],
+      "images": [
+        "assets/img/materials/research/seersucker.webp"
+      ],
+      "image1": "assets/img/materials/research/seersucker.webp",
+      "measurementRequired": false,
+      "imageSource": {
+        "type": "Research reference (not actual product photo)",
+        "author": "Peteski1",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Seersucker01closeup.JPG",
+        "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Seersucker01closeup.JPG",
+        "sourceSha256": "982e9ac2c3f22e76028b3f081bc3f676fe4fb0688877d920e94854579c494f35",
+        "outputSha256": "10853f599319799e8e0ae6ce945ef793b9b54e9777aefcb4a610480e9911ffc3",
+        "outputWidth": 1100,
+        "outputHeight": 825,
+        "outputBytes": 200226,
+        "changes": "EXIF orientation normalized, resized without crop to fit 1100px; encoded WebP. No recolour or retouch.",
+        "credit": "Reference photograph: Peteski1 — CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0/ — https://commons.wikimedia.org/wiki/File:Seersucker01closeup.JPG"
+      }
+    }
+  ]
+}
