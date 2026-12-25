@@ -227,7 +227,7 @@ const bootstrap = admin => `
    assert(!(await shop.locator('#designChoice').count()),'No photo-bearing products: no sample substitution');
    await admin.evaluate(async()=>{
      const products=TIMZY_FIREBASE.db.collection('products');
-     const photo={category:'Agbada',status:'Published',name:'Royal Ivory Agbada',description:'Front embroidery and flowing outer robe',images:['assets/img/hero-agbada-white.jpg','assets/img/hero-senator-grey.jpg']};
+     const photo={category:'Agbada',status:'Published',price:500,name:'Royal Ivory Agbada',description:'Front embroidery and flowing outer robe',images:['assets/img/hero-agbada-white.jpg','assets/img/hero-senator-grey.jpg']};
      await products.doc('executive-gold-wristwatch').set(photo);
      await products.doc('studio-out').set({...photo,name:'Black Agbada',status:'Out of Stock'});
      await products.doc('studio-draft').set({...photo,name:'Hidden draft garment',status:'Draft'});
