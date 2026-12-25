@@ -20,7 +20,17 @@
   ];
  }
  function materials(rows){return rows.filter(p=>live(p)&&/^(fabrics?|materials?)$/i.test(p.category||''));}
- const api={safePhoto,gallery,designs,options,materials};
+ const wearingConcepts={
+  'executive-gold-wristwatch':['Royal Ivory Agbada','royal-ivory'],
+  'french-lace-premium-bundle':['Obsidian Agbada','obsidian'],
+  'executive-sunglasses':['The Majestic Pearl Agbada','majestic'],
+  'brocade-senator-fabric':['Imperial Teal Agbada','teal']
+ };
+ function wearingConcept(p){
+  const item=wearingConcepts[String(p?.id)];
+  return item&&live(p)&&status(p)==='published'&&gallery(p).length&&String(p.name)===item[0]&&p.category==='Agbada'?'assets/img/design-studio/'+item[1]+'-wearing-concept.webp':'';
+ }
+ const api={safePhoto,gallery,designs,options,materials,wearingConcept};
  if(typeof module==='object'&&module.exports){module.exports=api;return;}
  const doc=root.document,app=root.Timzy,holder=doc.querySelector('#designWorkbench');
  if(!app||!holder)return;
@@ -78,8 +88,8 @@
    caption.textContent='Actual catalogue photo '+(index+1)+' of '+urls.length+' · '+selected.name;
    urls.forEach((url,i)=>{const b=button('Photo '+(i+1),'design-thumb',()=>{index=i;renderGallery();});b.setAttribute('aria-pressed',String(i===index));const pic=img(url,'');pic.loading='lazy';b.prepend(pic);thumbs.append(b);});
   }
-  function renderConcept(){concept.replaceChildren();concept.open=false;concept.hidden=String(selected.id)!=='executive-gold-wristwatch'||!/royal ivory.*agbada/i.test(selected.name);if(concept.hidden)return;concept.append(el('summary','','See illustrative wearing concept')); }
-  concept.addEventListener('toggle',()=>{if(!concept.open||concept.hidden||concept.querySelector('img'))return;const photo=img('assets/img/design-studio/royal-ivory-wearing-concept.webp','AI-generated wearing concept inspired by the Royal Ivory Agbada');add(concept,photo,el('p','design-note','Illustrative AI wearing concept — not a photograph of the actual outfit or guarantee of fit. Model, accessories and drape are illustrative; use the original catalogue photo for sewing details.'));});
+  function renderConcept(){concept.replaceChildren();concept.open=false;concept.hidden=!wearingConcept(selected);if(concept.hidden)return;concept.append(el('summary','','See illustrative wearing concept')); }
+  concept.addEventListener('toggle',()=>{if(!concept.open||concept.hidden||concept.querySelector('img'))return;const photo=img(wearingConcept(selected),'AI-generated wearing concept inspired by '+selected.name);add(concept,photo,el('p','design-note','Illustrative AI wearing concept — not a photograph of the actual outfit or guarantee of fit. Model, accessories and drape are illustrative; use the original catalogue photo for sewing details.'));});
   function renderStyle(){index=0;heading.textContent=selected.name;availability.textContent=status(selected)==='out of stock'?'Out of stock — reference for a remake enquiry.':'Published catalogue design — confirm current availability with Timzy.';description.textContent=selected.raw?.description||'';originalLink.replaceChildren(detailsLink(selected));alter.replaceChildren();options(selected).forEach(([label,values],i)=>alter.append(select(label,'designAlter'+i,values.map(v=>[v,v]))[0]));renderGallery();renderConcept();}
   function renderSwatch(){
    const p=fabricSelected(),variant=p?.variants?.find(v=>String(v.color)===color.value),photo=safePhoto(variant?.image,base)||gallery(p,base)[0];

@@ -229,14 +229,15 @@ const bootstrap = admin => `
      const products=TIMZY_FIREBASE.db.collection('products');
      const photo={category:'Agbada',status:'Published',price:500,name:'Royal Ivory Agbada',description:'Front embroidery and flowing outer robe',images:['assets/img/hero-agbada-white.jpg','assets/img/hero-senator-grey.jpg']};
      await products.doc('executive-gold-wristwatch').set(photo);
+     for(const [id,name] of [['french-lace-premium-bundle','Obsidian Agbada'],['executive-sunglasses','The Majestic Pearl Agbada'],['brocade-senator-fabric','Imperial Teal Agbada']]) await products.doc(id).set({...photo,name});
      await products.doc('studio-out').set({...photo,name:'Black Agbada',status:'Out of Stock'});
      await products.doc('studio-draft').set({...photo,name:'Hidden draft garment',status:'Draft'});
    });
    for(const width of [320,390,768,1280]){
      await shop.setViewportSize({width,height:844});
-     await shop.goto(base+'/build-your-look.html');
+     await shop.goto(base+'/build-your-look.html?design=executive-gold-wristwatch');
      await shop.locator('#designChoice').waitFor();
-     assert.equal(await shop.locator('#designChoice option').count(),2);
+     assert.equal(await shop.locator('#designChoice option').count(),5);
      assert.equal(await shop.locator('#designChoice').inputValue(),'executive-gold-wristwatch');
      await shop.waitForFunction(()=>document.querySelector('.design-visual img')?.naturalWidth>0);
      assert((await shop.locator('.design-visual').boundingBox()).y<420,'Reference photo should be near the top');
@@ -249,6 +250,14 @@ const bootstrap = admin => `
      await shop.locator('.design-concept summary').click();
      await shop.locator('.design-concept img').waitFor();
      assert.match(await shop.locator('.design-concept .design-note').textContent(),/not a photograph/);
+     assert.match(await shop.locator('.design-concept img').getAttribute('src'),/royal-ivory-wearing-concept.webp$/);
+     for(const [id,file] of [['french-lace-premium-bundle','obsidian'],['executive-sunglasses','majestic'],['brocade-senator-fabric','teal']]){
+       await shop.locator('#designChoice').selectOption(id);
+       assert.equal(await shop.locator('.design-concept img').count(),0,'Concept never loads until opened');
+       await shop.locator('.design-concept summary').click();
+       await shop.locator('.design-concept img').waitFor();
+       assert((await shop.locator('.design-concept img').getAttribute('src')).endsWith(file+'-wearing-concept.webp'));
+     }
      await shop.locator('#designChoice').selectOption('studio-out');
      assert.match(await shop.locator('.design-stock').textContent(),/Out of stock/);
      assert(await shop.locator('.design-concept').isHidden());
