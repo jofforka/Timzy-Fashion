@@ -237,6 +237,237 @@
         "changes": "EXIF orientation normalized, resized without crop to fit 1100px; encoded WebP. No recolour or retouch.",
         "credit": "Reference photograph: Peteski1 — CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0/ — https://commons.wikimedia.org/wiki/File:Seersucker01closeup.JPG"
       }
+    },
+    {
+      "id": "tf-research-velvet",
+      "name": "Velvet Fabric",
+      "aliases": [
+        "velvet"
+      ],
+      "description": "A plush pile fabric with a rich surface and changing sheen, suitable for occasion garments, jackets and decorative trims. Check the nap direction, weight and fibre composition before tailoring.",
+      "status": "Draft",
+      "category": "Fabrics",
+      "storeSection": "materials",
+      "productType": "Fabric / Material",
+      "sku": "TF-RESEARCH-VELVET",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "variants": [],
+      "images": [
+        "assets/img/materials/research/velvet.webp"
+      ],
+      "image1": "assets/img/materials/research/velvet.webp",
+      "measurementRequired": false,
+      "imageSource": {
+        "type": "Research reference (not actual product photo)",
+        "author": "Shiva Theerthagiri",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Velvet_fabric.jpg",
+        "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Velvet_fabric.jpg",
+        "sourceSha256": "1d6d0670da4f8e7a2c719f03c60fdcd6c9b9dc5af03bc8da72abcb093bc2aaa9",
+        "outputSha256": "d8f9481934461e95e09ff6261b22c548e88e93d9d234602319571d15d0127f29",
+        "outputWidth": 501,
+        "outputHeight": 680,
+        "outputBytes": 57560,
+        "changes": "EXIF orientation normalized, resized without crop to fit 680px; encoded WebP. No recolour or retouch.",
+        "credit": "Reference photograph: Shiva Theerthagiri — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ — https://commons.wikimedia.org/wiki/File:Velvet_fabric.jpg"
+      }
+    },
+    {
+      "id": "tf-research-corduroy",
+      "name": "Corduroy Fabric",
+      "aliases": [
+        "corduroy",
+        "needlecord",
+        "ribcord"
+      ],
+      "description": "A ribbed pile fabric with raised parallel ridges, suitable for casual jackets, trousers and structured outfits. Confirm ridge width, softness and weight from a physical sample.",
+      "status": "Draft",
+      "category": "Fabrics",
+      "storeSection": "materials",
+      "productType": "Fabric / Material",
+      "sku": "TF-RESEARCH-CORDUROY",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "variants": [],
+      "images": [
+        "assets/img/materials/research/corduroy.webp"
+      ],
+      "image1": "assets/img/materials/research/corduroy.webp",
+      "measurementRequired": false,
+      "imageSource": {
+        "type": "Research reference (not actual product photo)",
+        "author": "EMerzh",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Yellow_corduroy.jpg",
+        "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Yellow_corduroy.jpg",
+        "sourceSha256": "71c7ba7d9d33b8f59f05ae84c0f2532b1678a2b5cf802811c3cb23e18ff29c1b",
+        "outputSha256": "6aee5c41c3889fce56f977898c44cef3df425651b2085b9521fc2ad8191287f6",
+        "outputWidth": 680,
+        "outputHeight": 453,
+        "outputBytes": 10830,
+        "changes": "EXIF orientation normalized, resized without crop to fit 680px; encoded WebP. No recolour or retouch.",
+        "credit": "Reference photograph: EMerzh — CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0/ — https://commons.wikimedia.org/wiki/File:Yellow_corduroy.jpg"
+      }
+    },
+    {
+      "id": "tf-research-chambray",
+      "name": "Chambray Fabric",
+      "aliases": [
+        "chambray"
+      ],
+      "description": "A light plain-woven cloth often made with contrasting warp and weft yarns for a subtle two-tone appearance. Consider it for shirts, relaxed native wear and everyday tailoring.",
+      "status": "Draft",
+      "category": "Fabrics",
+      "storeSection": "materials",
+      "productType": "Fabric / Material",
+      "sku": "TF-RESEARCH-CHAMBRAY",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "variants": [],
+      "images": [
+        "assets/img/materials/research/chambray.webp"
+      ],
+      "image1": "assets/img/materials/research/chambray.webp",
+      "measurementRequired": false,
+      "imageSource": {
+        "type": "Research reference (not actual product photo)",
+        "author": "Edward G. FitzGerald",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Blue_chambray_cloth.JPG",
+        "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Blue_chambray_cloth.JPG",
+        "sourceSha256": "23a185eeccdd334444780ea2770d0c084b2d03c618dbe7bf0cd75941533757b5",
+        "outputSha256": "f6e6fe5888d7d94d544983813a1cb030e9b169f690df9fcba5fe302ffdd12850",
+        "outputWidth": 680,
+        "outputHeight": 510,
+        "outputBytes": 117568,
+        "changes": "EXIF orientation normalized, resized without crop to fit 680px; encoded WebP. No recolour or retouch.",
+        "credit": "Reference photograph: Edward G. FitzGerald — CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0/ — https://commons.wikimedia.org/wiki/File:Blue_chambray_cloth.JPG"
+      }
+    },
+    {
+      "id": "tf-research-charmeuse",
+      "name": "Charmeuse Satin Fabric",
+      "aliases": [
+        "charmeuse",
+        "satin"
+      ],
+      "description": "Smooth satin-woven cloth with a glossy face and matte reverse, suitable for flowing garments, linings and occasion-wear details. Confirm fibre, weight and stretch before cutting.",
+      "status": "Draft",
+      "category": "Fabrics",
+      "storeSection": "materials",
+      "productType": "Fabric / Material",
+      "sku": "TF-RESEARCH-CHARMEUSE",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "variants": [],
+      "images": [
+        "assets/img/materials/research/charmeuse.webp"
+      ],
+      "image1": "assets/img/materials/research/charmeuse.webp",
+      "measurementRequired": false,
+      "imageSource": {
+        "type": "Research reference (not actual product photo)",
+        "author": "Enby",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Charmeuse.jpg",
+        "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/6/63/Charmeuse.jpg",
+        "sourceSha256": "3bf40c43d6ebac55e39b55e40b272653b3f1090132fe5fdcf6ef0775c1a21f00",
+        "outputSha256": "793b980510e1a4d8b25c5b4f2637761883a4932aebcc6ad4ce191989dac25ac1",
+        "outputWidth": 680,
+        "outputHeight": 453,
+        "outputBytes": 15286,
+        "changes": "EXIF orientation normalized, resized without crop to fit 680px; encoded WebP. No recolour or retouch.",
+        "credit": "Reference photograph: Enby — CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/ — https://commons.wikimedia.org/wiki/File:Charmeuse.jpg"
+      }
+    },
+    {
+      "id": "tf-research-organza",
+      "name": "Organza Fabric",
+      "aliases": [
+        "organza"
+      ],
+      "description": "A lightweight sheer fabric with a crisp hand, useful for structured sleeves, overlays and special-occasion garment details. Check transparency, stiffness and backing requirements.",
+      "status": "Draft",
+      "category": "Fabrics",
+      "storeSection": "materials",
+      "productType": "Fabric / Material",
+      "sku": "TF-RESEARCH-ORGANZA",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "variants": [],
+      "images": [
+        "assets/img/materials/research/organza.webp"
+      ],
+      "image1": "assets/img/materials/research/organza.webp",
+      "measurementRequired": false,
+      "imageSource": {
+        "type": "Research reference (not actual product photo)",
+        "author": "Shiva Theerthagiri",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Organza_fabric.jpg",
+        "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/8/83/Organza_fabric.jpg",
+        "sourceSha256": "ff2c6c09b649e96121bed684f16c6b9881ad04e2c4a9b9c1eb33da078cf9f09d",
+        "outputSha256": "ede730f6435785830a187db1acb5500396890bb33380dd5e3b0baa040bafa074",
+        "outputWidth": 382,
+        "outputHeight": 680,
+        "outputBytes": 26464,
+        "changes": "EXIF orientation normalized, resized without crop to fit 680px; encoded WebP. No recolour or retouch.",
+        "credit": "Reference photograph: Shiva Theerthagiri — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ — https://commons.wikimedia.org/wiki/File:Organza_fabric.jpg"
+      }
+    },
+    {
+      "id": "tf-research-denim",
+      "name": "Denim Fabric",
+      "aliases": [
+        "denim"
+      ],
+      "description": "Durable twill-woven cloth for jeans, casual jackets and contemporary workwear-inspired styles. Confirm fibre composition, thickness, stretch and wash finish.",
+      "status": "Draft",
+      "category": "Fabrics",
+      "storeSection": "materials",
+      "productType": "Fabric / Material",
+      "sku": "TF-RESEARCH-DENIM",
+      "price": null,
+      "salePrice": null,
+      "stockOnHand": null,
+      "sizes": "",
+      "variants": [],
+      "images": [
+        "assets/img/materials/research/denim.webp"
+      ],
+      "image1": "assets/img/materials/research/denim.webp",
+      "measurementRequired": false,
+      "imageSource": {
+        "type": "Research reference (not actual product photo)",
+        "author": "Maurizio Baldi",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Denim_130426.jpg",
+        "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/5/58/Denim_130426.jpg",
+        "sourceSha256": "c82ecbef8065074309a81698d042999f7d5ffbd5674a58f636fce03dd2cbc743",
+        "outputSha256": "f6337445fa1fa1b31087cb8e6658100c88ec5df9be14871c27d41f8dbdff9b7e",
+        "outputWidth": 579,
+        "outputHeight": 680,
+        "outputBytes": 111828,
+        "changes": "EXIF orientation normalized, resized without crop to fit 680px; encoded WebP. No recolour or retouch.",
+        "credit": "Reference photograph: Maurizio Baldi — CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/ — https://commons.wikimedia.org/wiki/File:Denim_130426.jpg"
+      }
     }
   ]
 }
