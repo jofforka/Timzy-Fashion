@@ -353,3 +353,6 @@ body.page-shop.timzy-public .shop-result-line h2 {font-family:"Playfair Display"
  .page-shop .shop-discovery summary {font-size:11px;padding-inline:6px;gap:4px}
 }
 @media(prefers-reduced-motion:reduce){.page-shop *{scroll-behavior:auto;transition:none}}
+
+/* Product photography stays unobstructed; WhatsApp remains in navigation and footer. */
+body.page-shop.timzy-public .floating-whatsapp {display:none!important}
