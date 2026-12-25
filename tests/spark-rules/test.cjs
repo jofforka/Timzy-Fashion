@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const {initializeTestEnvironment, assertSucceeds:ok, assertFails:no} = require('@firebase/rules-unit-testing');
-const {doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,writeBatch,serverTimestamp:now} = require('firebase/firestore');
+const {doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,writeBatch,runTransaction,serverTimestamp:now} = require('firebase/firestore');
 (async()=>{
  const env=await initializeTestEnvironment({projectId:'demo-timzy-spark',firestore:{rules:fs.readFileSync('firestore.rules','utf8')}});
  try {
@@ -142,6 +142,31 @@ const {doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,writ
    await ok(updateDoc(doc(owner,'products/'+id),{variants:[{...product.variants[0],price:100,stockOnHand:5,sizes:['yard']}]}));
  }
  console.log('PASS: Prepared material writes, draft privacy, public variants, every-slot investor-field rejection and commercial validation.');
+ // Execute the actual create-only research importer against Firestore Emulator.
+ const assert = require('node:assert/strict');
+ const research = require('../../admin/material-research-import.js');
+ const researchManifest = JSON.parse(fs.readFileSync('data/material-research.draft.json','utf8'));
+ const existing = {name:'Merchant Aso-Oke cloth',category:'Fabrics',price:8800,status:'Published',stockOnHand:5};
+ await ok(setDoc(doc(owner,'products/existing-aso-oke'),existing));
+ const args = {
+  db:{runTransaction:work=>runTransaction(owner, tx=>work({
+    get:async ref=>({exists:(await tx.get(ref)).exists()}),set:(ref, data)=>tx.set(ref,data)
+  }))},
+  collection:{get:()=>getDocs(collection(owner,'products')),doc:id=>doc(owner,'products/'+id)},
+  manifest:researchManifest, timestamp:now, check:()=>{}
+ };
+ assert.deepEqual(await research.createOnly(args),{created:5,skipped:1});
+ assert.deepEqual((await getDoc(doc(owner,'products/existing-aso-oke'))).data(),existing);
+ for (const row of researchManifest.products.filter(row=>row.id!=='tf-research-aso-oke')) {
+   const ref='products/'+row.id, snapshot=await ok(getDoc(doc(owner,ref))), written=snapshot.data();
+   assert.equal(written.status,'Draft'); assert.equal(written.price,null); assert.equal(written.salePrice,null); assert.equal(written.stockOnHand,null);
+   assert.deepEqual(written.variants,[]); assert.equal(written.sizes,''); assert.equal(written.image1,row.image1);
+   assert.ok(written.description.includes('not actual Timzy stock')); assert.ok(written.description.includes(row.imageSource.licenseUrl));
+   for(const db of [anon,staff,investor,impostor]){await no(getDoc(doc(db,ref)));await no(updateDoc(doc(db,ref),{status:'Published'}));}
+ }
+ assert.deepEqual(await research.createOnly(args),{created:0,skipped:6});
+ console.log('PASS: Research draft import under live-equivalent rules, no overwrite, no unprivileged read/publish, idempotency.');
+
  // Investor stock movement must work for the owner in one atomic commit.
  const ledgerPath='investorLedger/investor-a/products/public';
  const ledgerDoc=doc(owner,ledgerPath);
