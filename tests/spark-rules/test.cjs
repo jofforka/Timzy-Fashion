@@ -155,7 +155,7 @@ const {doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,writ
   collection:{get:()=>getDocs(collection(owner,'products')),doc:id=>doc(owner,'products/'+id)},
   manifest:researchManifest, timestamp:now, check:()=>{}
  };
- assert.deepEqual(await research.createOnly(args),{created:5,skipped:1});
+ assert.deepEqual(await research.createOnly(args),{created:11,skipped:1});
  assert.deepEqual((await getDoc(doc(owner,'products/existing-aso-oke'))).data(),existing);
  for (const row of researchManifest.products.filter(row=>row.id!=='tf-research-aso-oke')) {
    const ref='products/'+row.id, snapshot=await ok(getDoc(doc(owner,ref))), written=snapshot.data();
@@ -164,7 +164,7 @@ const {doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,writ
    assert.ok(written.description.includes('not actual Timzy stock')); assert.ok(written.description.includes(row.imageSource.licenseUrl));
    for(const db of [anon,staff,investor,impostor]){await no(getDoc(doc(db,ref)));await no(updateDoc(doc(db,ref),{status:'Published'}));}
  }
- assert.deepEqual(await research.createOnly(args),{created:0,skipped:6});
+ assert.deepEqual(await research.createOnly(args),{created:0,skipped:12});
  console.log('PASS: Research draft import under live-equivalent rules, no overwrite, no unprivileged read/publish, idempotency.');
 
  // Investor stock movement must work for the owner in one atomic commit.

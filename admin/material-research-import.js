@@ -3,11 +3,11 @@
   "use strict";
   const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   function validate(manifest) {
-    if (manifest?.schemaVersion !== 1 || !Array.isArray(manifest.products) || manifest.products.length !== 6) throw Error("Invalid research catalogue.");
-    const ids = new Set();
+    if (manifest?.schemaVersion !== 1 || !Array.isArray(manifest.products) || manifest.products.length !== 12) throw Error("Invalid research catalogue.");
+    const ids = new Set(), skus = new Set(), aliases = new Set();
     return manifest.products.map(row => {
       const source = row.imageSource;
-      if (!/^tf-research-[a-z0-9-]+$/.test(row.id || "") || ids.has(row.id) || typeof row.name !== "string" || !row.name.trim() ||
+      if (!/^tf-research-[a-z0-9-]+$/.test(row.id || "") || ids.has(row.id) || typeof row.name !== "string" || !row.name.trim() || !normalize(row.sku) || skus.has(normalize(row.sku)) ||
           row.status !== "Draft" || row.category !== "Fabrics" || row.storeSection !== "materials" || row.productType !== "Fabric / Material" ||
           row.price !== null || row.salePrice !== null || row.stockOnHand !== null || row.sizes !== "" || !Array.isArray(row.variants) || row.variants.length !== 0 ||
           typeof row.description !== "string" || !Array.isArray(row.aliases) || row.aliases.some(alias => !normalize(alias)) ||
@@ -18,7 +18,11 @@
           !/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(source.sourceImage || "") ||
           !/^https:\/\/creativecommons\.org\//.test(source.licenseUrl || "") ||
           !/^[a-f0-9]{64}$/.test(source.sourceSha256 || "") || !/^[a-f0-9]{64}$/.test(source.outputSha256 || "")) throw Error("Invalid research entry.");
+      const tokens = new Set([normalize(row.name), ...row.aliases.map(normalize)]);
+      if ([...tokens].some(alias => aliases.has(alias))) throw Error("Duplicate research material.");
+      tokens.forEach(alias => aliases.add(alias));
       ids.add(row.id);
+      skus.add(normalize(row.sku));
       return row;
     });
   }
