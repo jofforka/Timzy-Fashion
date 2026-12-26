@@ -87,7 +87,7 @@ const bootstrap = admin => `
   console.log('PASS: nine owner-only reference drafts, actual backend records and media, draft status filter, null-price edit/save and price entry without publication.');
 
   const outfits=api.outfitRows.map(({id,newTags,...row})=>[id,{...row,category:'Agbada',storeSection:'outfits',productType:'Custom Sewing',sizes:'Custom',status:'Published',variants:[],stockOnHand:null,images:['assets/img/hero-agbada-white.jpg'],image1:'assets/img/hero-agbada-white.jpg',measurementRequired:true}]);
-  const materials=api.pendingRows.map(r=>[r.id,{name:r.name,description:r.description,imageSource:r.imageSource,category:'Fabrics',storeSection:'materials',productType:'Fabric / Material',status:'Published',price:null,salePrice:null,stockOnHand:null,images:[api.placeholder],image1:api.placeholder,variants:[]}]);
+  const materials=api.pendingRows.map(r=>[r.id,{name:r.name,description:r.description,imageSource:r.imageSource,category:'Fabrics',storeSection:'materials',productType:'Fabric / Material',status:'Published',price:null,salePrice:null,stockOnHand:null,images:[api.placeholder],image1:api.placeholder,image:"../"+api.placeholder,image2:api.placeholder,variants:[]}]);
   await admin.evaluate(async(input)=>{const products=TIMZY_FIREBASE.db.collection('products');
    for(const [id,p] of input) await products.doc(id).set(p);
    await products.doc('existing-concept').set({name:'Existing custom concept',sku:'DEMO-CONCEPT',status:'Published',category:'Outfits',storeSection:'outfits',productType:'Custom Sewing',sizes:'Custom',price:null,salePrice:null,stockOnHand:null,variants:[],badge:'Design concept · enquiry only',measurementRequired:true,images:['assets/img/hero-agbada-white.jpg'],description:'Existing concept'});
@@ -107,14 +107,14 @@ const bootstrap = admin => `
   await admin.waitForFunction(()=>document.querySelector('#finalCatalogueRepairStatus')?.textContent.includes('Guarded records updated: 6'));
   for(const row of api.outfitRows){
    const p=await admin.evaluate(async id=>(await TIMZY_FIREBASE.db.collection('products').doc(id).get()).data(),row.id);
-   assert.equal(p.price,row.price);assert.equal(p.salePrice,row.salePrice);assert.equal(p.fabricType,'Fabric confirmed by studio');
+   assert.equal(p.price,row.price);assert.equal(p.salePrice,row.salePrice);assert.equal(p.fabricType,'Fabric type to be confirmed by studio');
    assert.equal(p.materialProductId,'');assert.equal(p.status,'Published');assert.equal(p.stockOnHand,null);
    assert.deepEqual(p.images,['assets/img/hero-agbada-white.jpg']);
   }
   for(const row of manifest.references){
    const p=await admin.evaluate(async id=>(await TIMZY_FIREBASE.db.collection('products').doc(id).get()).data(),row.id);
    assert.equal(p.price,null);assert.equal(p.stockOnHand,null);assert.equal(p.status,'Published');assert.equal(p.badge,'Reference image · enquiry only');
-   assert.deepEqual(p.images,[row.asset.path]);assert.match(p.description,/Exact Timzy sample photograph pending/);
+   assert.deepEqual(p.images,[row.asset.path]);assert.equal(p.image,'');assert.equal(p.image2,'');assert.match(p.description,/Exact Timzy sample photograph pending/);
   }
   await admin.locator('#repairFinalCatalogue').click();
   await admin.waitForFunction(()=>document.querySelector('#finalCatalogueRepairStatus')?.textContent.includes('Guarded records updated: 0'));

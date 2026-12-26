@@ -51,7 +51,7 @@ test('create-only draft import deduplicates actual material names and preserves 
 
 test('exact legacy repair mutates only verified stale merchant metadata; preserves prices, sizes and stock, skips changed fields',async()=>{
  const fixtures=api.outfitRows.map(row=>[row.id,{...Object.fromEntries(Object.entries(row).filter(([k])=>!['id','newTags'].includes(k))),category:'Agbada',storeSection:'outfits',productType:'Custom Sewing',sizes:'Custom',status:'Published',variants:[],stockOnHand:null,images:['owner-garment.jpg'],instagramVideoUrl:'owner-video',measurementRequired:true}]);
- const wax=api.pendingRows.map(row=>[row.id,{name:row.name,description:row.description,imageSource:row.imageSource,category:'Fabrics',storeSection:'materials',productType:'Fabric / Material',status:'Published',price:null,salePrice:null,stockOnHand:null,images:[api.placeholder],image1:api.placeholder,variants:[]}]);
+ const wax=api.pendingRows.map(row=>[row.id,{name:row.name,description:row.description,imageSource:row.imageSource,category:'Fabrics',storeSection:'materials',productType:'Fabric / Material',status:'Published',price:null,salePrice:null,stockOnHand:null,images:[api.placeholder],image1:api.placeholder,image:"../"+api.placeholder,image2:api.placeholder,variants:[]}]);
  const changed=fixtures[2][1];changed.price+=500;
  const g=mock([...fixtures,...wax,['unrelated',{name:'Owner product',status:'Draft',price:1000}]]);
  const before=structuredClone([...g.docs]);
@@ -61,10 +61,11 @@ test('exact legacy repair mutates only verified stale merchant metadata; preserv
   const after=g.docs.get(id);const row=api.outfitRows.find(r=>r.id===id);const ref=manifest.references.find(r=>r.id===id);
   if(id===fixtures[2][0]||(!row&&!ref)){assert.deepEqual(after,p);continue;}
   if(row){const allowed=['fabricType','materialProductId','tags','updatedAt'];
-   assert.equal(after.fabricType,'Fabric confirmed by studio');assert.equal(after.materialProductId,'');
+   assert.equal(after.fabricType,'Fabric type to be confirmed by studio');assert.equal(after.materialProductId,'');
    assert(Object.keys(after).filter(k=>JSON.stringify(after[k])!==JSON.stringify(p[k])).every(k=>allowed.includes(k)));
   }else{
-   const allowed=['description','imageSource','images','image1','badge','updatedAt'];
+   const allowed=['description','imageSource','images','image1','image','image2','badge','updatedAt'];
+   assert.equal(after.image,'');assert.equal(after.image2,'');assert(!Object.hasOwn(after,'image3'));
    assert.equal(after.badge,'Reference image · enquiry only');assert.deepEqual(after.images,[ref.asset.path]);
    assert.match(after.description,/Exact Timzy sample photograph pending/);assert.ok(after.description.includes(ref.asset.sourcePage));
    assert(Object.keys(after).filter(k=>JSON.stringify(after[k])!==JSON.stringify(p[k])).every(k=>allowed.includes(k)));

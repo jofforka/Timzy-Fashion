@@ -3,7 +3,7 @@
  "use strict";
  const placeholder="assets/img/materials/sample-photo-pending.svg";
  const referenceBadge="Reference image · enquiry only";
- const correctedFabric="Fabric confirmed by studio";
+ const correctedFabric="Fabric type to be confirmed by studio";
  const outfitRows=[
   {
     "id": "executive-gold-wristwatch",
@@ -149,8 +149,9 @@
      p.description!==before.description||p.imageSource!==before.imageSource||!blank(p.badge)||!blank(p.variants)||
      !["price","salePrice","stockOnHand","quantity"].every(k=>unpriced(p[k]))||
      (p.images!=null&&!Array.isArray(p.images))||JSON.stringify(gallery(p))!==JSON.stringify([placeholder]))return null;
+   const staleAliases={};for(const k of ["image",...Array.from({length:7},(_,i)=>"image"+(i+2))]){if(canonical(p[k])===placeholder)staleAliases[k]="";}
    return {description:row.description+" "+credit(row.asset),imageSource:credit(row.asset),images:[row.asset.path],
-     image1:row.asset.path,badge:referenceBadge,updatedAt:timestamp};
+     image1:row.asset.path,...staleAliases,badge:referenceBadge,updatedAt:timestamp};
  }
  async function repair({db,collection,manifest,check,timestamp}){
    const rows=[...outfitRows.map(row=>({...row,kind:"outfit"})),...validate(manifest).references.map(row=>({...row,kind:"reference"}))];
