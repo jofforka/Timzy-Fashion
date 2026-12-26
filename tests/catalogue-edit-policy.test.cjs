@@ -33,3 +33,22 @@ test('owner editor exposes explicit badge, statuses and source credit',()=>{
  assert.match(js,/elements.status.value = "Draft"/);assert.match(js,/catalogueEdit.priceRequired/);
  assert.match(js,/catalogueEdit.variantPrice/);assert.match(js,/productResultCount/);
 });
+
+test('discount price must not exceed regular public price; unchanged legacy data remains editable',()=>{
+ const legacy={price:7000,salePrice:10000,status:'Published'};
+ assert.equal(p.effective(legacy.price,legacy.salePrice),10000);
+ assert.equal(p.priceConflict(7000,10000),true);
+ assert.equal(p.priceConflict(null,11000),true);
+ assert.equal(p.priceConflict(10000,7000),false);
+ assert.equal(p.priceConflict(10000,null),false);
+ assert.equal(p.canSavePriceChange(legacy,null),false);
+ assert.equal(p.canSavePriceChange({...legacy,description:'updated'},legacy),true);
+ assert.equal(p.canSavePriceChange({...legacy,salePrice:12000},legacy),false);
+ assert.equal(p.canSavePriceChange({...legacy,price:10000,salePrice:null},legacy),true);
+ assert.equal(p.canSavePriceChange(legacy,{...legacy,status:'Draft'}),false);
+ assert.equal(p.needsReview(legacy,'conflict'),true);
+ assert.equal(p.needsReview({...legacy,price:null,salePrice:null},'unpriced'),true);
+ assert.equal(p.needsReview({...legacy,badge:p.reference},'reference'),true);
+ assert.equal(p.needsReview({...legacy,stockOnHand:0},'stock'),false);
+ assert.equal(p.needsReview(legacy,'stock'),true);
+});

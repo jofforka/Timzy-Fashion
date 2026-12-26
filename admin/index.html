@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="admin.css?v=compact1">
+  <link rel="stylesheet" href="admin.css?v=compact2">
 </head>
 <body>
   <div id="adminLogin" class="auth-screen">
@@ -98,6 +98,7 @@
             <option value="All">All categories</option>
           </select>
           <select id="productStatusFilter" aria-label="Filter by product status"><option value="All">All statuses</option><option value="Draft">Drafts for review</option><option value="Published">Published</option><option value="Out of Stock">Out of stock</option></select>
+          <select id="catalogueReviewFilter" aria-label="Filter catalogue review"><option value="All">All review states</option><option value="conflict">Conflicting price fields</option><option value="unpriced">Price unconfirmed</option><option value="reference">Reference / design concept</option><option value="stock">Stock not recorded</option></select>
           <button id="seedFabricDrafts" data-admin-only type="button">Prepare missing fabric drafts</button>
           <button id="seedResearchDrafts" data-admin-only type="button">Prepare unique material research drafts</button><button id="publishExistingOutfitConcepts" data-admin-only type="button">Publish six existing bespoke outfit concepts</button><small id="outfitPublicationStatus" data-admin-only role="status" aria-live="polite">Illustrative made-to-measure designs, enquiry only. No prices or stock changed.</small><button id="repairMaterialCatalogue" data-admin-only type="button">Repair existing material listings</button><small id="materialRepairStatus" data-admin-only role="status" aria-live="polite">Publish six named enquiry-only materials; update two descriptions. High Target and Hollandis show sample-pending notices. The unnamed material stays private.</small><small id="researchImportStatus" data-admin-only role="status" aria-live="polite">Research references are not actual inventory. Confirm material and availability before publishing.</small>
           <button id="prepareFinalCatalogueDrafts" data-admin-only type="button">Prepare new fabric and tailoring reference drafts</button><small id="finalCatalogueDraftStatus" data-admin-only role="status" aria-live="polite">Private owner review only; no prices, inventory or publication.</small>
@@ -286,8 +287,8 @@
                 </select>
               </label>
               <label id="productTypeLabel"><span id="productTypeCaption">Outfit type</span><select name="productType"><option value="Ready-Made">Ready-made</option><option value="Custom Sewing">Made to measure / custom sewing</option></select></label>
-              <label>Product price (all varieties)<input name="price" type="number" min="0" step="0.01" placeholder="Unconfirmed"><small id="cataloguePriceHint">Drafts may be edited without setting a price.</small></label><label>Stock quantity (products without varieties)<input name="stockOnHand" type="number" min="0" step="1" placeholder="Not recorded"><small>For products with varieties, enter stock for each below.</small></label>
-              <label>Sale price (optional, all varieties)<input name="salePrice" type="number" min="0" step="0.01"></label>
+              <label>Regular customer selling price (all varieties)<input name="price" type="number" min="0" step="0.01" placeholder="Unconfirmed"><small id="cataloguePriceHint">Drafts may be edited without setting a price.</small></label><label>Stock quantity (products without varieties)<input name="stockOnHand" type="number" min="0" step="1" placeholder="Not recorded"><small>For products with varieties, enter stock for each below.</small></label>
+              <label>Discounted customer price (optional, all varieties)<input name="salePrice" type="number" min="0" step="0.01" placeholder="Leave blank unless discounted"><small id="catalogueDiscountHint" aria-live="polite">Not the purchase cost. Use only when discounted below the regular selling price.</small></label>
               <label>Fabric / Material<input name="fabricType"></label>
               <label id="materialLinkField">Linked material listing (optional)
                 <select name="materialProductId" id="materialProductId">
@@ -389,7 +390,7 @@
   <script src="../assets/js/firebase.js"></script>
   <script src="product-placement.js?v=1"></script>
   <script src="outfit-atelier-import.js?v=1"></script>
-  <script src="../assets/js/fabric-profile.js?v=1"></script><script src="material-research-import.js?v=2"></script><script src="material-catalogue-repair.js?v=3"></script><script src="outfit-concept-publication.js?v=1"></script><script src="catalogue-edit-policy.js?v=1"></script><script src="catalogue-finalization.js?v=1"></script><script src="admin.js?v=final-catalogue-1"></script>
+  <script src="../assets/js/fabric-profile.js?v=1"></script><script src="material-research-import.js?v=2"></script><script src="material-catalogue-repair.js?v=3"></script><script src="outfit-concept-publication.js?v=1"></script><script src="catalogue-edit-policy.js?v=2"></script><script src="catalogue-finalization.js?v=1"></script><script src="admin.js?v=final-catalogue-2"></script>
   <script src="spark-roles.js?v=investor-ledger-2"></script>
 </body>
 </html>

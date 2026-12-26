@@ -293,10 +293,11 @@
     const category = $("#productFilter")?.value || "All";
     const section = $("#productSectionFilter")?.value || "All";
     const status = $("#productStatusFilter")?.value || "All";
+    const review = $("#catalogueReviewFilter")?.value || "All";
     return state.products.filter(product => {
       const matchesSearch = !search || JSON.stringify(product).toLowerCase().includes(search);
       const matchesCategory = category === "All" || product.category === category;
-      return matchesSearch && matchesCategory && (status === "All" || (product.status || "Published") === status) && (section === "All" || placement.sectionOf(product) === section);
+      return matchesSearch && matchesCategory && catalogueEdit.needsReview(product,review) && (status === "All" || (product.status || "Published") === status) && (section === "All" || placement.sectionOf(product) === section);
     });
   }
 
@@ -314,6 +315,7 @@
           <p>${escapeHTML(product.sku || product.id)}</p>
           <small>Stock: ${Number.isSafeInteger(product.stockOnHand) ? product.stockOnHand + ' units' : 'Not recorded'}${Array.isArray(product.variants) && product.variants.length ? ' · Variants: ' + product.variants.map(v=>escapeHTML(v.color||'')+': '+(Number.isSafeInteger(v.stockOnHand)?v.stockOnHand:'not recorded')).join(', ') : ''}</small>
           <small>${escapeHTML(product.status || "Published")} · ${catalogueEdit.effective(product.price,product.salePrice)==null ? "Price unconfirmed" : money(catalogueEdit.effective(product.price,product.salePrice))}</small>
+          ${catalogueEdit.priceConflict(product.price,product.salePrice) ? `<small class="price-review-warning">Price needs review: regular and discount fields conflict. Current listed amount unchanged.</small>` : ""}
           ${product.instagramVideoUrl ? `<small>Instagram video linked</small>` : ""}
         </div>
         <div class="hide-tablet">
@@ -441,7 +443,17 @@
       "Leave unknown prices blank. Drafts may be edited without a price.";
   }
 
+  function syncDiscountHint() {
+    const form=$("#productForm"), hint=$("#catalogueDiscountHint");
+    const conflicted=catalogueEdit.priceConflict(form.elements.price.value,form.elements.salePrice.value);
+    hint.textContent=conflicted
+      ? "Price needs review: enter the regular retail price and leave the discount blank, or use a genuine lower discount. Existing listed amounts are unchanged until you save corrected pricing."
+      : "Not the purchase cost. Use only when discounted below the regular selling price.";
+    hint.classList.toggle("price-review-warning",conflicted);
+  }
+
   function revealEditor() {
+    syncDiscountHint();
     editorTrigger = document.activeElement;
     $("#productModal").hidden = false;
     document.body.classList.add('editor-open');
@@ -698,7 +710,9 @@
     const stockInput = $("#productForm").elements.stockOnHand.value;
     product.stockOnHand = product.variants.length ? (product.variants.every(v=>Number.isSafeInteger(v.stockOnHand)) ? product.variants.reduce((sum,v)=>sum+v.stockOnHand,0) : null) : stockInput === "" ? null : Number(stockInput);
     if (product.stockOnHand !== null && (!Number.isSafeInteger(product.stockOnHand) || product.stockOnHand < 0)) return toast("Enter a valid stock quantity.");
-    if (product.salePrice !== null && (!Number.isFinite(product.salePrice) || product.salePrice < 0)) return toast("Enter a valid sale price.");
+    if (product.salePrice !== null && (!Number.isFinite(product.salePrice) || product.salePrice < 0)) return toast("Enter a valid discounted price.");
+    const previousPriceRecord = state.products.find(p=>p.id===state.editingId);
+    if (!catalogueEdit.canSavePriceChange(product,previousPriceRecord)) return toast("Discounted price cannot exceed the regular selling price. Leave it blank for a single retail price.");
     if (product.materialProductId) {
       const match = state.products.find(p => p.id === product.materialProductId);
       if (!match || !/^(fabrics?|materials?)$/i.test(String(match.category || "")) ||
@@ -1324,6 +1338,9 @@
     $("#productSearch").addEventListener("input", renderProducts);
     $("#productFilter").addEventListener("change", renderProducts);
     $("#productStatusFilter").addEventListener("change", renderProducts);
+    $("#catalogueReviewFilter").addEventListener("change",renderProducts);
+    $("#productForm").elements.price.addEventListener("input",syncDiscountHint);
+    $("#productForm").elements.salePrice.addEventListener("input",syncDiscountHint);
     $("#productForm").elements.status.addEventListener("change", syncCatalogueRequiredFields);
     $("#productForm").elements.badge.addEventListener("change", syncCatalogueRequiredFields);
     $("#stockSaleForm").elements.productId.addEventListener("change", renderStockSaleColours);

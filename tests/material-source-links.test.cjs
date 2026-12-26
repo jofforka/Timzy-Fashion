@@ -24,7 +24,7 @@ test("exact published named records get external links; unconfirmed names and dr
  assert.match(svg,/pending/);
  assert.doesNotMatch(svg,/<image|https?:\/\/[^"]+\.(?:jpeg|jpg|webp|png)/i);
  const html=fs.readFileSync("product.html","utf8");
- assert.match(html,/material-source-links\.js\?v=2/);
+ assert.match(html,/material-source-links\.js\?v=3/);
  const script=fs.readFileSync("assets/js/material-source-links.js","utf8");
  assert.doesNotMatch(script,/fetch\(|<iframe|<video|\.innerHTML\s*=/);
 });
