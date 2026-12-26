@@ -252,7 +252,7 @@ const bootstrap = admin => `
      assert(await shop.locator('body').isVisible(),route+' should render');
    }
    // Public settings fixture proves training registration routes to current CMS WhatsApp number.
-   await admin.evaluate(()=>TIMZY_FIREBASE.db.collection('publicSettings').doc('contact').set({whatsapp:'07012345678'}));
+   await admin.evaluate(()=>TIMZY_FIREBASE.db.collection('publicSettings').doc('contact').set({phone:'07012345678',whatsapp:'07012345678',email:'',address:'',hours:'',mapsUrl:'',instagramUrl:'',facebookUrl:'',tiktokUrl:'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));
    await shop.goto(base+'/training.html');
    await shop.waitForFunction(()=>document.querySelector('#register a[href]')?.href.startsWith('https://wa.me/2347012345678?'));
    assert(await shop.locator('.floating-whatsapp').getAttribute('href').then(x=>x==='https://wa.me/2347012345678'));
