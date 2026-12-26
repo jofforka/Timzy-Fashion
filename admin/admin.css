@@ -242,3 +242,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:620px){
   .form-grid,.settings-form .form-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Catalogue review: explicit text, colour is supplementary. */
+.product-row small.price-review-warning,.product-editor small.price-review-warning{display:block;color:#f7cc78;font-weight:600;line-height:1.4;margin-top:4px}

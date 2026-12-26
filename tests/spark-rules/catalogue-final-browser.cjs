@@ -80,6 +80,15 @@ const bootstrap = admin => `
   assert.match(doc.description,/Reviewed by synthetic owner/);
   await admin.locator('[data-edit-product="tf-final-isi-agu-ceremonial"]').click();
   await admin.locator('#productForm [name="price"]').fill('12345');
+  await admin.locator('#productForm [name="salePrice"]').fill('13000');
+  assert.match(await admin.locator('#catalogueDiscountHint').textContent(),/Price needs review/);
+  await admin.locator('#productForm').evaluate(f=>f.requestSubmit());
+  await admin.waitForFunction(()=>document.querySelector('#adminToast').textContent.includes('Discounted price cannot exceed'));
+  assert.equal(await admin.locator('#productModal').isVisible(),true);
+  const unchangedDraft=await admin.evaluate(async()=>(await TIMZY_FIREBASE.db.collection('products').doc('tf-final-isi-agu-ceremonial').get()).data());
+  assert.equal(unchangedDraft.price,null);assert.equal(unchangedDraft.salePrice,null);
+  await admin.locator('#productForm [name="salePrice"]').fill('');
+
   await admin.locator('#productForm').evaluate(f=>f.requestSubmit());
   await admin.waitForFunction(()=>document.querySelector('#productModal').hidden);
   doc=await admin.evaluate(async()=>(await TIMZY_FIREBASE.db.collection('products').doc('tf-final-isi-agu-ceremonial').get()).data());
@@ -120,7 +129,30 @@ const bootstrap = admin => `
   await admin.waitForFunction(()=>document.querySelector('#finalCatalogueRepairStatus')?.textContent.includes('Guarded records updated: 0'));
   console.log('PASS: published enquiry-only blank-price save; guarded six-record transaction; idempotent repeat; all commerce and merchant images preserved.');
 
-  const shop=await page(false,{width:390,height:844});
+  await admin.evaluate(async()=>TIMZY_FIREBASE.db.collection('products').doc('legacy-price-review').set({name:'Synthetic legacy price',sku:'QA-PRICE-REVIEW',status:'Published',category:'Fabrics',storeSection:'materials',productType:'Fabric / Material',sizes:'Yard',price:7000,salePrice:10000,stockOnHand:70,variants:[],badge:'Reference image · enquiry only',images:['assets/img/hero-agbada-white.jpg'],description:'Synthetic fixture, no live writes'}));
+  await admin.reload();
+  await admin.waitForFunction(()=>window.TimzyAdmin?.state.products.some(p=>p.id==='legacy-price-review'));
+  await admin.locator('[data-view="products"]').first().click();
+  await admin.locator('#catalogueReviewFilter').selectOption('conflict');
+  const legacyRow=admin.locator('.product-row').filter({hasText:'Synthetic legacy price'});
+  assert.equal(await legacyRow.count(),1);
+  assert.match(await legacyRow.textContent(),/Price needs review/);
+  await legacyRow.getByRole('button',{name:'Edit',exact:true}).click();
+  await admin.locator('#productForm [name="description"]').fill('Synthetic unrelated edit');
+  await admin.locator('#productForm').evaluate(f=>f.requestSubmit());
+  await admin.waitForFunction(()=>document.querySelector('#productModal').hidden);
+  const preserved=await admin.evaluate(async()=>(await TIMZY_FIREBASE.db.collection('products').doc('legacy-price-review').get()).data());
+  assert.equal(preserved.price,7000);assert.equal(preserved.salePrice,10000);assert.equal(preserved.description,'Synthetic unrelated edit');
+  await legacyRow.getByRole('button',{name:'Edit',exact:true}).click();
+  await admin.locator('#productForm [name="price"]').fill('10000');
+  await admin.locator('#productForm [name="salePrice"]').fill('');
+  await admin.locator('#productForm').evaluate(f=>f.requestSubmit());
+  await admin.waitForFunction(()=>document.querySelector('#productModal').hidden);
+  const corrected=await admin.evaluate(async()=>(await TIMZY_FIREBASE.db.collection('products').doc('legacy-price-review').get()).data());
+  assert.equal(corrected.price,10000);assert.equal(corrected.salePrice,null);assert.equal(corrected.stockOnHand,70);
+  assert.equal(await legacyRow.count(),0);
+  console.log('PASS: price review filter, validation before writes, preservation of existing conflicting prices on unrelated edits, and deliberate owner correction.');
+    const shop=await page(false,{width:390,height:844});
   for(const row of manifest.references){
    await shop.goto(base+'/product.html?id='+row.id);
    await shop.waitForFunction(()=>document.querySelector('#mainImage')?.complete&&document.querySelector('#mainImage').naturalWidth>0);
