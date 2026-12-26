@@ -142,7 +142,9 @@ const bootstrap = admin => `
    await shop.locator('[data-open-bag]').click();
    await shop.locator('#cartDrawer').waitFor({state:'visible'});
    assert.equal(await shop.locator('#cartDrawer').getAttribute('aria-hidden'),'false');
-   await shop.waitForFunction(()=>document.activeElement===document.querySelector('[data-cart-close]'),'Focus must enter the visible drawer');
+   assert(await shop.locator('#cartDrawer').evaluate(el=>el.open&&el.matches(':modal')),'Native modal keeps page context inaccessible');
+   try { await shop.waitForFunction(()=>document.activeElement===document.querySelector('[data-cart-close]'),null,{timeout:5000}); }
+   catch(error){ console.error('Bag focus state',await shop.evaluate(()=>{const active=document.activeElement,drawer=document.querySelector('#cartDrawer'),close=drawer.querySelector('[data-cart-close]');return {active:active?.tagName,activeId:active?.id,activeClass:active?.className,drawerHTML:drawer.outerHTML.slice(0,240),closeVisibility:getComputedStyle(close).visibility,closeDisplay:getComputedStyle(close).display,closeInertAncestor:!!close.closest('[inert]'),hiddenAncestor:!!close.closest('[hidden]')};}));throw error; }
    assert(await shop.locator('[data-cart-close]').evaluate(el=>document.activeElement===el));
    await shop.keyboard.press('Shift+Tab');
    assert(await shop.locator('#cartWhatsApp').evaluate(el=>document.activeElement===el),'Drawer focus wraps');

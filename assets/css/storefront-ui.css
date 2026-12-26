@@ -164,6 +164,9 @@ body.timzy-public .shop-footer div { flex-wrap: wrap; }
 /* Hide closed off-screen UI from sighted and keyboard users alike. */
 body.timzy-public [hidden] {display:none!important}
 body.timzy-public .cart-drawer:not(.open) {visibility:hidden;pointer-events:none}
+body.timzy-public dialog.cart-drawer {margin:0;max-width:none;max-height:none;height:100%;padding:0;color:var(--ui-text);border-top:0;border-right:0;border-bottom:0}
+body.timzy-public dialog.cart-drawer:not([open]) {display:none!important}
+body.timzy-public dialog.cart-drawer::backdrop {background:rgba(0,0,0,.58)}
 body.timzy-public .cart-drawer:focus-within {outline:0}
 body.timzy-public .cart-drawer button {min-height:44px;min-width:44px}
 body.timzy-public .cart-drawer .qty button {min-height:36px;min-width:36px}
