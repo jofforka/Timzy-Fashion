@@ -1,0 +1,637 @@
+{
+  "schema": 1,
+  "source": "Jaybecks Store",
+  "permission": "Photo use approved by supplier owner as confirmed by Timzy owner on 26 December 2026. Source photographs are not confirmed Timzy inventory.",
+  "media": [
+    {
+      "slug": "luxurious-korean-satin-ideal-for-bridal-wear",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2024/05/F2940F21-92EC-4AC4-A774-4155E6E54682.png",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 113184,
+      "sha256": "7d96fecb86f108cac87bc74d0c0b49904277a12ff9dc14445eb0e7e1aca8fdda",
+      "asset": "assets/img/material-references/jaybecks/luxurious-korean-satin-ideal-for-bridal-wear.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "grey-embroidered-linen-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2024/04/Embroidered-linen-6.png",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 229328,
+      "sha256": "d84dec834d654d41080245d3f9dbf6845a091fd13fd1e2d6c432a9de4ff9db6a",
+      "asset": "assets/img/material-references/jaybecks/grey-embroidered-linen-fabric.webp",
+      "optimized_dimensions": [
+        850,
+        850
+      ]
+    },
+    {
+      "slug": "grey-gold-metallic-chiffon-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2024/04/Metallic-Chiffon-3.png",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 180778,
+      "sha256": "ae2e6aa0a083c34471062c844a0dd9829fd361a9ea2925b42156cd88962783c9",
+      "asset": "assets/img/material-references/jaybecks/grey-gold-metallic-chiffon-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "cream-velvet-silk-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2022/08/Cream-Velvet-Silk-Fabric-1.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 136324,
+      "sha256": "2bd01c7990dcc1d246816cc59dd301c2ae116092dd07572130c6658b6ecc1e63",
+      "asset": "assets/img/material-references/jaybecks/cream-velvet-silk-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "green-velvet-silk-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2022/08/Green-Velvet-Silk-Fabric-1.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 171088,
+      "sha256": "d6eb184a58cd027178cd313d69f8106eb73108a317e47548bd108e1293c1a021",
+      "asset": "assets/img/material-references/jaybecks/green-velvet-silk-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "royal-blue-velvet-silk-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2022/08/Royal-Blue-Velvet-Silk-Fabric.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 132274,
+      "sha256": "b881c7f3c7442459e921e2964425836ff193c86d2ce61a77b9f670dfa411d6f0",
+      "asset": "assets/img/material-references/jaybecks/royal-blue-velvet-silk-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "burgundy-velvet-silk-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2022/08/Burgundy-Velvet-Silk-Fabric.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 147948,
+      "sha256": "38a7bc5af05d5949000b1c4a63940781ebb5c3a70a0484b6cdf521429b86943c",
+      "asset": "assets/img/material-references/jaybecks/burgundy-velvet-silk-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "rose-pink-velvet-silk-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2022/08/Rose-Pink-Velvet-Sink-Fabric.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 129752,
+      "sha256": "898bc448d2c4ce136081287aaab1b75133faf5a33a056a69a0536fd42a3d8c84",
+      "asset": "assets/img/material-references/jaybecks/rose-pink-velvet-silk-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "dark-red-velvet-silk-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2022/08/Dark-Red-Velvet-Silk-Fabric-1.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 171884,
+      "sha256": "3c3bb28f7422eb0b78dfd16b50f623f50d4fca13de1422d2e079ddb7be610016",
+      "asset": "assets/img/material-references/jaybecks/dark-red-velvet-silk-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "white-velvet-silk-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2022/08/White-Velvet-Silk-Fabric.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 109036,
+      "sha256": "a92687e1e32c4c4192b3c3cd1bc2525cd831a019a5e7e52a016fc78353b6585f",
+      "asset": "assets/img/material-references/jaybecks/white-velvet-silk-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "black-and-white-houndstooth-tweed-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/11/9B2C54EE-BC98-4B9D-879D-83B2C8BD17E1.png",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 176522,
+      "sha256": "908e3a9917cf5e0f0090ba6694bbd14f65c75d39cf049d41c597e3c51d3da5f9",
+      "asset": "assets/img/material-references/jaybecks/black-and-white-houndstooth-tweed-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "red-tweed-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/11/5CFE4C65-8CD4-4727-A832-6393674C4177.png",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 207754,
+      "sha256": "ce0ed09b918c8f70b5d680b5a843641a7a43770eec29372478534da9bd392124",
+      "asset": "assets/img/material-references/jaybecks/red-tweed-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "blue-yellow-brocade-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/11/FC7B5CAD-0C59-4631-9D9A-3E8CD033444A.png",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 221670,
+      "sha256": "ea99d128496160be16bfe7ea307e1f5f93d90253f6b34498ed79506c91a086af",
+      "asset": "assets/img/material-references/jaybecks/blue-yellow-brocade-fabric.webp",
+      "optimized_dimensions": [
+        850,
+        850
+      ]
+    },
+    {
+      "slug": "yellow-gold-brocade-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/11/5AE277D4-CBF8-4A48-95AE-8FCDDC71435F.png",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 169602,
+      "sha256": "695ffb1a3fa5693b8855727769529fa29fd5218932f044977a7981538beff620",
+      "asset": "assets/img/material-references/jaybecks/yellow-gold-brocade-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "netting-ivory-guipure-lace-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/11/1EFEB2FE-48D6-43BA-A32F-68126AA5C447-1.png",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 171364,
+      "sha256": "8277f0e124aa371e8c1a777f229126afa60cd124721be750ae259df539e8f62b",
+      "asset": "assets/img/material-references/jaybecks/netting-ivory-guipure-lace-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "blue-and-gold-lurex-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/10/07A90F4E-4FDE-40C0-94AF-2C087B913998.png",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 236530,
+      "sha256": "690761ed997fabd11317dee967ccd022a5f43566b7bf1b3d218b368fae447f6e",
+      "asset": "assets/img/material-references/jaybecks/blue-and-gold-lurex-fabric.webp",
+      "optimized_dimensions": [
+        850,
+        850
+      ]
+    },
+    {
+      "slug": "gold-patch-on-pistachio-silk-chiffon-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/10/CEA040B7-1B8A-4705-B103-C3409980AEFD.png",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 218854,
+      "sha256": "004eb850f518cb1f35c6708401200ec74db10c1437ce441a2bdf0e528116301a",
+      "asset": "assets/img/material-references/jaybecks/gold-patch-on-pistachio-silk-chiffon-fabric.webp",
+      "optimized_dimensions": [
+        850,
+        850
+      ]
+    },
+    {
+      "slug": "gold-velvet-silk-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/07/gold-velvet-silk-fabric.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 139720,
+      "sha256": "afda9ed104e77414faef23861aa10b223888191516b3e4c2af574ba7d7fc0fa7",
+      "asset": "assets/img/material-references/jaybecks/gold-velvet-silk-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "green-velvet-silk-fabric-2",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/07/green-velvet-silk-fabric.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 207020,
+      "sha256": "1dcebf4c59bb729de2177ecaa8ed7cfe0b305a66a233bee883274d5e5e97b529",
+      "asset": "assets/img/material-references/jaybecks/green-velvet-silk-fabric-2.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "dark-gold-velvet-silk-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/07/dark-gold-velvet-silk-fabric-1.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 179284,
+      "sha256": "b79492bcbe8098626a99189bdb66e9a59f1926c9825746e2934d6b387d1e88b9",
+      "asset": "assets/img/material-references/jaybecks/dark-gold-velvet-silk-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "black-italian-brocade-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/07/black-italian-brocade-fabric-1.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 165342,
+      "sha256": "84ab0073b2866eced64562776173adba8600058bb535d0b58306fe159bcff0ec",
+      "asset": "assets/img/material-references/jaybecks/black-italian-brocade-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "off-white-italian-brocade-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/07/off-white-italian-brocade-fabric-4.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 90506,
+      "sha256": "705ca1856ba7cc20f0d11c460ada51c489473d917420e32a1cd8bfe374e3b335",
+      "asset": "assets/img/material-references/jaybecks/off-white-italian-brocade-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "multicolor-french-brocade-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/07/multicolor-french-brocade-fabric-1.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 163116,
+      "sha256": "354beebf8379f75477b718fc8399504fd74b79372fb71b1b0561b6076b1a4fc1",
+      "asset": "assets/img/material-references/jaybecks/multicolor-french-brocade-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "yellow-and-blue-french-brocade-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/07/yellow-and-blue-french-brocade-fabric-2.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 277038,
+      "sha256": "a928c66eeb5b2589bf1ccfdaa8b866ba495c93c31527125c0bac610c1eef9b9b",
+      "asset": "assets/img/material-references/jaybecks/yellow-and-blue-french-brocade-fabric.webp",
+      "optimized_dimensions": [
+        850,
+        850
+      ]
+    },
+    {
+      "slug": "coffee-brown-plain-cotton-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2021/12/7682.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 135082,
+      "sha256": "b47043e505398d0c6954481813f1fbd7fd0dc6587d32cecb89f9b2c1f4627585",
+      "asset": "assets/img/material-references/jaybecks/coffee-brown-plain-cotton-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "navy-blue-check-gingham-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2021/05/642.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 157888,
+      "sha256": "c698d606d37b858c361233c44c130f159300a2d87018b73d6f2f42bd1f1f5a68",
+      "asset": "assets/img/material-references/jaybecks/navy-blue-check-gingham-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "red-check-gingham-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2021/05/644.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 91114,
+      "sha256": "a558f185942dde24f1b5cdd0516a7c4a3ac8a9edc0f98428e4a8947beecb5522",
+      "asset": "assets/img/material-references/jaybecks/red-check-gingham-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "pink-check-gingham-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2021/05/637.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 48908,
+      "sha256": "4e834813191ea9ff8b56b5da71ce9f767f7df3a00cc138f0c4cfeea2cd19dbc3",
+      "asset": "assets/img/material-references/jaybecks/pink-check-gingham-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "striped-embroidered-shirt-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2021/05/630.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 175402,
+      "sha256": "8d3fb3e910c40c7488556424e832756da181c07d40db3f4bebb2129202c8c8bd",
+      "asset": "assets/img/material-references/jaybecks/striped-embroidered-shirt-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "lilac-striped-shirt-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2021/05/624.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 82458,
+      "sha256": "aa73794e42eb7800939d4d277d62e4c2e17506e7fe798e9764c8e41906b43e78",
+      "asset": "assets/img/material-references/jaybecks/lilac-striped-shirt-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "blue-and-black-boxed-shaped-striped-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2021/05/737.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 75718,
+      "sha256": "546978d8ea381ae49c2788325e52fa504a7d9bef85922cf91a22cde0bd846d1a",
+      "asset": "assets/img/material-references/jaybecks/blue-and-black-boxed-shaped-striped-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "black-barbie-crepe-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/02/Black-Barbie-Crepe-Fabric-1.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 32050,
+      "sha256": "22029d4834793860c681c592e234aa5a9dbcf314af8e9dc811cebe4aef5b5ec1",
+      "asset": "assets/img/material-references/jaybecks/black-barbie-crepe-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "maroon-barbie-crepe-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/02/Maroon-Barbie-Crepe-Fabric-1.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 151460,
+      "sha256": "0e32c858da6ab490612a4883d44207ef0a49d6f632c2625c55b161f8e322b797",
+      "asset": "assets/img/material-references/jaybecks/maroon-barbie-crepe-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "navy-blue-barbie-crepe-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/02/Navy-Blue-Barbie-Crepe-Fabric-1.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 209164,
+      "sha256": "a47d262f3dd1f23b1fd59249bc81c9b1b56228f50cf3e7d8306e537f287cf79a",
+      "asset": "assets/img/material-references/jaybecks/navy-blue-barbie-crepe-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "quality-burgundy-barbie-crepe-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/02/Quality-Burgundy-Barbie-Crepe-Fabric-1.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 173324,
+      "sha256": "d571f569aa992aa12a79138fc4521e03af4a28e13450b603a83c6efb76f08b14",
+      "asset": "assets/img/material-references/jaybecks/quality-burgundy-barbie-crepe-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "quality-baby-pink-barbie-crepe-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/02/Quality-Baby-Pink-Barbie-Crepe-Fabric.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 33328,
+      "sha256": "45b044005046fe234e1975bc73a8264a72e3e3b35e2a834abe22ca2f34bb50a6",
+      "asset": "assets/img/material-references/jaybecks/quality-baby-pink-barbie-crepe-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "burgundy-barbie-crepe-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/02/Burgundy-Barbie-Crepe-Fabric-1.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 39582,
+      "sha256": "fa3aea409a28d303683269868abc7efb5a2e6734014e6c687c910e3e78a82c58",
+      "asset": "assets/img/material-references/jaybecks/burgundy-barbie-crepe-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "sky-blue-linen-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/07/sky-blue-linen-fabric-1.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 185410,
+      "sha256": "323c082d7bd6d8b5eb07a211104d640a26c27bdcc9d6e963e0c3eb38c8d7cbe0",
+      "asset": "assets/img/material-references/jaybecks/sky-blue-linen-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "blush-pink-linen-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/07/blush-pink-linen-fabric-2.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 167230,
+      "sha256": "b1fea84256aed21d4f0e05e72d1d78fbca3d7a8983aede90c6a7c3ac5bc77209",
+      "asset": "assets/img/material-references/jaybecks/blush-pink-linen-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "grey-linen-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/07/grey-linen-fabric-2.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 179940,
+      "sha256": "117b643208ef904a785459d313f45b0eff2f0e7b8f1523741467093de3bb5d88",
+      "asset": "assets/img/material-references/jaybecks/grey-linen-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "dark-grey-linen-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/07/dark-grey-linen-fabric.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 205416,
+      "sha256": "780be0b77164a86f4ac27bd4c18e2c0b797ee20fbcaa4e6c62db242476d330be",
+      "asset": "assets/img/material-references/jaybecks/dark-grey-linen-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    },
+    {
+      "slug": "yellow-linen-fabric",
+      "source": "https://jaybecksstore.com/wp-content/uploads/2023/07/yellow-linen-fabric.jpg",
+      "original_dimensions": [
+        1400,
+        1400
+      ],
+      "bytes": 153126,
+      "sha256": "d2eb14e60c34f263a27788fe95a2af4d8c6c4ce93b5be76e2204bd172a5ead37",
+      "asset": "assets/img/material-references/jaybecks/yellow-linen-fabric.webp",
+      "optimized_dimensions": [
+        1050,
+        1050
+      ]
+    }
+  ]
+}
