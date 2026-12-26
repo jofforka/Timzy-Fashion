@@ -4,12 +4,12 @@
   const placeholder="assets/img/materials/sample-photo-pending.svg";
   const sources=Object.freeze({
     "high-target":Object.freeze({
-      name:"High Target",pending:true,
+      name:"High Target",pending:true,referencePhoto:"assets/img/material-references/wax-print-category.jpg",referenceCaption:"African wax-print category photograph only; no pattern or manufacturer is verified as Timzy High Target.",
       label:"Phoenix Hitarget product example (photo and video gallery)",
       url:"https://phoenixhitarget.net/product/10046/"
     }),
     "hollandis":Object.freeze({
-      name:"Hollandis",pending:true,
+      name:"Hollandis",pending:true,referencePhoto:"assets/img/material-references/dutch-wax-historical.jpg",referenceCaption:"Historical 1922 Dutch wax example from Cooper Hewitt (gift of Vlisco); not a current SKU or a Timzy Hollandis sample.",
       label:"Wellborn Fabrics Hollandais category examples",
       url:"https://wellbornfabrics.com.ng/c/hollandais/"
     }),
@@ -30,7 +30,7 @@
   function sourceFor(p) {
     if (!p || p.status!=="Published" || p.category!=="Fabrics" || p.raw?.sampleListing || !Object.hasOwn(sources,p.id)) return null;
     const s=sources[p.id];
-    return p.name===s.name && (!s.pending || (p.images?.length===1 && p.images[0]===placeholder)) ? s : null;
+    return p.name===s.name && (!s.pending || (p.images?.length===1 && (p.images[0]===placeholder || (p.images[0]===s.referencePhoto&&p.badge==="Reference image · enquiry only")))) ? s : null;
   }
   const api={sourceFor,placeholder};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
@@ -45,7 +45,7 @@
     if(!source||!detail)return;
     const main=doc.querySelector("#mainImage");
     if(source.pending && main){
-      main.alt="Exact sample photograph pending. Enquire with Timzy.";
+      main.alt=p.images?.[0]===source.referencePhoto?source.referenceCaption+" Exact Timzy sample photograph pending.":"Exact sample photograph pending. Enquire with Timzy.";
       main.dataset.zoomReady="true";
       // Never substitute a garment photograph if the neutral asset fails.
       main.removeAttribute("onerror");
@@ -53,12 +53,17 @@
     if(source.pending){
       doc.querySelector("#productDetails .thumbs")?.remove();
       doc.querySelector("#productDetails .fabric-zoom-trigger")?.remove();
+      if(main && p.images?.[0]===source.referencePhoto){
+        const caption=doc.createElement("p");caption.className="studio-muted";caption.setAttribute("role","note");
+        caption.textContent=source.referenceCaption+" Exact Timzy sample photograph pending.";
+        main.after(caption);
+      }
     }
     const panel=doc.createElement("section");
     panel.className="material-studio";
     panel.setAttribute("aria-label","External material reference");
     const heading=doc.createElement("h2");
-    heading.textContent=source.pending?"External reference":"Learn about this fabric";
+    heading.textContent=source.pending?"External reference · exact sample pending":"Learn about this fabric";
     const note=doc.createElement("p");
     note.textContent=source.pending?"This source shows the material category, not Timzy stock or the confirmed brand, colour or print of your order. Ask Timzy for an exact sample photograph. No purchase or supplier relationship is implied.":"Independent educational reference about this fabric type, not a video of the actual Timzy sample. Confirm the specific fibre, shade, finish and movement with Timzy. No purchase or supplier relationship is implied.";
     const link=doc.createElement("a");

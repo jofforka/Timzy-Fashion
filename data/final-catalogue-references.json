@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "drafts": [
+    {
+      "id": "tf-final-isi-agu-print",
+      "sku": "TF-FINAL-ISI-AGU-PRINT",
+      "name": "Isi Agu Lion-Head Printed Fabric",
+      "section": "materials",
+      "fabricType": "Isi Agu lion-head print; reference cotton example",
+      "color": "Blue, dark navy and scarlet reference colourways",
+      "description": "Traditional Igbo lion-head motifs in multiple printed colourways. The photograph shows three folded examples; request the actual material and confirm if printed cotton, velvet or another fabric is available.",
+      "asset": {
+        "path": "assets/img/material-references/isi-agu-print.jpg",
+        "author": "Ebiojo",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:%C3%8Cs%C3%AC_Agu.jpg",
+        "sha256": "3bb586df96ca1b317bf7d8c734269ceb39a8cddcaa118c2b9fe4d7828d6b8edc",
+        "bytes": 235398,
+        "changes": "Reduced-size reference reproduction; no motif alteration."
+      },
+      "aliases": [
+        "isi agu",
+        "isiagu",
+        "ishagu",
+        "lion head fabric"
+      ],
+      "varieties": [
+        "Cobalt blue (reference only)",
+        "Dark navy / black (reference only)",
+        "Scarlet red (reference only)"
+      ]
+    },
+    {
+      "id": "tf-final-kente",
+      "sku": "TF-FINAL-KENTE",
+      "name": "Kente Woven Cloth",
+      "section": "materials",
+      "fabricType": "Multicolour woven cloth reference",
+      "color": "Assorted colour and strip-weave patterns (reference only)",
+      "description": "Ghanaian strip-woven textile patterns suitable for cultural and formal tailoring concepts. Confirm weave, fibre and garment use with the studio.",
+      "asset": {
+        "path": "assets/img/material-references/kente.jpg",
+        "author": "Warmglow",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Different_Kente_cloth,_Tafi,_Volta_region.jpg",
+        "sha256": "58e057ebf729549c7a5496bea057817860380fa844cca26f3e162951135f473e",
+        "bytes": 327621,
+        "changes": "Reduced-size reference reproduction; no motif alteration."
+      },
+      "aliases": [
+        "kente"
+      ],
+      "varieties": []
+    },
+    {
+      "id": "tf-final-akwete",
+      "sku": "TF-FINAL-AKWETE",
+      "name": "Akwete Woven Cloth",
+      "section": "materials",
+      "fabricType": "Igbo woven cotton reference",
+      "color": "Red, cream and black museum reference",
+      "description": "Traditional Igbo hand-woven cloth. The museum photograph is a historical woven cotton example, not a stocked commercial pattern.",
+      "asset": {
+        "path": "assets/img/material-references/akwete.jpg",
+        "author": "Igbo, Akwete, 20th century, commercial cotton, Brooklyn Museum, Purchased with funds given by Frieda and Milton F. Rosenthal, 1990.132.5. Photo: Brooklyn Museum",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "sourcePage": "https://www.brooklynmuseum.org/opencollection/objects/125935",
+        "sha256": "75b7f76c7e73a6ce32823342151ffb4599537556fd67ee964d81cfb9b2067292",
+        "bytes": 35146,
+        "changes": "Reduced-size reference reproduction; no motif alteration."
+      },
+      "aliases": [
+        "akwete"
+      ],
+      "varieties": []
+    },
+    {
+      "id": "tf-final-shweshwe",
+      "sku": "TF-FINAL-SHWESHWE",
+      "name": "Shweshwe Printed Cotton",
+      "section": "materials",
+      "fabricType": "Small-motif printed cotton reference",
+      "color": "Indigo geometric reference pattern",
+      "description": "South African small-motif printed cloth used in traditional and contemporary clothing. Confirm the actual pattern and fibre with the studio.",
+      "asset": {
+        "path": "assets/img/material-references/shweshwe.jpg",
+        "author": "HelenOnline",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Blue_shweshwe.jpg",
+        "sha256": "dc13b6a1f80ef9e699aa4de542beb5f7803cccaf4b10c0d59ffdb7ca29b15cde",
+        "bytes": 367435,
+        "changes": "Reduced-size reference reproduction; no motif alteration."
+      },
+      "aliases": [
+        "shweshwe"
+      ],
+      "varieties": []
+    },
+    {
+      "id": "tf-final-kikoy",
+      "sku": "TF-FINAL-KIKOY",
+      "name": "Kikoy Striped Woven Cloth",
+      "section": "materials",
+      "fabricType": "Striped woven cloth reference",
+      "color": "Assorted stripes (reference only)",
+      "description": "East African striped woven cloth. The market photograph demonstrates possible colour and striping combinations; request a Timzy-confirmed sample.",
+      "asset": {
+        "path": "assets/img/material-references/kikoy.jpg",
+        "author": "Laurakomanga",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Kikoy_fabric_at_the_Maasai_Market_in_Nairobi,_Kenya.jpg",
+        "sha256": "79009d9cbe1aa1ab4a5bcee402fb9a6babf555ac8649e0f2fe058b4de54b3036",
+        "bytes": 259757,
+        "changes": "Reduced-size reference reproduction; no motif alteration."
+      },
+      "aliases": [
+        "kikoy",
+        "kikoi"
+      ],
+      "varieties": []
+    },
+    {
+      "id": "tf-final-mudcloth",
+      "sku": "TF-FINAL-MUDCLOTH",
+      "name": "Bogolan Mudcloth",
+      "section": "materials",
+      "fabricType": "Geometric mud-dyed cloth reference",
+      "color": "Earth-tone geometric reference",
+      "description": "Malian bògòlanfini (mudcloth) textile with bold geometric motifs. Photograph illustrates a traditional textile type, not a Timzy pattern held in stock.",
+      "asset": {
+        "path": "assets/img/material-references/mudcloth.png",
+        "author": "Malidirect",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Traditional_mud_cloth.jpg",
+        "sha256": "311241cb889c74e2ddec03359b8237b59e6b9e3c4b1b0f6b5df6a5b2f5db6060",
+        "bytes": 246157,
+        "changes": "Reduced-size reference reproduction converted to PNG."
+      },
+      "aliases": [
+        "mudcloth",
+        "mud cloth",
+        "bogolan",
+        "bogolanfini"
+      ],
+      "varieties": []
+    },
+    {
+      "id": "tf-final-dupioni",
+      "sku": "TF-FINAL-DUPIONI",
+      "name": "Dupioni Silk Fabric",
+      "section": "materials",
+      "fabricType": "Slubbed dupioni silk reference",
+      "color": "Assorted colours (reference only)",
+      "description": "Slubbed woven dupioni silk has a distinct textured appearance. Confirm the actual fibre composition, handle and sheen before selection.",
+      "asset": {
+        "path": "assets/img/material-references/dupioni.jpg",
+        "author": "Smriti tripathi",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Indian-dupioni-silk-fabrics.JPG",
+        "sha256": "b131c04b30b12c11b30391506ac2d06f207d9439d67821e1af7bf9e72c9cc91e",
+        "bytes": 273957,
+        "changes": "Reduced-size reference reproduction; no motif alteration."
+      },
+      "aliases": [
+        "dupioni",
+        "duppioni"
+      ],
+      "varieties": []
+    },
+    {
+      "id": "tf-final-houndstooth",
+      "sku": "TF-FINAL-HOUNDSTOOTH",
+      "name": "Houndstooth Suiting Fabric",
+      "section": "materials",
+      "fabricType": "Woven houndstooth pattern reference",
+      "color": "Black and white geometric check (reference only)",
+      "description": "Close-up of traditional houndstooth on a tailored garment demonstrates the pattern, not an exact Timzy swatch or brand. Ask the studio to confirm available weave and fibre.",
+      "asset": {
+        "path": "assets/img/material-references/houndstooth.jpg",
+        "author": "Dave Gates",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Lanvin_houndstooth.jpg",
+        "sha256": "fae8b28756525f85b93c150ff2d7a4682355b8ff9a75c06dda9ec10eed6d2f69",
+        "bytes": 209245,
+        "changes": "Reduced-size reference reproduction; no motif alteration."
+      },
+      "aliases": [
+        "houndstooth",
+        "houndstooth suiting"
+      ],
+      "varieties": []
+    },
+    {
+      "id": "tf-final-isi-agu-ceremonial",
+      "sku": "TF-FINAL-ISI-AGU-CEREMONIAL",
+      "name": "Ceremonial Red Isi Agu Tailoring Reference",
+      "section": "outfits",
+      "fabricType": "Ceremonial patterned red material; exact fabric unconfirmed",
+      "color": "Red and gold style reference",
+      "description": "A historical-style ceremonial garment with patterned gold motifs on red. This reference is offered for tailoring discussion only; it is a third-party garment photograph, not one made or stocked by Timzy.",
+      "asset": {
+        "path": "assets/img/material-references/isi-agu-ceremonial.jpg",
+        "author": "Akwugo",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Ancient_isiagu_Chieftaincy_Wear.jpg",
+        "sha256": "b46b3d06e57955f21a91c7b492070a1c726808825bb9a415aca9324c089f88de",
+        "bytes": 167793,
+        "changes": "Reduced-size reference reproduction; no motif alteration."
+      },
+      "aliases": [],
+      "varieties": []
+    }
+  ],
+  "references": [
+    {
+      "id": "high-target",
+      "asset": {
+        "path": "assets/img/material-references/wax-print-category.jpg",
+        "author": "Alexander Sarlay",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Waxprints_in_a_West_African_Shop.jpg",
+        "sha256": "915c28404b4af59b22af8cc936736496b516486ca6cddb2df1b1e0e5cf30d673",
+        "bytes": 276538,
+        "changes": "Reduced-size reference reproduction; no motif alteration."
+      },
+      "description": "African wax-print material category example only: this photograph shows reference patterns, not verified High Target stock. Exact Timzy sample photograph pending. Ask Timzy to confirm the manufacturer, physical design, shade, fibre, price and availability before ordering. See the independent Phoenix Hitarget manufacturer reference separately."
+    },
+    {
+      "id": "hollandis",
+      "asset": {
+        "path": "assets/img/material-references/dutch-wax-historical.jpg",
+        "author": "Cooper Hewitt, Smithsonian Design Museum; gift of Vlisco; Textile, Snakeskin, 1922 (CH 68268265)",
+        "license": "Public Domain Mark 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Textile,_Snakeskin,_1922_(CH_68268265).jpg",
+        "sha256": "a877afe60321c6efbf7ae833f496bb33c40726acdaf3db06015d689a62ece856",
+        "bytes": 441147,
+        "changes": "Reduced-size reference reproduction; no motif alteration."
+      },
+      "description": "Historical Dutch wax-print category reference: 1922 Vlisco-associated Snakeskin textile from the Cooper Hewitt museum collection, not the Timzy Hollandis product nor a current SKU. Exact Timzy sample photograph pending. Confirm the actual manufacturer, pattern, shade, fibre, price and availability with Timzy."
+    }
+  ]
+}

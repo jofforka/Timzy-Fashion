@@ -6,6 +6,7 @@
   const cfg = window.TIMZY_CONFIG || {};
   const fb = window.TIMZY_FIREBASE;
   const placement = window.TimzyProductPlacement;
+  const catalogueEdit = window.TimzyCatalogueEditPolicy;
   let editorTrigger = null;
   const collections = cfg.collections || {
     products: "products",
@@ -80,7 +81,7 @@
   }
 
   function imageOf(product) {
-    const image = product.images?.[0] || product.image1 || "assets/img/hero-senator-grey.jpg";
+    const image = product.images?.[0] || product.image1 || "assets/img/materials/sample-photo-pending.svg";
     return image.startsWith("assets/") ? "../" + image : image;
   }
 
@@ -291,10 +292,11 @@
     const search = $("#productSearch")?.value.trim().toLowerCase() || "";
     const category = $("#productFilter")?.value || "All";
     const section = $("#productSectionFilter")?.value || "All";
+    const status = $("#productStatusFilter")?.value || "All";
     return state.products.filter(product => {
       const matchesSearch = !search || JSON.stringify(product).toLowerCase().includes(search);
       const matchesCategory = category === "All" || product.category === category;
-      return matchesSearch && matchesCategory && (section === "All" || placement.sectionOf(product) === section);
+      return matchesSearch && matchesCategory && (status === "All" || (product.status || "Published") === status) && (section === "All" || placement.sectionOf(product) === section);
     });
   }
 
@@ -302,14 +304,16 @@
     const root = $("#productTable");
     if (!root) return;
     const rows = filteredProducts();
+    $("#productResultCount").textContent = `${rows.length} of ${state.products.length} catalogue records · ${rows.filter(p=>p.status==="Draft").length} drafts for review`;
 
     root.innerHTML = rows.length ? rows.map(product => `
       <article class="product-row">
-        <img src="${escapeHTML(imageOf(product))}" alt="${escapeHTML(product.name)}" onerror="this.src='../assets/img/hero-senator-grey.jpg'">
+        <img src="${escapeHTML(imageOf(product))}" alt="${escapeHTML(product.name)}" onerror="this.onerror=null;this.src='../assets/img/materials/sample-photo-pending.svg'">
         <div>
           <h3>${escapeHTML(product.name || "Untitled Product")}</h3>
           <p>${escapeHTML(product.sku || product.id)}</p>
           <small>Stock: ${Number.isSafeInteger(product.stockOnHand) ? product.stockOnHand + ' units' : 'Not recorded'}${Array.isArray(product.variants) && product.variants.length ? ' · Variants: ' + product.variants.map(v=>escapeHTML(v.color||'')+': '+(Number.isSafeInteger(v.stockOnHand)?v.stockOnHand:'not recorded')).join(', ') : ''}</small>
+          <small>${escapeHTML(product.status || "Published")} · ${catalogueEdit.effective(product.price,product.salePrice)==null ? "Price unconfirmed" : money(catalogueEdit.effective(product.price,product.salePrice))}</small>
           ${product.instagramVideoUrl ? `<small>Instagram video linked</small>` : ""}
         </div>
         <div class="hide-tablet">
@@ -318,7 +322,7 @@
         </div>
         <div class="hide-tablet">
           <small>Price</small>
-          <b>${product.price == null ? "Unconfirmed" : money(product.salePrice > 0 ? product.salePrice : product.price)}</b>
+          <b>${catalogueEdit.effective(product.price, product.salePrice) == null ? "Unconfirmed" : money(catalogueEdit.effective(product.price, product.salePrice))}</b>
         </div>
         <div class="hide-tablet">
           <span class="status-pill">${escapeHTML(product.status || "Published")}</span>
@@ -335,9 +339,9 @@
     const root = $("#latestProducts");
     root.innerHTML = state.products.slice(0, 5).map(product => `
       <div class="compact-item">
-        <img src="${escapeHTML(imageOf(product))}" alt="${escapeHTML(product.name)}" onerror="this.src='../assets/img/hero-senator-grey.jpg'">
+        <img src="${escapeHTML(imageOf(product))}" alt="${escapeHTML(product.name)}" onerror="this.onerror=null;this.src='../assets/img/materials/sample-photo-pending.svg'">
         <div><b>${escapeHTML(product.name)}</b><small>${escapeHTML(product.category || "Collection")}</small></div>
-        <strong>${product.price == null ? "Unconfirmed" : money(product.salePrice > 0 ? product.salePrice : product.price)}</strong>
+        <strong>${catalogueEdit.effective(product.price, product.salePrice) == null ? "Unconfirmed" : money(catalogueEdit.effective(product.price, product.salePrice))}</strong>
       </div>
     `).join("") || `<p>No products yet.</p>`;
   }
@@ -416,8 +420,7 @@
     form.elements.productType.innerHTML = types.map(([value,label]) => `<option value="${value}">${label}</option>`).join('');
     form.elements.productType.value = data.productType;
     $("#fabricProfileFields").hidden = section !== "materials";
-    form.elements.price.required = section !== "materials";
-    form.elements.sizes.required = section !== "materials";
+    syncCatalogueRequiredFields();
     $("#productTypeCaption").textContent = section === 'outfits' ? 'Outfit type' : 'Product type';
     form.elements.measurementRequired.checked = data.productType === 'Custom Sewing';
     $("#productPlacementHint").textContent = section === 'accessories' ? 'Appears in accessory suggestions, outside the two main shop tabs.' : `Appears in the ${placement.labels[section]} tab.`;
@@ -425,6 +428,17 @@
     if (section !== 'outfits') form.elements.materialProductId.value = '';
     if (data.productType === 'Custom Sewing' && !form.elements.sizes.value.trim()) form.elements.sizes.value = 'Custom';
     if (data.productType !== 'Custom Sewing' && form.elements.sizes.value === 'Custom') form.elements.sizes.value = '';
+  }
+
+  function syncCatalogueRequiredFields() {
+    const form = $("#productForm"), section = form.elements.storeSection.value, status = form.elements.status.value,
+      type = form.elements.productType.value, badge = form.elements.badge.value;
+    form.elements.price.required = catalogueEdit.priceRequired(section,status,type,badge);
+    form.elements.sizes.required = catalogueEdit.sizesRequired(section,status,type);
+    $("#cataloguePriceHint").textContent = form.elements.price.required ?
+      "Enter a positive price before publishing this product." :
+      catalogueEdit.enquiryBadge(badge) ? "Explicit enquiry-only listing; you may save without setting a price." :
+      "Leave unknown prices blank. Drafts may be edited without a price.";
   }
 
   function revealEditor() {
@@ -442,8 +456,8 @@
     root.replaceChildren();
     list.forEach((variant, index) => {
       const row = document.createElement("fieldset");
-      const legend = document.createElement("legend"); legend.textContent = "Colour " + (index + 1); row.append(legend);
-      for (const [key, caption] of [["color","Colour name"],["stockOnHand","Stock quantity"],["image","Image URL / path"],["sizes","Sizes / selling units (comma separated)"]]) {
+      const legend = document.createElement("legend"); legend.textContent = "Variety / colour " + (index + 1); row.append(legend);
+      for (const [key, caption] of [["color","Variety / colour name"],["stockOnHand","Stock quantity"],["image","Image URL / path"],["sizes","Sizes / selling units (comma separated)"]]) {
         const label = document.createElement("label"); label.textContent = caption;
         const input = document.createElement("input");
         input.value = key === "sizes" ? (variant.sizes || []).join(", ") : variant[key] ?? "";
@@ -456,7 +470,7 @@
         });
         label.append(input); row.append(label);
       }
-      const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Remove colour";
+      const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Remove variety";
       remove.addEventListener("click", () => { const current = JSON.parse(form.elements.variantsJson.value || "[]"); current.splice(index,1); form.elements.variantsJson.value = JSON.stringify(current); renderVariantStock(); });
       row.append(remove); root.append(row);
     });
@@ -472,7 +486,7 @@
     state.replaceAll = false;
     $("#productForm").reset();
     $("#productForm").elements.variantsJson.value = "[]";
-    $("#productForm").elements.status.value = "Published";
+    $("#productForm").elements.status.value = "Draft";
     $("#productForm").elements.sizes.value = "";
     populateMaterialOptions();
     syncPlacement('outfits', 'Senator', 'Ready-Made');
@@ -506,13 +520,15 @@
     const profile = window.TimzyFabric.profile(product);
     for (const key of [...Object.keys(window.TimzyFabric.fields), 'videoUrl']) form.elements['fabric_'+key].value = profile[key];
     Array.from(form.elements.fabric_occasions.options).forEach(option => {option.selected = profile.occasions.includes(option.value);});
+    const badgeField = form.elements.badge;
+    if (product.badge && ![...badgeField.options].some(option=>option.value===product.badge)) badgeField.add(new Option(product.badge,product.badge));
     const fields = [
       "id", "name", "sku", "category", "productType", "price", "salePrice", "stockOnHand",
       "fabricType", "materialProductId", "color", "sizes", "deliveryEstimate", "status", "badge",
-      "description", "tags", "instagramVideoUrl"
+      "description", "tags", "instagramVideoUrl", "imageSource"
     ];
     fields.forEach(field => {
-      if (form.elements[field]) form.elements[field].value = Array.isArray(product[field]) ? product[field].join(", ") : product[field] ?? "";
+      if (form.elements[field]) form.elements[field].value = field==="imageSource" && typeof product[field]!=="string" ? "" : Array.isArray(product[field]) ? product[field].join(", ") : product[field] ?? "";
     });
     syncPlacement(placement.sectionOf(product), product.category, product.productType);
     form.elements.id.value = id;
@@ -633,13 +649,14 @@
       fabricType: data.fabricType.trim(),
       materialProductId: String(data.materialProductId || "").trim(),
       color: data.color.trim(),
-      sizes: data.sizes.trim() || (data.storeSection === "outfits" ? "Custom" : ""),
+      sizes: data.sizes.trim() || (data.productType === "Custom Sewing" ? "Custom" : ""),
       deliveryEstimate: data.deliveryEstimate.trim() || "7–14 business days after confirmation",
       status: data.status,
       badge: data.badge,
       description: data.description.trim(),
       tags: data.tags.trim(),
       instagramVideoUrl: data.instagramVideoUrl.trim(),
+      ...((data.imageSource?.trim() || typeof state.products.find(p=>p.id===state.editingId)?.imageSource === "string") ? {imageSource:String(data.imageSource||"").trim()} : {}),
       featured: form.elements.featured.checked,
       measurementRequired: form.elements.measurementRequired.checked,
       fabricProfile: (() => {
@@ -651,7 +668,7 @@
         profile.occasions = Array.from(form.elements.fabric_occasions.selectedOptions).map(option=>option.value);
         return profile;
       })(),
-      variants: (() => { const raw = form.elements.variantsJson?.value?.trim(); if (!raw) return []; const list = JSON.parse(raw); if (!Array.isArray(list) || list.length > 8) throw Error("Enter up to 8 color variants."); if(new Set(list.map(v=>String(v?.color||"").trim().toLowerCase())).size!==list.length) throw Error("Color names must be unique."); return list.map(v => { if (!v || !String(v.color || "").trim()) throw Error("Each variant needs a color."); const stock = v.stockOnHand == null || v.stockOnHand === "" ? null : Number(v.stockOnHand); if (stock !== null && (!Number.isSafeInteger(stock) || stock < 0)) throw Error("Stock must be a nonnegative integer."); if(v.sizes != null && (!Array.isArray(v.sizes) || v.sizes.length>40 || v.sizes.some(s=>typeof s!=="string" || s.includes("~")))) throw Error("Enter up to 40 size / selling unit labels per color."); const price = Number(data.salePrice)>0 ? Number(data.salePrice) : data.price.trim() === "" ? null : Number(data.price); if (price !== null && (!Number.isFinite(price) || price < 0)) throw Error("Price must be nonnegative."); const image=String(v.image || "").trim(); if(image && !/^(https:\/\/|assets\/img\/)/i.test(image)) throw Error("Use an HTTPS image URL or an assets/img path."); return {...(v.id ? {id:String(v.id)} : {}),color:String(v.color).trim(),image,stockOnHand:stock,price,sizes:Array.isArray(v.sizes)?v.sizes.map(String).map(x=>x.trim()).filter(Boolean):[]}; }); })(),
+      variants: (() => { const raw = form.elements.variantsJson?.value?.trim(); if (!raw) return []; const list = JSON.parse(raw); if (!Array.isArray(list) || list.length > 8) throw Error("Enter up to 8 color variants."); if(new Set(list.map(v=>String(v?.color||"").trim().toLowerCase())).size!==list.length) throw Error("Color names must be unique."); return list.map(v => { if (!v || !String(v.color || "").trim()) throw Error("Each variant needs a color."); const stock = v.stockOnHand == null || v.stockOnHand === "" ? null : Number(v.stockOnHand); if (stock !== null && (!Number.isSafeInteger(stock) || stock < 0)) throw Error("Stock must be a nonnegative integer."); if(v.sizes != null && (!Array.isArray(v.sizes) || v.sizes.length>40 || v.sizes.some(s=>typeof s!=="string" || s.includes("~")))) throw Error("Enter up to 40 size / selling unit labels per color."); const previous = state.products.find(p=>p.id===state.editingId); const price = catalogueEdit.variantPrice(v,catalogueEdit.effective(data.price,data.salePrice),catalogueEdit.effective(previous?.price,previous?.salePrice),Boolean(previous)); if (price !== null && (!Number.isFinite(price) || price < 0)) throw Error("Price must be nonnegative."); const image=String(v.image || "").trim(); if(image && !/^(https:\/\/|assets\/img\/)/i.test(image)) throw Error("Use an HTTPS image URL or an assets/img path."); return {...(v.id ? {id:String(v.id)} : {}),color:String(v.color).trim(),image,stockOnHand:stock,price,sizes:Array.isArray(v.sizes)?v.sizes.map(String).map(x=>x.trim()).filter(Boolean):[]}; }); })(),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
   }
@@ -670,14 +687,14 @@
     let product;
     try { product = formProductData(); } catch (error) { return toast(error.message || "Invalid variants."); }
     if (state.editingId && placement.sectionOf(product) === 'materials' && state.products.find(p=>p.id===state.editingId)?.profileUnavailable) return toast('Fabric details could not load. Reload before saving to preserve existing details.');
-    if (product.productType === 'Ready-Made' && (!$("#productForm").elements.sizes.value.trim() || product.sizes.toLowerCase() === 'custom')) {
+    if (catalogueEdit.sizesRequired(placement.sectionOf(product),product.status,product.productType) && (!$("#productForm").elements.sizes.value.trim() || product.sizes.toLowerCase() === 'custom')) {
       return toast('Enter the ready-made sizes you actually stock, or choose made to measure.');
     }
     if (!product.name || !product.category || product.price !== null && (!Number.isFinite(product.price) || product.price < 0)) {
       return toast("Complete the required product fields.");
     }
 
-    if (placement.sectionOf(product) === "outfits" && product.status === "Published" && !(product.price > 0)) return toast("Enter a positive selling price before publishing an outfit.");
+    if (catalogueEdit.priceRequired(placement.sectionOf(product),product.status,product.productType,product.badge) && !(product.price > 0)) return toast("Enter a positive selling price before publishing this product.");
     const stockInput = $("#productForm").elements.stockOnHand.value;
     product.stockOnHand = product.variants.length ? (product.variants.every(v=>Number.isSafeInteger(v.stockOnHand)) ? product.variants.reduce((sum,v)=>sum+v.stockOnHand,0) : null) : stockInput === "" ? null : Number(stockInput);
     if (product.stockOnHand !== null && (!Number.isSafeInteger(product.stockOnHand) || product.stockOnHand < 0)) return toast("Enter a valid stock quantity.");
@@ -1209,6 +1226,36 @@
       } catch (error) { status.textContent = error.message || "Could not prepare research catalogue."; }
       finally { button.disabled = false; }
     });
+    async function runFinalCatalogueAction(action, button, status) {
+      if (state.role !== "admin" || button.disabled) return;
+      const importing=action==="drafts";
+      const confirmation=importing
+        ? "Prepare nine new sourcing or tailoring reference drafts? Existing products are preserved; no prices, stock, or publication."
+        : "Correct the exact four inspected Agbada metadata records and add clearly labelled category photographs for High Target and Hollandis? Existing data that changed will be skipped. Prices, stock, and product status are preserved.";
+      if (!confirm(confirmation)) return;
+      const session=state.session,uid=state.uid;
+      const check=()=>{if(state.role!=="admin"||state.session!==session||state.uid!==uid)throw Error("Admin session changed.");};
+      button.disabled=true;status.textContent="Checking reviewed catalogue references…";
+      try {
+        const response=await fetch("../data/final-catalogue-references.json",{cache:"no-store"});
+        if(!response.ok)throw Error("Could not load final catalogue manifest.");
+        const manifest=window.TimzyFinalCatalogue.validate(await response.json());
+        for(const row of importing?manifest.drafts:manifest.references){
+          check();
+          const image=await fetch(new URL("../"+row.asset.path,location.href),{method:"HEAD",cache:"no-cache"});
+          if(!image.ok||!String(image.headers.get("content-type")).startsWith("image/"))throw Error("Reference image unavailable: "+row.asset.path);
+        }
+        const args={db:fb.db,collection:fb.db.collection(collections.products),manifest,check,timestamp:()=>firebase.firestore.FieldValue.serverTimestamp()};
+        const result=await (importing?window.TimzyFinalCatalogue.createOnly(args):window.TimzyFinalCatalogue.repair(args));
+        check();
+        const updated=(importing?result.created:result.updated);
+        status.textContent=(importing?"Private drafts created: ":"Guarded records updated: ")+updated.length+" ("+(updated.join(", ")||"none")+"). Skipped/preserved: "+(result.skipped.join(", ")||"none")+".";
+        await loadProducts();renderAll();
+      }catch(error){status.textContent=error.message||"Catalogue action failed.";}
+      finally{button.disabled=false;}
+    }
+    $("#prepareFinalCatalogueDrafts")?.addEventListener("click",()=>runFinalCatalogueAction("drafts",$("#prepareFinalCatalogueDrafts"),$("#finalCatalogueDraftStatus")));
+    $("#repairFinalCatalogue")?.addEventListener("click",()=>runFinalCatalogueAction("repair",$("#repairFinalCatalogue"),$("#finalCatalogueRepairStatus")));
     $("#addVariantStock").addEventListener("click", () => { const field = $("#productForm").elements.variantsJson; const list = JSON.parse(field.value || "[]"); if (list.length >= 8) return toast("Maximum 8 colours."); list.push({color:"",image:"",stockOnHand:null,sizes:[]}); field.value = JSON.stringify(list); renderVariantStock(); });
     $("#productForm").addEventListener("submit", event => saveProduct(event).catch(error => toast(error.message)));
     $("#loadFabricPreset")?.addEventListener("click", () => {
@@ -1240,8 +1287,8 @@
       if (state.role !== "admin") return;
       const input = $("#hostedMaterialImage");
       const path = input.value.trim();
-      if (!/^assets\/img\/materials\/[a-z0-9][a-z0-9-]*\.(?:jpg|jpeg|png|webp)$/i.test(path)) {
-        return toast("Enter an image path under assets/img/materials/.");
+      if (!/^assets\/img\/(?:materials|material-references)\/(?:[a-z0-9][a-z0-9-]*\/)*[a-z0-9][a-z0-9-]*\.(?:jpg|jpeg|png|webp)$/i.test(path)) {
+        return toast("Enter an image path under assets/img/materials/ or material-references/.");
       }
       if (state.replaceAll) return toast("Reopen the editor before adding a hosted image.");
       if (!state.images.includes(path)) state.images.push(path);
@@ -1276,6 +1323,9 @@
     });
     $("#productSearch").addEventListener("input", renderProducts);
     $("#productFilter").addEventListener("change", renderProducts);
+    $("#productStatusFilter").addEventListener("change", renderProducts);
+    $("#productForm").elements.status.addEventListener("change", syncCatalogueRequiredFields);
+    $("#productForm").elements.badge.addEventListener("change", syncCatalogueRequiredFields);
     $("#stockSaleForm").elements.productId.addEventListener("change", renderStockSaleColours);
     $("#stockSaleForm").addEventListener("submit", event => submitStockSale(event).catch(error=>toast(error.message)));
     $("#saleForm").addEventListener("submit", event => submitRecord("sales", event).catch(error => toast(error.message)));

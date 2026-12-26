@@ -94,16 +94,19 @@
         <div class="view-toolbar">
           <select id="productSectionFilter" aria-label="Filter by shop section"><option value="All">All shop sections</option><option value="outfits">Ready-made &amp; Outfits</option><option value="materials">Fabrics &amp; Materials</option><option value="accessories">Accessories &amp; Extras</option></select>
           <input id="productSearch" type="search" placeholder="Search products...">
-          <select id="productFilter">
+          <select id="productFilter" aria-label="Filter by category">
             <option value="All">All categories</option>
           </select>
+          <select id="productStatusFilter" aria-label="Filter by product status"><option value="All">All statuses</option><option value="Draft">Drafts for review</option><option value="Published">Published</option><option value="Out of Stock">Out of stock</option></select>
           <button id="seedFabricDrafts" data-admin-only type="button">Prepare missing fabric drafts</button>
           <button id="seedResearchDrafts" data-admin-only type="button">Prepare unique material research drafts</button><button id="publishExistingOutfitConcepts" data-admin-only type="button">Publish six existing bespoke outfit concepts</button><small id="outfitPublicationStatus" data-admin-only role="status" aria-live="polite">Illustrative made-to-measure designs, enquiry only. No prices or stock changed.</small><button id="repairMaterialCatalogue" data-admin-only type="button">Repair existing material listings</button><small id="materialRepairStatus" data-admin-only role="status" aria-live="polite">Publish six named enquiry-only materials; update two descriptions. High Target and Hollandis show sample-pending notices. The unnamed material stays private.</small><small id="researchImportStatus" data-admin-only role="status" aria-live="polite">Research references are not actual inventory. Confirm material and availability before publishing.</small>
+          <button id="prepareFinalCatalogueDrafts" data-admin-only type="button">Prepare new fabric and tailoring reference drafts</button><small id="finalCatalogueDraftStatus" data-admin-only role="status" aria-live="polite">Private owner review only; no prices, inventory or publication.</small>
+          <button id="repairFinalCatalogue" data-admin-only type="button">Correct legacy outfit and reference metadata</button><small id="finalCatalogueRepairStatus" data-admin-only role="status" aria-live="polite">Only guarded known records; no prices, stock or unrelated changes.</small>
           <button id="prepareAtelierDrafts" data-admin-only class="primary-btn" type="button">Prepare 10 new design drafts</button><small id="atelierDraftStatus" data-admin-only role="status" aria-live="polite">AI design concepts only. Private owner review; no stock, sizes, prices or publication.</small>
           <button id="prepareHostedOutfits" data-admin-only class="primary-btn" type="button">Prepare outfit collection</button><button id="importOutfitsBtn" data-admin-only class="primary-btn" type="button">Import outfit drafts</button><input id="outfitImportFiles" type="file" multiple accept=".json,.webp,.jpg,.jpeg,.png" hidden><p id="outfitImportStatus" data-admin-only role="status" aria-live="polite"></p><button id="addProductBtn" data-admin-only class="primary-btn" type="button">+ New Product</button>
         </div>
 
-        <div id="productTable" class="product-table"></div>
+        <p id="productResultCount" role="status" aria-live="polite"></p><div id="productTable" class="product-table"></div>
       </section>
 
       <section id="ordersView" class="admin-view" hidden><p>WhatsApp enquiries are not automatically saved here. Confirm each order and payment directly with the customer.</p>
@@ -283,8 +286,8 @@
                 </select>
               </label>
               <label id="productTypeLabel"><span id="productTypeCaption">Outfit type</span><select name="productType"><option value="Ready-Made">Ready-made</option><option value="Custom Sewing">Made to measure / custom sewing</option></select></label>
-              <label>Product price (all colours)<input name="price" type="number" min="0" step="0.01"></label><label>Stock quantity (products without colours)<input name="stockOnHand" type="number" min="0" step="1" placeholder="Not recorded"><small>For products with colours, enter stock for each colour below.</small></label>
-              <label>Sale price (optional, all colours)<input name="salePrice" type="number" min="0" step="0.01"></label>
+              <label>Product price (all varieties)<input name="price" type="number" min="0" step="0.01" placeholder="Unconfirmed"><small id="cataloguePriceHint">Drafts may be edited without setting a price.</small></label><label>Stock quantity (products without varieties)<input name="stockOnHand" type="number" min="0" step="1" placeholder="Not recorded"><small>For products with varieties, enter stock for each below.</small></label>
+              <label>Sale price (optional, all varieties)<input name="salePrice" type="number" min="0" step="0.01"></label>
               <label>Fabric / Material<input name="fabricType"></label>
               <label id="materialLinkField">Linked material listing (optional)
                 <select name="materialProductId" id="materialProductId">
@@ -308,7 +311,7 @@
                   <option>NEW</option>
                   <option>BESTSELLER</option>
                   <option>LIMITED</option>
-                  <option>SALE</option>
+                  <option>SALE</option><option>Design concept · enquiry only</option><option>Reference image · enquiry only</option>
                 </select>
               </label>
             </div>
@@ -324,7 +327,7 @@
 
           <section>
             <h3>Product Media</h3>
-            <fieldset id="fabricProfileFields"><legend>Fabric discovery details</legend><p>Only enter specifications and uses you have verified. Leave unknown details blank.</p><label>Composition<input name="fabric_composition" maxlength="400"></label><label>Fabric weight<input name="fabric_weight" maxlength="400"></label><label>Texture and feel<input name="fabric_feel" maxlength="400"></label><label>Breathability<input name="fabric_breathability" maxlength="400"></label><label>Care instructions<input name="fabric_care" maxlength="400"></label><label>Recommended uses<input name="fabric_uses" maxlength="400"></label><label>Fabric movement video (direct HTTPS MP4 or WebM)<input name="fabric_videoUrl" type="url" maxlength="2000" placeholder="https://…/fabric.mp4"></label><label>Suitable occasions (select all that apply)<select name="fabric_occasions" multiple size="5"><option value="wedding">Wedding &amp; celebration</option><option value="work">Work &amp; formal</option><option value="festive">Festive &amp; cultural</option><option value="graduation">Graduation</option><option value="everyday">Everyday style</option></select></label><small>Occasion filters use only these merchant-selected tags. Blank fields display as not provided.</small></fieldset><label>Quick-start material preset<select id="fabricPreset"><option value="">Choose one of the three fabrics</option><option value="alabamu">Alabamu Viscose Rayon Suiting</option><option value="sanrose">Original Italian Virgin Linkloom Sanrose</option><option value="tr-superfine">TR Superfine Eco Friendly by Linkloom</option></select></label><button type="button" id="loadFabricPreset" class="btn btn-outline">Load fabric colors as draft</button><p>Prepared WebP images are included in each preset. You can replace them below. Files named <code>alabamu--teal-green.webp</code> (or ending in <code>--teal-green.webp</code>) will be assigned to the corresponding color automatically when saved.</p><div id="variantStockEditor"></div><button type="button" id="addVariantStock">+ Add colour</button><label hidden>Color variants (JSON array)<textarea name="variantsJson" rows="10" spellcheck="false" placeholder='[{"color":"Teal Green","image":"https://...","stockOnHand":null,"price":null,"sizes":[]}]'></textarea><small>Up to 8 colors, each with an image, stock, price and up to 40 size / selling unit labels. Leave unknown values null. Prepared paths work in the storefront; use ../assets/img/ paths only for admin previews. Unknown values stay null.</small></label>
+            <fieldset id="fabricProfileFields"><legend>Fabric discovery details</legend><p>Only enter specifications and uses you have verified. Leave unknown details blank.</p><label>Composition<input name="fabric_composition" maxlength="400"></label><label>Fabric weight<input name="fabric_weight" maxlength="400"></label><label>Texture and feel<input name="fabric_feel" maxlength="400"></label><label>Breathability<input name="fabric_breathability" maxlength="400"></label><label>Care instructions<input name="fabric_care" maxlength="400"></label><label>Recommended uses<input name="fabric_uses" maxlength="400"></label><label>Fabric movement video (direct HTTPS MP4 or WebM)<input name="fabric_videoUrl" type="url" maxlength="2000" placeholder="https://…/fabric.mp4"></label><label>Suitable occasions (select all that apply)<select name="fabric_occasions" multiple size="5"><option value="wedding">Wedding &amp; celebration</option><option value="work">Work &amp; formal</option><option value="festive">Festive &amp; cultural</option><option value="graduation">Graduation</option><option value="everyday">Everyday style</option></select></label><small>Occasion filters use only these merchant-selected tags. Blank fields display as not provided.</small></fieldset><label>Quick-start material preset<select id="fabricPreset"><option value="">Choose one of the three fabrics</option><option value="alabamu">Alabamu Viscose Rayon Suiting</option><option value="sanrose">Original Italian Virgin Linkloom Sanrose</option><option value="tr-superfine">TR Superfine Eco Friendly by Linkloom</option></select></label><button type="button" id="loadFabricPreset" class="btn btn-outline">Load fabric colors as draft</button><p>Prepared WebP images are included in each preset. You can replace them below. Files named <code>alabamu--teal-green.webp</code> (or ending in <code>--teal-green.webp</code>) will be assigned to the corresponding color automatically when saved.</p><div id="variantStockEditor"></div><p>Existing variety prices stay unchanged on unrelated edits; changing the product price applies the new price to all varieties.</p><button type="button" id="addVariantStock">+ Add variety / colour</button><label hidden>Color variants (JSON array)<textarea name="variantsJson" rows="10" spellcheck="false" placeholder='[{"color":"Teal Green","image":"https://...","stockOnHand":null,"price":null,"sizes":[]}]'></textarea><small>Up to 8 colors, each with an image, stock, price and up to 40 size / selling unit labels. Leave unknown values null. Prepared paths work in the storefront; use ../assets/img/ paths only for admin previews. Unknown values stay null.</small></label>
 
             <div id="imagePreviewGrid" class="image-preview-grid"></div>
 
@@ -334,8 +337,9 @@
               <small>JPG, PNG, WEBP. Images upload to the Timzy Google Drive media folder and update the product gallery.</small>
             </label>
 
+            <label>Photo source / credit (optional)<textarea name="imageSource" rows="3" placeholder="Photographer, source and licence if applicable"></textarea><small>Keep attribution for reference images. Confirm the actual Timzy sample before removing a reference-only badge.</small></label>
             <label>Hosted material image
-              <input id="hostedMaterialImage" type="text" placeholder="assets/img/materials/example.jpg">
+              <input id="hostedMaterialImage" type="text" placeholder="assets/img/material-references/example.jpg">
             </label>
             <button id="addHostedMaterialImage" type="button">Add hosted image</button>
 
@@ -385,7 +389,7 @@
   <script src="../assets/js/firebase.js"></script>
   <script src="product-placement.js?v=1"></script>
   <script src="outfit-atelier-import.js?v=1"></script>
-  <script src="../assets/js/fabric-profile.js?v=1"></script><script src="material-research-import.js?v=2"></script><script src="material-catalogue-repair.js?v=3"></script><script src="outfit-concept-publication.js?v=1"></script><script src="admin.js?v=atelier-and-material-sample1"></script>
+  <script src="../assets/js/fabric-profile.js?v=1"></script><script src="material-research-import.js?v=2"></script><script src="material-catalogue-repair.js?v=3"></script><script src="outfit-concept-publication.js?v=1"></script><script src="catalogue-edit-policy.js?v=1"></script><script src="catalogue-finalization.js?v=1"></script><script src="admin.js?v=final-catalogue-1"></script>
   <script src="spark-roles.js?v=investor-ledger-2"></script>
 </body>
 </html>
