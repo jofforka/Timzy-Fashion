@@ -8,6 +8,7 @@ function quote(items,products){
   if(!i||typeof i.productId!=='string'||!Number.isSafeInteger(i.qty)||i.qty<1||i.qty>100)throw Error('Invalid item');
   const p=products.get(i.productId);
   if(!p||p.sampleListing===true||String(p.status).toLowerCase()!=='published')throw Error('Unavailable product');
+  if(/^(Design concept|Reference image) · enquiry only$/.test(String(p.badge||'')))throw Error('Enquiry-only product');
   const variants=Array.isArray(p.variants)?p.variants:[];
   const matches=variants.filter(v=>v.color===i.variantColor);
   if(variants.length?matches.length!==1:i.variantColor!=null)throw Error('Invalid variant');
