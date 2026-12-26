@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {designs,materials,gallery,options,safePhoto,wearingConcept}=require('../assets/js/design-studio');
+const {designs,materials,gallery,options,safePhoto,wearingConcept,illustrative}=require('../assets/js/design-studio');
 const row=(extra={})=>({id:'photo',name:'Royal Ivory Agbada',category:'Agbada',status:'Published',images:['assets/img/hero-agbada-white.jpg'],...extra});
 test('only actual published records with usable images appear as design references',()=>{
  const all=[row(),row({id:'out',status:'Out of Stock'}),row({id:'draft',status:'Draft'}),row({id:'demo',raw:{sampleListing:true}}),row({id:'blank',images:[]}),row({id:'bad',images:['javascript:alert(1)']}),row({id:'material',category:'Materials'}),row({id:'shoe',category:'Shoes'})];
@@ -26,4 +26,10 @@ test('illustrative wearing concepts match only exact published design records',(
   assert.equal(wearingConcept(row({id,name:'Wrong product'})),'');
   assert.equal(wearingConcept(row({id,name,raw:{sampleListing:true}})),'');
  }
+});
+
+test('AI concept provenance is not presented as an actual garment photo',()=>{
+ assert.equal(illustrative(row()),false);
+ assert.equal(illustrative(row({badge:'Design concept · enquiry only'})),true);
+ assert.equal(illustrative(row({raw:{imageSource:{type:'AI-generated original design concept'}}})),true);
 });

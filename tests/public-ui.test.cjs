@@ -74,6 +74,13 @@ assert.match(catalog, /storefront-ui\.css/, 'Old catalogue fallback is styled');
 assert.match(login, /storefront-ui\.css/, 'Staff redirect fallback is styled');
 assert.match(checkout, /id="checkoutForm"/, 'Checkout form is preserved');
 assert.match(training, /training/i);
+assert.match(training,/public-contact\.js\?v=3/, 'Training uses CMS update contact number');
+assert.match(contact,/Wuse: Block 24, Shop 269/);
+assert.match(contact,/Wuye: Shop 4, Stella Obasanjo Block, Wuye Market/);
+assert.doesNotMatch(contact,/Exact shop address will be updated here/);
+assert.match(contact,/Review and send it yourself in WhatsApp/);
+assert.match(checkout,/No payment is taken and no confirmed order is created here/);
+assert.match(sharedStyles,/cart-drawer:not\(\.open\).*visibility:hidden/);
 assert.match(contact, /contact/i);
 assert.match(builder, /builder/i);
 
@@ -81,6 +88,11 @@ const core = read('assets/js/app.js');
 assert.match(core, /sampleListing===true/, 'Checkout blocks preview submissions');
 assert.match(core, /Remove sample preview items before placing an order/,
   'Direct WhatsApp basket action also blocks preview submissions');
+assert.match(core, /aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true" inert/);
+assert.match(core, /App\.cart\._returnFocus/);
+assert.match(core, /syncMeasurementSection/);
+assert.ok(core.includes("$$('[data-open-bag],.floating-bag,.cart-fab').forEach"),'Bag setup uses all trigger elements');
+assert.ok(core.includes("$$('[data-measurement-box]',section).forEach"),'Measurement visibility updates all boxes');
 assert.match(core, /sampleListing:p\.raw\?\.sampleListing===true/,
   'Global basket addition keeps sample flag');
 

@@ -115,7 +115,7 @@ body.timzy-public .site-footer {
 body.timzy-public .shop-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 body.timzy-public .shop-footer div { display: flex; gap: 18px; }
 body.timzy-public .shop-footer a { margin: 0; font-size: 11px; color: var(--ui-muted); }
-body.timzy-public .cart-drawer { background: #171a1e; border-left: 1px solid var(--ui-line); }
+body.timzy-public .cart-drawer { background: #171a1e; border-left: 1px solid var(--ui-line); transition-property:transform; }
 body.timzy-public .cart-head h3 { font-family: inherit; font-size: 21px; }
 body.timzy-public .cart-fab { display: none; }
 body.timzy-public .nav-toggle:focus-visible,
@@ -160,3 +160,17 @@ body.timzy-public .shop-footer div { flex-wrap: wrap; }
   body.timzy-public .btn { min-height: 44px; }
   body.timzy-public .hero-text, body.timzy-public .lead { font-size: 14px; }
 }
+
+/* Hide closed off-screen UI from sighted and keyboard users alike. */
+body.timzy-public [hidden] {display:none!important}
+body.timzy-public .cart-drawer:not(.open) {visibility:hidden;pointer-events:none}
+body.timzy-public dialog.cart-drawer {margin:0;max-width:none;max-height:none;height:100%;padding:0;color:var(--ui-text);border-top:0;border-right:0;border-bottom:0}
+body.timzy-public dialog.cart-drawer:not([open]) {display:none!important}
+body.timzy-public dialog.cart-drawer::backdrop {background:rgba(0,0,0,.58)}
+body.timzy-public .cart-drawer:focus-within {outline:0}
+body.timzy-public .cart-drawer button {min-height:44px;min-width:44px}
+body.timzy-public .cart-drawer .qty button {min-height:36px;min-width:36px}
+body.timzy-public .showcase-skip-link {position:fixed;top:-100px;left:12px;z-index:150;color:#101215;background:var(--ui-accent);border-radius:6px;padding:10px 14px;font-weight:700}
+body.timzy-public .showcase-skip-link:focus {top:10px}
+body.timzy-public main[id],body.timzy-public section[id] {scroll-margin-top:75px}
+body.timzy-public .contact-card strong {overflow-wrap:anywhere}
