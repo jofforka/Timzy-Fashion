@@ -128,6 +128,9 @@ const bootstrap = admin => `
    assert.equal(await shop.locator('#materialEnquiryBtn').count(),1);
    assert.equal(await shop.locator('.fabric-zoom-trigger').count(),0);
    assert.match(await shop.locator('#mainImage').getAttribute('alt'),/Exact Timzy sample photograph pending/);
+   const caption=shop.locator('.product-gallery > .reference-photo-caption');
+   assert(await caption.isVisible());assert.match(await caption.textContent(),/Exact Timzy sample photograph pending/);
+   assert(await caption.evaluate(el=>el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom-1));
   }
   await shop.goto(base+'/product.html?id=tf-final-isi-agu-print');
   await shop.waitForFunction(()=>document.querySelector('#productDetails').textContent.includes('not found'));

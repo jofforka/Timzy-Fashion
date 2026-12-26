@@ -54,9 +54,9 @@
       doc.querySelector("#productDetails .thumbs")?.remove();
       doc.querySelector("#productDetails .fabric-zoom-trigger")?.remove();
       if(main && p.images?.[0]===source.referencePhoto){
-        const caption=doc.createElement("p");caption.className="studio-muted";caption.setAttribute("role","note");
+        const caption=doc.createElement("p");caption.className="reference-photo-caption";caption.setAttribute("role","note");
         caption.textContent=source.referenceCaption+" Exact Timzy sample photograph pending.";
-        main.after(caption);
+        const gallery=main.closest(".gallery-main");if(gallery)gallery.after(caption);else main.after(caption);
       }
     }
     const panel=doc.createElement("section");
