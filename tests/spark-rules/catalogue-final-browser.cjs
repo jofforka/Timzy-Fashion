@@ -53,7 +53,7 @@ const bootstrap = admin => `
   await admin.locator('[data-view="products"]').first().click();
   await admin.locator('#prepareFinalCatalogueDrafts').click();
   await admin.waitForFunction(()=>document.querySelector('#finalCatalogueDraftStatus')?.textContent.includes('Private drafts created: 9'));
-  await admin.waitForFunction(()=>window.TimzyAdmin.state.products.length===9);
+  await admin.waitForFunction(()=>window.TimzyAdmin.state.products.length===9&&document.querySelector('#productResultCount')?.textContent==='9 of 9 catalogue records · 9 drafts for review');
   assert.equal(await admin.locator('#productResultCount').textContent(),'9 of 9 catalogue records · 9 drafts for review');
   await admin.locator('#productStatusFilter').selectOption('Published');
   assert.equal(await admin.locator('#productTable .product-row').count(),0);

@@ -1249,8 +1249,8 @@
         const result=await (importing?window.TimzyFinalCatalogue.createOnly(args):window.TimzyFinalCatalogue.repair(args));
         check();
         const updated=(importing?result.created:result.updated);
+        await loadProducts();check();renderAll();
         status.textContent=(importing?"Private drafts created: ":"Guarded records updated: ")+updated.length+" ("+(updated.join(", ")||"none")+"). Skipped/preserved: "+(result.skipped.join(", ")||"none")+".";
-        await loadProducts();renderAll();
       }catch(error){status.textContent=error.message||"Catalogue action failed.";}
       finally{button.disabled=false;}
     }
