@@ -91,6 +91,8 @@ assert.match(core, /Remove sample preview items before placing an order/,
 assert.match(core, /aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true" inert/);
 assert.match(core, /App\.cart\._returnFocus/);
 assert.match(core, /syncMeasurementSection/);
+assert.ok(core.includes("$$('[data-open-bag],.floating-bag,.cart-fab').forEach"),'Bag setup uses all trigger elements');
+assert.ok(core.includes("$$('[data-measurement-box]',section).forEach"),'Measurement visibility updates all boxes');
 assert.match(core, /sampleListing:p\.raw\?\.sampleListing===true/,
   'Global basket addition keeps sample flag');
 

@@ -39,6 +39,8 @@
     const url = app.url(p);
     const image = esc(app.image(p));
     const referenceLabel = explicitEnquiry(p) ? esc(p.badge) : "Enquiry only";
+    const knownReference = p.badge==="Reference image · enquiry only";
+    const referenceNote = knownReference ? (p.id==="hollandis" ? "Historical reference · exact sample not confirmed" : p.id==="high-target" ? "Reference patterns · exact sample not confirmed" : "Reference image · exact sample not confirmed") : image.includes("sample-photo-pending.svg") ? "Exact sample photo pending" : "";
     const soldOut = String(p.status || '').toLowerCase() === 'out of stock' ||
       (Number.isSafeInteger(p.stockOnHand) && p.stockOnHand === 0);
     const preview = p.raw?.sampleListing === true;
@@ -57,6 +59,7 @@
       </a>
       <div class="showcase-card__body">
         <h3 class="showcase-card__title"><a href="${url}">${name}</a></h3>
+        ${referenceNote?'<span class="showcase-card__reference" role="note">'+esc(referenceNote)+'</span>':''}
         <strong class="showcase-card__price">${Number(p.price)>0 ? money(p.price) : "Enquire for price"}</strong>
         ${Array.isArray(p.variants)&&p.variants.length>1?'<span class="showcase-card__varieties">'+p.variants.length+' listed varieties</span>':''}
         <a class="showcase-card__buy" href="${url}" aria-label="View ${name}${preview ? " sample preview" : enquiry ? " and enquire" : soldOut ? " details" : " and buy"}">${preview ? "View Sample" : enquiry ? "View &amp; Enquire" : soldOut ? "View Details" : "View &amp; Buy"} <span aria-hidden="true">→</span></a>

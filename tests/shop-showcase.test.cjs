@@ -104,6 +104,8 @@ assert.match(app.card({...designInquiry,price:25000,badge:''}),/View &amp; Buy/,
 const referenceInquiry={...inquiry,badge:'Reference image · enquiry only',price:5000};
 assert.match(app.card(referenceInquiry),/Reference image · enquiry only/);
 assert.match(app.card(referenceInquiry),/View &amp; Enquire/);
+assert.match(app.card({...referenceInquiry,id:'high-target'}),/Reference patterns · exact sample not confirmed/);
+assert.match(app.card({...referenceInquiry,id:'hollandis'}),/Historical reference · exact sample not confirmed/);
 assert.match(app.card({...inquiry,variants:[{color:'Blue'},{color:'Red'}]}),/2 listed varieties/);
 assert.match(app.card({...inquiry,price:5000}),/View &amp; Buy/);
 assert.doesNotMatch(app.card({...inquiry,variants:[{color:"Blue"}]}),/View &amp; Enquire/);
