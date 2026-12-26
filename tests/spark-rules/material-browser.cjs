@@ -134,6 +134,23 @@ const bootstrap = admin => `
    await shop.goto(base+'/checkout.html');
    await shop.waitForFunction(()=>Timzy.products.some(p=>p.id==='alabamu'));
    assert.match(await shop.evaluate(()=>Timzy.cart.validationError()),/changed price/);
+   await shop.locator('#measurements').waitFor({state:'hidden'});
+   assert(await shop.locator('#measurementStep').isHidden(),'Fabric-only checkout omits body measurements');
+   assert.equal(await shop.evaluate(()=>new FormData(document.querySelector('#checkoutForm')).has('measurement')),false);
+   assert(await shop.locator('#cartDrawer').isHidden());
+   assert(await shop.locator('#cartDrawer').evaluate(el=>el.inert));
+   await shop.locator('[data-open-bag]').click();
+   await shop.locator('#cartDrawer').waitFor({state:'visible'});
+   assert.equal(await shop.locator('#cartDrawer').getAttribute('aria-hidden'),'false');
+   assert(await shop.locator('#cartDrawer').evaluate(el=>el.open&&el.matches(':modal')),'Native modal keeps page context inaccessible');
+   try { await shop.waitForFunction(()=>document.activeElement===document.querySelector('[data-cart-close]'),null,{timeout:5000}); }
+   catch(error){ console.error('Bag focus state',await shop.evaluate(()=>{const active=document.activeElement,drawer=document.querySelector('#cartDrawer'),close=drawer.querySelector('[data-cart-close]');return {active:active?.tagName,activeId:active?.id,activeClass:active?.className,drawerHTML:drawer.outerHTML.slice(0,240),closeVisibility:getComputedStyle(close).visibility,closeDisplay:getComputedStyle(close).display,closeInertAncestor:!!close.closest('[inert]'),hiddenAncestor:!!close.closest('[hidden]')};}));throw error; }
+   assert(await shop.locator('[data-cart-close]').evaluate(el=>document.activeElement===el));
+   await shop.keyboard.press('Shift+Tab');
+   assert(await shop.locator('#cartWhatsApp').evaluate(el=>document.activeElement===el),'Drawer focus wraps');
+   await shop.keyboard.press('Escape');
+   await shop.locator('#cartDrawer').waitFor({state:'hidden'});
+   assert(await shop.locator('[data-open-bag]').evaluate(el=>document.activeElement===el),'Escape returns focus to shopping bag');
    // Discovery details are isolated test fixtures, never invented live claims.
    await admin.evaluate(async()=>{
      for(const id of ['alabamu','sanrose']) await TIMZY_FIREBASE.db.collection('fabricProfiles').doc(id).set({composition:'Test composition',weight:'Test weight',feel:'Test feel',breathability:'Test airflow',care:'Test care',uses:'Test use',videoUrl:'https://example.com/fabric.mp4',occasions:['work']});
@@ -165,7 +182,7 @@ const bootstrap = admin => `
    await shop.locator('#styleBriefForm').waitFor();
    assert.equal(await shop.locator('#styleBriefForm [name="material"]').inputValue(),'alabamu');
    assert.equal(await shop.locator('#styleBriefForm [name="color"]').inputValue(),'Black');
-   assert.equal(await shop.locator('.floating-whatsapp').getAttribute('href'),'https://wa.me/2348114599250');
+   assert.equal(await shop.locator('.floating-whatsapp').getAttribute('href'),'https://wa.me/2347062607455');
    await shop.locator('#styleBriefForm [name="idea"]').fill('A test style idea');
    await shop.locator('#saveStyleBrief').click();
    await shop.reload();
@@ -181,6 +198,10 @@ const bootstrap = admin => `
    await shop.evaluate(()=>Timzy.cart.save([]));
    await shop.locator('[data-purchase-action="bag"]').click();
    assert.equal(await shop.evaluate(()=>Timzy.cart.validationError()),'');
+   await shop.goto(base+'/checkout.html');
+   await shop.waitForFunction(()=>Timzy.products.some(p=>p.id==='legacy'));
+   assert(await shop.locator('#measurements').isVisible(),'Garment checkout retains measurements');
+   assert(await shop.locator('#measurementStep').isVisible());
    // The actual home and shop entrypoints, tested at small phone, regular phone, tablet and desktop widths.
    for (const width of [320,390,768,1280]) {
      await shop.setViewportSize({width,height:844});
@@ -188,6 +209,16 @@ const bootstrap = admin => `
        await shop.goto(base+route);
        await shop.locator('.showcase-card').first().waitFor();
        assert(await shop.locator('#search').isHidden());
+       assert(await shop.getByText('Choose a collection',{exact:true}).isVisible());
+       const tabs=shop.locator('#chips button');
+       assert.equal(await tabs.count(),2);
+       assert.equal(await tabs.nth(0).getAttribute('aria-pressed'),'true');
+       assert.equal(await tabs.nth(1).getAttribute('aria-pressed'),'false');
+       for(const tab of await tabs.all()){
+         const box=await tab.boundingBox(),style=await tab.evaluate(el=>({border:getComputedStyle(el).borderTopWidth,color:getComputedStyle(el).borderTopColor,controls:el.getAttribute('aria-controls')}));
+         assert(box.width>=120&&box.height>=44,`Two full-size tap targets: ${route} ${width}`);
+         assert(style.border!=='0px'&&style.color!=='rgba(0, 0, 0, 0)'&&style.controls==='productGrid','Both collection choices visually and semantically actionable');
+       }
        assert((await shop.locator('.showcase-card').first().boundingBox()).y < 320, `${route} ${width}: first outfit should appear near the top`);
        assert(await shop.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
        await shop.locator('#shopDiscovery summary').click();
@@ -197,6 +228,8 @@ const bootstrap = admin => `
        assert(await shop.locator('#search').isHidden());
        assert.equal(await shop.locator('#search').inputValue(),'');
        assert(await shop.locator('#studioOccasion').isHidden());
+       assert.equal(await tabs.nth(0).getAttribute('aria-pressed'),'false');
+       assert.equal(await tabs.nth(1).getAttribute('aria-pressed'),'true');
        assert.equal(await shop.locator('.showcase-card').count(),3);
        assert((await shop.locator('.showcase-card').first().boundingBox()).y < 360, `${route} ${width}: materials should appear near the top`);
        assert(await shop.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -216,11 +249,16 @@ const bootstrap = admin => `
    await shop.goto(base+'/index.html');
    await shop.locator('#productGrid').waitFor();
    assert(await shop.locator('body.page-shop').count()===1,'Homepage should render the storefront');
-   for (const route of ['/shop.html','/checkout.html','/contact.html']) {
+   for (const route of ['/shop.html','/checkout.html','/contact.html','/training.html','/build-your-style.html']) {
      const response = await shop.goto(base+route);
      assert.equal(response.status(),200,route+' should load');
      assert(await shop.locator('body').isVisible(),route+' should render');
    }
+   // Public settings fixture proves training registration routes to current CMS WhatsApp number.
+   await admin.evaluate(()=>TIMZY_FIREBASE.db.collection('publicSettings').doc('contact').set({phone:'07012345678',whatsapp:'07012345678',email:'',address:'',hours:'',mapsUrl:'',instagramUrl:'',facebookUrl:'',tiktokUrl:'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));
+   await shop.goto(base+'/training.html');
+   await shop.waitForFunction(()=>document.querySelector('#register a[href]')?.href.startsWith('https://wa.me/2347012345678?'));
+   assert(await shop.locator('.floating-whatsapp').getAttribute('href').then(x=>x==='https://wa.me/2347012345678'));
    // Photo-first design studio: genuine catalogue photo fixtures, not invented angle labels.
    await shop.goto(base+'/build-your-look.html');
    await shop.locator('#designWorkbench .design-empty').waitFor();

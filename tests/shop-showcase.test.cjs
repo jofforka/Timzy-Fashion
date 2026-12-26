@@ -99,7 +99,14 @@ assert.match(app.card(inquiry),/Enquiry only/);
 const designInquiry={...inquiry,category:'Senator',productType:'Custom Sewing',badge:'Design concept · enquiry only'};
 assert.match(app.card(designInquiry),/Design concept · enquiry only/);
 assert.match(app.card(designInquiry),/View &amp; Enquire/);
-assert.match(app.card({...designInquiry,price:25000}),/View &amp; Buy/);
+assert.match(app.card({...designInquiry,price:25000}),/View &amp; Enquire/,'Explicit concept badge keeps an owner-priced design enquiry-only');
+assert.match(app.card({...designInquiry,price:25000,badge:''}),/View &amp; Buy/,'Owner may intentionally remove enquiry-only badge after updating product details');
+const referenceInquiry={...inquiry,badge:'Reference image · enquiry only',price:5000};
+assert.match(app.card(referenceInquiry),/Reference image · enquiry only/);
+assert.match(app.card(referenceInquiry),/View &amp; Enquire/);
+assert.match(app.card({...referenceInquiry,id:'high-target'}),/Reference patterns · exact sample not confirmed/);
+assert.match(app.card({...referenceInquiry,id:'hollandis'}),/Historical reference · exact sample not confirmed/);
+assert.match(app.card({...inquiry,variants:[{color:'Blue'},{color:'Red'}]}),/2 listed varieties/);
 assert.match(app.card({...inquiry,price:5000}),/View &amp; Buy/);
 assert.doesNotMatch(app.card({...inquiry,variants:[{color:"Blue"}]}),/View &amp; Enquire/);
 const injected = app.card({ ...first, id: 'x"><img src=x>', name:'<script>alert(1)</script>' });
@@ -129,8 +136,8 @@ assert.equal(nodes['.floating-whatsapp'].href, 'https://wa.me/' + win.TIMZY_CONF
 
 assert.match(shop, /Ready-made &amp; Outfits/);
 assert.match(shop, /Fabrics &amp; Materials/);
-assert.match(shop, /shop-showcase\.css\?v=10/);
-assert.match(shop, /shop-showcase\.js\?v=7/);
+assert.match(shop, /shop-showcase\.css\?v=11/);
+assert.match(shop, /shop-showcase\.js\?v=8/);
 assert.match(shop, /class="shop-bag-btn" data-open-bag/);
 assert.match(shop, /id="products"/);
 assert.doesNotMatch(shop, /Find your next|signature style|showcase-intro-note/,
@@ -144,6 +151,11 @@ assert.match(shopCSS.slice(shopCSS.lastIndexOf('@media (max-width: 350px)')),
 assert.match(shop, /<i>The<\/i> <em>Collection<\/em>/, 'Editorial collection heading is present');
 assert.equal((shop.match(/class="collection-icon"/g)||[]).length, 2, 'Both collection switches have icons');
 assert.match(shopCSS, /shop-section-tab\[aria-pressed="true"\]:after/, 'Selected collection has a visible check');
+assert.match(shop, /Choose a collection/);
+assert.match(read('index.html'), /Choose a collection/);
+assert.equal((shop.match(/aria-controls="productGrid"/g)||[]).length,2);
+assert.match(shopCSS,/shop-section-tab:after \{content:"›"/,'Unselected collection visibly invites a tap');
+assert.match(shopCSS,/border:1px solid #b28e52/,'Distinct inactive tile, not unmarked text');
 assert.match(shopCSS, /prefers-reduced-motion:reduce/, 'New switch respects reduced motion');
 
 // Deep link from an outfit to a specific material focuses the real product card.
@@ -165,6 +177,10 @@ vm.runInContext(read('assets/js/product-purchase.js'), ctx);
 const purchase = win.TimzyPurchase;
 assert.equal(purchase.isEnquiryOnly(inquiry),true);
 assert.equal(purchase.isEnquiryOnly(designInquiry),true);
+assert.equal(purchase.isEnquiryOnly({...designInquiry,price:25000}),true);
+assert.equal(purchase.addSelectedItem({...designInquiry,price:25000},'Custom',1),false);
+assert.equal(purchase.isEnquiryOnly(referenceInquiry),true);
+assert.equal(purchase.addSelectedItem(referenceInquiry,'yard',1),false);
 assert.equal(purchase.addSelectedItem(designInquiry,'Custom',1),false);
 assert.equal(purchase.isEnquiryOnly({...inquiry,price:5000}),false);
 assert.equal(purchase.addSelectedItem(inquiry,'yard',1),false);
@@ -197,8 +213,13 @@ assert.equal(purchase.addSelectedItem(first, '', 1), false);
 assert.equal(purchase.addSelectedItem(first, 'Custom', 100), false);
 assert.ok(app.cart.list().some(item => item.name.includes(' — Custom')));
 assert.ok(app.checkout.message({name:'Example',phone:'0800000000'}).includes(' — Custom'));
+assert.equal(app.checkout.fabricOnly(),false,'Custom outfit keeps measurement fields');
+const lockedConcept={...first,badge:'Design concept · enquiry only'};
+app.products=app.products.map(p=>p.id===first.id?lockedConcept:p);
+assert.match(app.cart.validationError(),/enquiry-only/,'A previously added item cannot bypass an explicit enquiry-only badge');
+app.products=app.products.map(p=>p.id===first.id?first:p);
 
-assert.match(productHTML, /product-purchase\.js\?v=5/);
+assert.match(productHTML, /product-purchase\.js\?v=6/);
 assert.match(productHTML, /product-purchase\.css\?v=3/);
 assert.doesNotMatch(productHTML, /muted-section|Care &amp; Finishing|Care & Finishing/,
   'Redundant product details section removed');

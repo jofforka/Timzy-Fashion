@@ -1,7 +1,7 @@
 window.TIMZY_CONFIG = {
   brandName: 'Timzy Fashion',
   currency: '₦',
-  whatsappNumber: '2348114599250',
+  whatsappNumber: '2347062607455',
   productDataUrl: 'data/products.json',
   pickupAddress: 'Timzy Fashion Studio, Shop 4, Stella Obasanjo Block, Wuye Market, Abuja',
   paymentGatewayUrl: '',

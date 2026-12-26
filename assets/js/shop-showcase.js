@@ -18,7 +18,8 @@
 
   const materials = p => /^(fabrics?|materials?)$/i.test(String(p.category || ''))
     || /^(fabrics?\s*\/\s*materials?)$/i.test(String(p.productType || ''));
-  const isEnquiryOnly = p => (materials(p) || outfits(p)) && String(p.status).toLowerCase() === 'published' && !p.raw?.sampleListing && !(Number(p.price)>0) && !p.variants?.length;
+  const explicitEnquiry = p => /^(Design concept|Reference image) · enquiry only$/.test(String(p?.badge || ''));
+  const isEnquiryOnly = p => (materials(p) || outfits(p)) && String(p.status).toLowerCase() === 'published' && !p.raw?.sampleListing && (explicitEnquiry(p) || (!(Number(p.price)>0) && !p.variants?.length));
   const outfits = p => /^(senator|agbada|outfits?|ready-made|clothing)$/i.test(String(p.category || ''))
     || (/^(ready-made|custom sewing)$/i.test(String(p.productType || '')) && !materials(p));
 
@@ -33,30 +34,35 @@
     contact.rel = 'noopener noreferrer';
   }
 
-  app.card = p => {
+  app.card = (p, index=99) => {
     const name = esc(p.name);
     const url = app.url(p);
     const image = esc(app.image(p));
+    const referenceLabel = explicitEnquiry(p) ? esc(p.badge) : "Enquiry only";
+    const knownReference = p.badge==="Reference image · enquiry only";
+    const referenceNote = knownReference ? (p.id==="hollandis" ? "Historical reference · exact sample not confirmed" : p.id==="high-target" ? "Reference patterns · exact sample not confirmed" : "Reference image · exact sample not confirmed") : image.includes("sample-photo-pending.svg") ? "Exact sample photo pending" : "";
     const soldOut = String(p.status || '').toLowerCase() === 'out of stock' ||
       (Number.isSafeInteger(p.stockOnHand) && p.stockOnHand === 0);
     const preview = p.raw?.sampleListing === true;
     const enquiry = isEnquiryOnly(p);
     const tag = preview
       ? '<span class="showcase-card__badge">Sample preview</span>'
-      : enquiry ? '<span class="showcase-card__badge">'+(p.badge==="Design concept · enquiry only"?"Design concept · enquiry only":"Enquiry only")+'</span>'
+      : enquiry ? '<span class="showcase-card__badge">'+referenceLabel+'</span>'
       : soldOut ? '<span class="showcase-card__badge">Sold out</span>'
         : outfits(p) && /custom sewing/i.test(String(p.productType || ''))
           ? '<span class="showcase-card__badge">Made to measure</span>' : '';
     return `<article class="showcase-card" data-product-id="${esc(p.id)}" tabindex="-1">
       <a class="showcase-card__media" href="${url}" aria-label="View ${name}">
-        <img src="${image}" alt="${name}" loading="lazy" decoding="async"
-          onerror="this.onerror=null;this.src='assets/img/hero-senator-grey.jpg'">
+        <img src="${image}" alt="${name}" loading="${index<2?"eager":"lazy"}" ${index===0?'fetchpriority="high"':''} decoding="async"
+          onerror="this.onerror=null;this.src='assets/img/product-photo-unavailable.svg';this.alt='Product photo unavailable'">
         ${tag}
       </a>
       <div class="showcase-card__body">
         <h3 class="showcase-card__title"><a href="${url}">${name}</a></h3>
+        ${referenceNote?'<span class="showcase-card__reference" role="note">'+esc(referenceNote)+'</span>':''}
         <strong class="showcase-card__price">${Number(p.price)>0 ? money(p.price) : "Enquire for price"}</strong>
-        <a class="showcase-card__buy" href="${url}" aria-label="View ${name}${enquiry ? " and enquire" : " and buy"}">${enquiry ? "View &amp; Enquire" : soldOut ? "View Details" : "View &amp; Buy"} <span aria-hidden="true">→</span></a>
+        ${Array.isArray(p.variants)&&p.variants.length>1?'<span class="showcase-card__varieties">'+p.variants.length+' listed varieties</span>':''}
+        <a class="showcase-card__buy" href="${url}" aria-label="View ${name}${preview ? " sample preview" : enquiry ? " and enquire" : soldOut ? " details" : " and buy"}">${preview ? "View Sample" : enquiry ? "View &amp; Enquire" : soldOut ? "View Details" : "View &amp; Buy"} <span aria-hidden="true">→</span></a>
       </div>
     </article>`;
   };
@@ -75,12 +81,25 @@
   app.catalog.filtered = () => {
     const active = app.activeCategory === 'Materials' ? materials : outfits;
     let rows = app.products.filter(p => active(p) &&
-      (!app.search || JSON.stringify(p).toLowerCase().includes(app.search)));
+      (!app.search || [p.name,p.category,p.productType,p.description,p.color,p.fabricType,p.badge,p.tags,...(p.variants||[]).map(v=>v.color)].filter(Boolean).join(' ').toLowerCase().includes(app.search)));
     const num = value => Number(String(value || 0).replace(/[^0-9.-]/g, '')) || 0;
-    if (app.sort === 'price-low') rows.sort((a, b) => num(a.price) - num(b.price));
-    if (app.sort === 'price-high') rows.sort((a, b) => num(b.price) - num(a.price));
+    if (app.sort === 'price-low' || app.sort === 'price-high') {
+      const rank = p => num(p.price)>0 ? 0 : 1;
+      const direction = app.sort === 'price-low' ? 1 : -1;
+      rows.sort((a,b) => rank(a)-rank(b) || direction*(num(a.price)-num(b.price)));
+    }
     if (app.sort === 'name') rows.sort((a, b) => a.name.localeCompare(b.name));
-    if (app.sort === 'newest') rows.reverse();
+    if (app.sort === 'newest') {
+      const created=p=>{
+        const value=p.raw?.createdAt;
+        if(typeof value?.toMillis==='function')return value.toMillis();
+        if(value instanceof Date)return value.getTime();
+        if(typeof value==='string')return Date.parse(value)||0;
+        if(Number.isFinite(Number(value?.seconds)))return Number(value.seconds)*1000;
+        return 0;
+      };
+      rows.sort((a,b)=>created(b)-created(a));
+    }
     if (app.sort === 'featured') rows.sort((a, b) => Number(b.featured) - Number(a.featured));
     return rows;
   };

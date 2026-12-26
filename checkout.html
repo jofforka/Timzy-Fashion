@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/style.css?v=8.5"><link rel="stylesheet" href="assets/css/storefront-ui.css?v=2">
+  <link rel="stylesheet" href="assets/css/style.css?v=8.5"><link rel="stylesheet" href="assets/css/storefront-ui.css?v=3">
 </head>
 
-<body class="page-checkout timzy-public">
+<body class="page-checkout timzy-public"><a class="showcase-skip-link" href="#main-content">Skip to main content</a>
 
   <div class="luxury-bg"></div>
 
@@ -25,17 +25,17 @@
 <button type="button" class="shop-bag-btn" data-open-bag aria-label="Open shopping bag">Bag <span id="bagCount">0</span></button>
 </nav></header>
 
-  <main>
+  <main id="main-content">
 
     <section class="checkout-hero section">
       <div class="container">
         <span class="eyebrow">Timzy Checkout</span>
         <h1 class="hero-title">Complete your order.</h1>
-        <p class="hero-text">Confirm your details, delivery option, measurements, and payment preference. Your order summary will be sent to Timzy on WhatsApp.</p>
+        <p class="hero-text">Confirm your details, delivery option, any required tailoring measurements and preferred payment method. Review and send your order summary in WhatsApp; no payment is taken here.</p>
 
         <div class="checkout-steps">
           <span>Information</span>
-          <span>Measurements</span>
+          <span id="measurementStep">Measurements</span>
           <span>Payment</span>
           <span>Review</span>
         </div>
@@ -209,7 +209,7 @@
             <div class="conditional-box payment-box" data-payment-box="Bank Transfer — Confirm Details">
               <span class="eyebrow">Bank Transfer</span>
               <p class="notice" role="status"><strong>For your security:</strong> Bank transfer details are confirmed directly by Timzy Fashion on WhatsApp after you submit your order. Do not send money to an unverified account.</p>
-              <p class="payment-note">Submitting this form does not take payment. It opens WhatsApp with your order details so Timzy can confirm the amount and payment instructions.</p>
+              <p class="payment-note">Continuing opens a draft in WhatsApp; you must send it yourself. Timzy will then confirm the order amount, delivery costs and payment instructions. No payment is taken and no confirmed order is created here.</p>
             </div>
           </div>
 
@@ -217,7 +217,7 @@
             <span class="eyebrow">Special Notes</span>
             <h2>Special Instructions</h2>
 
-            <textarea class="field" name="notes" rows="5" placeholder="Example: slim fit, gold buttons, wedding date, urgent delivery..."></textarea>
+            <textarea class="field" name="notes" aria-label="Special instructions" rows="5" placeholder="Example: slim fit, gold buttons, wedding date, urgent delivery..."></textarea>
           </div>
 
           <button class="btn btn-primary btn-block checkout-submit" type="submit">
@@ -263,7 +263,7 @@
 
   
 
-  <a class="floating-whatsapp" href="https://wa.me/2348118103510" target="_blank" aria-label="Chat on WhatsApp">💬</a>
+  <a class="floating-whatsapp" href="https://wa.me/2347062607455" target="_blank" aria-label="Chat on WhatsApp" rel="noopener noreferrer">💬</a>
 
   <footer class="site-footer"><div class="container shop-footer">
 <span>© <span id="year"></span> Timzy Fashion</span>
@@ -275,6 +275,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/firebase.js"></script>
-  <script src="assets/js/app.js?v=launch3"></script><script src="assets/js/storefront-ui.js?v=1"></script>
+  <script src="assets/js/app.js?v=launch4"></script><script src="assets/js/storefront-ui.js?v=1"></script>
 <script src="assets/js/public-contact.js?v=3"></script><script src="assets/js/payment-client.js"></script><script src="assets/js/payment-config.js"></script><script src="assets/js/payment-checkout.js"></script></body>
 </html>
