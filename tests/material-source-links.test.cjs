@@ -24,7 +24,16 @@ test("exact published named records get external links; unconfirmed names and dr
  assert.match(svg,/pending/);
  assert.doesNotMatch(svg,/<image|https?:\/\/[^"]+\.(?:jpeg|jpg|webp|png)/i);
  const html=fs.readFileSync("product.html","utf8");
- assert.match(html,/material-source-links\.js\?v=1/);
+ assert.match(html,/material-source-links\.js\?v=2/);
  const script=fs.readFileSync("assets/js/material-source-links.js","utf8");
  assert.doesNotMatch(script,/fetch\(|<iframe|<video|\.innerHTML\s*=/);
+});
+
+test("only identified historical or wax category photos with explicit reference badge get pending-sample panel",()=>{
+ const fixture={id:"high-target",name:"High Target",status:"Published",category:"Fabrics",badge:"Reference image · enquiry only",images:["assets/img/material-references/wax-print-category.jpg"]};
+ assert.match(sourceFor(fixture).referenceCaption,/not|no pattern/);
+ assert.equal(sourceFor({...fixture,badge:""}),null);
+ const hollandis={...fixture,id:"hollandis",name:"Hollandis",images:["assets/img/material-references/dutch-wax-historical.jpg"]};
+ assert.match(sourceFor(hollandis).referenceCaption,/1922 Dutch wax/);
+ assert.equal(sourceFor({...hollandis,images:["owner-current.jpg"]}),null);
 });
