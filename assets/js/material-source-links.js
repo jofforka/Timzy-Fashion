@@ -42,8 +42,31 @@
     const p=app.products.find(product=>String(product.id)===id);
     const source=sourceFor(p);
     const detail=doc.querySelector("#productDetails .detail-card");
-    if(!source||!detail)return;
+    if(!detail||!p)return;
     const main=doc.querySelector("#mainImage");
+    const isReference=p.badge==="Reference image · enquiry only";
+    const isConcept=p.badge==="Design concept · enquiry only";
+    // A newly published reference (even with an entered retail quote or stock count)
+    // remains illustrative until the owner supplies and confirms the real sample.
+    // Named pending samples retain their more specific caption below.
+    if(main&&(isReference||isConcept)&&!source?.pending){
+      const notice=isConcept
+        ?"Illustrative design concept, not a photograph of a finished Timzy garment."
+        :/^(fabrics?|materials?)$/i.test(p.category)
+          ?"Reference photograph only. Exact Timzy sample photograph pending."
+          :"Reference photograph only, not a photograph of a finished Timzy garment.";
+      const labelImage=()=>{main.alt=p.name+" — "+notice;};
+      labelImage();
+      main.dataset.zoomReady="true";
+      doc.querySelector("#productDetails .fabric-zoom-trigger")?.remove();
+      const caption=doc.createElement("p");caption.className="reference-photo-caption";caption.setAttribute("role","note");caption.textContent=notice;
+      const gallery=main.closest(".gallery-main");if(gallery)gallery.after(caption);else main.after(caption);
+      doc.querySelector("#fabricColor")?.addEventListener("change",labelImage);
+      doc.querySelectorAll("#productDetails .thumbs img").forEach(img=>{img.alt=p.name+" — "+notice;});
+      const lead=detail.querySelector(".lead");
+      if(isReference&&lead) lead.textContent=lead.textContent.replace("before publication.","before ordering.");
+    }
+    if(!source)return;
     if(source.pending && main){
       main.alt=p.images?.[0]===source.referencePhoto?source.referenceCaption+" Exact Timzy sample photograph pending.":"Exact sample photograph pending. Enquire with Timzy.";
       main.dataset.zoomReady="true";

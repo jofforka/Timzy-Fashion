@@ -164,6 +164,16 @@ const bootstrap = admin => `
    assert(await caption.isVisible());assert.match(await caption.textContent(),/Exact Timzy sample photograph pending/);
    assert(await caption.evaluate(el=>el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom-1));
   }
+  await shop.goto(base+'/product.html?id=legacy-price-review');
+  await shop.locator('#productDetails .reference-photo-caption').waitFor();
+  assert.match(await shop.locator('#productDetails .reference-photo-caption').textContent(),/Exact Timzy sample photograph pending/);
+  assert.match(await shop.locator('#mainImage').getAttribute('alt'),/Reference photograph only/);
+  assert.equal(await shop.locator('#productDetails .fabric-zoom-trigger').count(),0);
+  assert.equal(await shop.locator('#materialEnquiryBtn').count(),1);
+  await shop.goto(base+'/product.html?id=existing-concept');
+  await shop.locator('#productDetails .reference-photo-caption').waitFor();
+  assert.match(await shop.locator('#productDetails .reference-photo-caption').textContent(),/not a photograph of a finished Timzy garment/);
+  assert.equal(await shop.locator('#productDetails .fabric-zoom-trigger').count(),0);
   await shop.goto(base+'/product.html?id=tf-final-isi-agu-print');
   await shop.waitForFunction(()=>document.querySelector('#productDetails').textContent.includes('not found'));
   assert.deepEqual(errors,[]);

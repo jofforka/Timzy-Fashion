@@ -219,7 +219,7 @@ app.products=app.products.map(p=>p.id===first.id?lockedConcept:p);
 assert.match(app.cart.validationError(),/enquiry-only/,'A previously added item cannot bypass an explicit enquiry-only badge');
 app.products=app.products.map(p=>p.id===first.id?first:p);
 
-assert.match(productHTML, /product-purchase\.js\?v=6/);
+assert.match(productHTML, /product-purchase\.js\?v=7/);
 assert.match(productHTML, /product-purchase\.css\?v=3/);
 assert.doesNotMatch(productHTML, /muted-section|Care &amp; Finishing|Care & Finishing/,
   'Redundant product details section removed');
