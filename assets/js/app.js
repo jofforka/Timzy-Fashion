@@ -147,7 +147,10 @@ document.addEventListener('keydown',e=>{
  App.cart._inertBackground=$$('body > header,body > main,body > footer,body > .floating-whatsapp,body > .showcase-skip-link').filter(el=>!el.inert);
  App.cart._inertBackground.forEach(el=>{el.inert=true;});
  $$('[data-open-bag],.floating-bag,.cart-fab').forEach(button=>button.setAttribute('aria-expanded','true'));
- $('[data-cart-close]',drawer)?.focus({preventScroll:true});
+ const focusDrawer=()=>{if(drawer.classList.contains('open')&&!drawer.contains(document.activeElement))$('[data-cart-close]',drawer)?.focus({preventScroll:true});};
+ focusDrawer();
+ // Wait one paint if the drawer was previously hidden/inert; do not steal a focus already inside.
+ requestAnimationFrame(focusDrawer);
 },close(){
  const drawer=$('#cartDrawer');if(!drawer||!drawer.classList.contains('open'))return;
  (App.cart._inertBackground||[]).forEach(el=>{el.inert=false;});

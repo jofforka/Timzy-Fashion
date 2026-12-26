@@ -115,7 +115,7 @@ body.timzy-public .site-footer {
 body.timzy-public .shop-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 body.timzy-public .shop-footer div { display: flex; gap: 18px; }
 body.timzy-public .shop-footer a { margin: 0; font-size: 11px; color: var(--ui-muted); }
-body.timzy-public .cart-drawer { background: #171a1e; border-left: 1px solid var(--ui-line); }
+body.timzy-public .cart-drawer { background: #171a1e; border-left: 1px solid var(--ui-line); transition-property:transform; }
 body.timzy-public .cart-head h3 { font-family: inherit; font-size: 21px; }
 body.timzy-public .cart-fab { display: none; }
 body.timzy-public .nav-toggle:focus-visible,

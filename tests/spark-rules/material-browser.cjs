@@ -142,6 +142,7 @@ const bootstrap = admin => `
    await shop.locator('[data-open-bag]').click();
    await shop.locator('#cartDrawer').waitFor({state:'visible'});
    assert.equal(await shop.locator('#cartDrawer').getAttribute('aria-hidden'),'false');
+   await shop.waitForFunction(()=>document.activeElement===document.querySelector('[data-cart-close]'),'Focus must enter the visible drawer');
    assert(await shop.locator('[data-cart-close]').evaluate(el=>document.activeElement===el));
    await shop.keyboard.press('Shift+Tab');
    assert(await shop.locator('#cartWhatsApp').evaluate(el=>document.activeElement===el),'Drawer focus wraps');
