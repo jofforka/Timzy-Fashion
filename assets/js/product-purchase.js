@@ -31,6 +31,7 @@
     const variants = p.variants || [];
     const variant = variants.length ? variants[Number(document.querySelector('#fabricColor')?.value)] : null;
     if (variants.length && (!variant || !variant.sizes?.includes(choice))) return false;
+    if (isMaterial(p) && !variant && (!sizeOptions(p.sizes).includes(choice) || !Number.isSafeInteger(p.stockOnHand))) return false;
     const price = variant ? variant.price : p.price;
     const stock = variant ? variant.stockOnHand : p.stockOnHand;
     if (price == null || !Number.isFinite(Number(price)) || Number(price) <= 0) return false;
@@ -172,14 +173,15 @@
     }
     const options = p.variants?.length ? [] : sizeOptions(p.sizes);
     const oneOption = options.length === 1;
+    const material = isMaterial(p);
     const custom = String(p.sizes || '').toLowerCase() === 'custom';
     const outfit = ['Senator', 'Agbada'].includes(p.category);
     const sizeMarkup = oneOption
-      ? `<div class="product-choice-fixed"><span>Size / selection</span><strong>${esc(options[0])}</strong></div>
+      ? `<div class="product-choice-fixed"><span>${material ? 'Selling unit' : 'Size / selection'}</span><strong>${esc(options[0])}</strong></div>
          <input type="hidden" name="selectedSize" value="${esc(options[0])}">`
-      : `<label class="product-choice-label" for="selectedSize">Select size *
+      : `<label class="product-choice-label" for="selectedSize">${material ? 'Selling unit *' : 'Select size *'}
           <select class="field" name="selectedSize" id="selectedSize" required>
-            <option value="">Choose a size</option>
+            <option value="">${material ? 'Choose a selling unit' : 'Choose a size'}</option>
             ${options.map(size => `<option value="${esc(size)}">${esc(size)}</option>`).join('')}
           </select>
         </label>`;
@@ -188,7 +190,7 @@
       <h2>Choose your options</h2>
       ${sizeMarkup}
       ${custom ? '<p class="product-choice-hint">Made to measure: provide your measurements during checkout.</p>' : ''}
-      <label class="product-choice-label" for="selectedQuantity">Quantity
+      <label class="product-choice-label" for="selectedQuantity">${material ? 'Quantity of selected units' : 'Quantity'}
         <input class="field" id="selectedQuantity" type="number" name="quantity" inputmode="numeric" min="1" max="10" step="1" value="1" required>
       </label>
       <div class="product-purchase-actions">
@@ -204,7 +206,7 @@
       detail.querySelectorAll('.detail-row').forEach(row => {
         if (row.firstElementChild?.textContent?.trim() === 'Includes') {
           const value = row.querySelector('b');
-          if (value) value.textContent = 'Product only';
+          if (value) value.textContent = material ? 'Fabric only' : 'Product only';
         }
       });
       const note = detail.querySelector('.mini-price-note');
@@ -229,6 +231,8 @@
         form.elements.quantity.value = 1;
       } else if (p.variants?.length) available = false;
       if (Number.isSafeInteger(p.stockOnHand) && p.stockOnHand === 0) available = false;
+      if (material && !variant && (!Number.isSafeInteger(p.stockOnHand) || p.stockOnHand <= 0 || !options.length)) available = false;
+      if (material && !variant && available) form.elements.quantity.max = Math.min(10,p.stockOnHand);
       form.querySelectorAll('[data-purchase-action]').forEach(button => { button.disabled = !available; });
       if (status) status.textContent = available ? '' : 'Price, stock and selling units must be confirmed before purchase.';
     }

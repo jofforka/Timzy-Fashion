@@ -152,6 +152,28 @@ const bootstrap = admin => `
   assert.equal(corrected.price,10000);assert.equal(corrected.salePrice,null);assert.equal(corrected.stockOnHand,70);
   assert.equal(await legacyRow.count(),0);
   console.log('PASS: price review filter, validation before writes, preservation of existing conflicting prices on unrelated edits, and deliberate owner correction.');
+  await admin.locator('#catalogueReviewFilter').selectOption('All');
+  await admin.locator('[data-edit-product="legacy-price-review"]').click();
+  await admin.locator('#productForm [name="fabric_width"]').fill('150 cm (synthetic fixture)');
+  await admin.locator('#productForm [name="fabric_weight"]').fill('180 GSM (synthetic fixture)');
+  await admin.locator('#productForm').evaluate(f=>f.requestSubmit());
+  await admin.waitForFunction(()=>document.querySelector('#productModal').hidden);
+  const persistedDimensions=await admin.evaluate(async()=>(await TIMZY_FIREBASE.db.collection('fabricProfiles').doc('legacy-price-review').get()).data());
+  assert.equal(persistedDimensions.weight,'Weight: 180 GSM (synthetic fixture)\nWidth: 150 cm (synthetic fixture)');
+  assert(!('width' in persistedDimensions)); // works with the current strict deployed allowlist
+  await admin.reload();
+  await admin.waitForFunction(()=>window.TimzyAdmin?.state.products.find(p=>p.id==='legacy-price-review')?.fabricProfile?.weight?.includes('150 cm'));
+  await admin.locator('[data-view="products"]').first().click();
+  await admin.locator('[data-edit-product="legacy-price-review"]').click();
+  assert.equal(await admin.locator('#productForm [name="fabric_width"]').inputValue(),'150 cm (synthetic fixture)');
+  assert.equal(await admin.locator('#productForm [name="fabric_weight"]').inputValue(),'180 GSM (synthetic fixture)');
+  await admin.locator('#productForm [name="description"]').fill('Unrelated editing still preserves fabric measurements');
+  await admin.locator('#productForm').evaluate(f=>f.requestSubmit());
+  await admin.waitForFunction(()=>document.querySelector('#productModal').hidden);
+  const afterUnrelated=await admin.evaluate(async()=>(await TIMZY_FIREBASE.db.collection('fabricProfiles').doc('legacy-price-review').get()).data());
+  assert.equal(afterUnrelated.weight,persistedDimensions.weight);
+  console.log('PASS: width and weight edit, exact Firestore roundtrip and unrelated edit without changing existing rules.');
+
     const shop=await page(false,{width:390,height:844});
   for(const row of manifest.references){
    await shop.goto(base+'/product.html?id='+row.id);
@@ -165,6 +187,8 @@ const bootstrap = admin => `
    assert(await caption.evaluate(el=>el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom-1));
   }
   await shop.goto(base+'/product.html?id=legacy-price-review');
+  await shop.getByText('150 cm (synthetic fixture)',{exact:true}).waitFor();
+  await shop.getByText('180 GSM (synthetic fixture)',{exact:true}).waitFor();
   await shop.locator('#productDetails .reference-photo-caption').waitFor();
   assert.match(await shop.locator('#productDetails .reference-photo-caption').textContent(),/Exact Timzy sample photograph pending/);
   assert.match(await shop.locator('#mainImage').getAttribute('alt'),/Reference photograph only/);

@@ -103,15 +103,10 @@ const bootstrap = admin => `
      image.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[],targetTouches:[],changedTouches:[touch(100,205)]}));
    });
    assert.equal(await shop.locator('#fabricColor').inputValue(),'0','Horizontal swipe wraps to first photo');
-   await shop.locator('.fabric-zoom-trigger').click();
-   await shop.locator('.fabric-zoom-dialog').waitFor({state:'visible'});
-   await shop.locator('[data-zoom-in]').click();
-   assert.equal(await shop.locator('[data-zoom-level]').textContent(),'130%');
-   await shop.keyboard.press('0');
-   assert.equal(await shop.locator('[data-zoom-level]').textContent(),'100%');
-   await shop.keyboard.press('Escape');
-   assert.equal(await shop.locator('.fabric-zoom-dialog').evaluate(el=>el.open),false);
-   console.log('PASS: Mobile fabric gallery color sync, navigation, swipe and zoom controls.');
+   // These particular assets are prepared, recoloured shade examples, not exact sample photos.
+   await shop.locator('.editorial-shade-caption').waitFor({state:'visible'});
+   assert.equal(await shop.locator('.fabric-zoom-trigger').count(),0);
+   console.log('PASS: Mobile fabric gallery colour sync, navigation, swipe and prepared-shade zoom safeguard.');
 
    // Verified test fixture: color + unit + quantity survive basket and WhatsApp.
    await admin.evaluate(async()=>{
@@ -159,6 +154,15 @@ const bootstrap = admin => `
    await shop.locator('.showcase-card').first().waitFor();
    assert(await shop.locator('#studioOccasion').isHidden(),'Fabric tools start collapsed');
    assert(await shop.locator('#search').isHidden(),'Search starts collapsed');
+   assert(await shop.locator('#fabricDiscovery').isVisible());
+   assert(await shop.locator('body').evaluate(e=>e.classList.contains('collection-materials')));
+   await shop.locator('#fabricColourFilter').selectOption('Black');
+   assert.equal(await shop.locator('#productGrid [data-product-id]').count(),1,'Only catalogue-labelled black variety');
+   await shop.locator('#fabricClear').click();
+   assert.equal(await shop.locator('#productGrid [data-product-id]').count(),3,'Clear resets fabric results');
+   await shop.locator('#fabricOccasionFilter').selectOption('work');
+   assert.equal(await shop.locator('#productGrid [data-product-id]').count(),2,'Visible quick occasion matches recorded merchant tags');
+   await shop.locator('#fabricClear').click();
    await shop.locator('.material-studio--disclosure summary').click();
    await shop.locator('#compareFirst').selectOption('alabamu');
    await shop.locator('#compareSecond').selectOption('sanrose');
@@ -228,10 +232,12 @@ const bootstrap = admin => `
        assert(await shop.locator('#search').isHidden());
        assert.equal(await shop.locator('#search').inputValue(),'');
        assert(await shop.locator('#studioOccasion').isHidden());
+       assert(await shop.locator('#fabricDiscovery').isVisible());
+       for(const filter of await shop.locator('.fabric-discovery__filters select').all()) assert((await filter.boundingBox()).height>=44);
        assert.equal(await tabs.nth(0).getAttribute('aria-pressed'),'false');
        assert.equal(await tabs.nth(1).getAttribute('aria-pressed'),'true');
        assert.equal(await shop.locator('.showcase-card').count(),3);
-       assert((await shop.locator('.showcase-card').first().boundingBox()).y < 360, `${route} ${width}: materials should appear near the top`);
+       assert((await shop.locator('.showcase-card').first().boundingBox()).y < (width<=480?410:360), `${route} ${width}: materials should appear near the top`);
        assert(await shop.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
        await shop.locator('.saved-look-btn').first().click();
        await shop.locator('#shopDiscovery summary').click();
@@ -241,6 +247,8 @@ const bootstrap = admin => `
        await shop.locator('#chips [data-category="Outfits"]').click();
        assert(await shop.locator('.showcase-card').count()>0);
        assert(await shop.locator('.material-studio--disclosure').isHidden());
+       assert(await shop.locator('#fabricDiscovery').isHidden());
+       assert(!(await shop.locator('body').evaluate(e=>e.classList.contains('collection-materials'))));
      }
    }
    await shop.setViewportSize({width:390,height:844});

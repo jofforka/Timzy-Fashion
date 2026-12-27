@@ -673,7 +673,11 @@
       measurementRequired: form.elements.measurementRequired.checked,
       fabricProfile: (() => {
         const profile = {};
-        for (const key of Object.keys(window.TimzyFabric.fields)) { profile[key] = String(data['fabric_'+key] || '').trim().slice(0,400); }
+        for (const key of Object.keys(window.TimzyFabric.fields)) { if (key !== 'width' && key !== 'weight') profile[key] = String(data['fabric_'+key] || '').trim().slice(0,400); }
+        const priorProfile = window.TimzyFabric.profile(state.products.find(p=>p.id===state.editingId));
+        const rawWeight = state.products.find(p=>p.id===state.editingId)?.fabricProfile?.weight;
+        // Retain any existing raw string exactly on unrelated edits.
+        profile.weight = typeof rawWeight === 'string' && String(data.fabric_weight||'').trim() === priorProfile.weight && String(data.fabric_width||'').trim() === priorProfile.width ? rawWeight : window.TimzyFabric.packMeasurements(data.fabric_weight,data.fabric_width);
         const video = String(data.fabric_videoUrl || '').trim();
         if(video && !window.TimzyFabric.safeVideo(video)) throw Error('Use a direct HTTPS MP4 or WebM video URL.');
         profile.videoUrl = window.TimzyFabric.safeVideo(video);
