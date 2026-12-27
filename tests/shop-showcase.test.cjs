@@ -107,8 +107,37 @@ assert.match(app.card(referenceInquiry),/View &amp; Enquire/);
 assert.match(app.card({...referenceInquiry,id:'high-target'}),/Reference patterns · exact sample not confirmed/);
 assert.match(app.card({...referenceInquiry,id:'hollandis'}),/Historical reference · exact sample not confirmed/);
 assert.match(app.card({...inquiry,variants:[{color:'Blue'},{color:'Red'}]}),/2 listed varieties/);
-assert.match(app.card({...inquiry,price:5000}),/View &amp; Buy/);
-assert.doesNotMatch(app.card({...inquiry,variants:[{color:"Blue"}]}),/View &amp; Enquire/);
+assert.match(app.card({...inquiry,price:5000}),/View Details/,'A priced material without recorded stock does not promise immediate buying');
+assert.match(app.card({...inquiry,price:5000,stockOnHand:25,sizes:'Yard'}),/View &amp; Buy/);
+assert.match(app.card({...inquiry,variants:[{color:"Blue"}]}),/View &amp; Enquire/,'Unpriced variant remains an enquiry, rather than a misleading buy CTA');
+
+const discovery=app.catalog.fabricDiscovery;
+const crepe={...inquiry,name:'Polyester Crepe Reference',fabricType:'Crepe fabric',sizes:'Yard',price:99999,variants:[
+  {color:'Black (reference only)',price:null,stockOnHand:null,image:'assets/img/reference-black.webp'},
+  {color:'Navy Blue',price:4500,stockOnHand:0,sizes:['Yard'],image:'assets/img/reference-navy.webp'},
+  {color:'Burgundy',price:6200,stockOnHand:7,sizes:['Yard'],image:'assets/img/reference-burgundy.webp'}
+]};
+assert.deepEqual(Array.from(discovery.fabricTypes(crepe)),['Crepe']);
+assert.ok(discovery.fabricColours(crepe).includes('Navy')&&discovery.fabricColours(crepe).includes('Blue'));
+assert.match(discovery.fabricPrice(crepe),/From ₦6,200 \/ yard/,'Available listed variant price, not sold-out or stale parent amount, drives the card');
+assert.equal(discovery.stockState(crepe),'listed');
+assert.equal(discovery.matchesFabric(crepe,{type:'Crepe',colour:'Blue',stock:'listed'}),false,'Availability is specific to the selected colour');
+assert.equal(discovery.matchesFabric(crepe,{type:'Crepe',colour:'Burgundy',stock:'listed'}),true);
+assert.equal(discovery.matchesFabric(crepe,{colour:'Black',stock:'enquiry'}),true);
+assert.match(app.card(crepe,0),/showcase-card__swatches/);
+assert.match(app.card(crepe,0),/fetchpriority="high"/);
+assert.doesNotMatch(app.card({...crepe,price:null,variants:[{color:'Blue',price:null,stockOnHand:null}]}),/₦0|View &amp; Buy/);
+assert.equal(discovery.stockState({...crepe,badge:'Reference image · enquiry only'}),'enquiry');
+assert.equal(discovery.fabricPrice({...inquiry,price:8000,sizes:''}),'₦8,000','Never infer a selling unit');
+assert.equal(discovery.stockState({...inquiry,price:8000,stockOnHand:null}),'enquiry');
+assert.equal(discovery.stockState({...inquiry,price:8000,stockOnHand:0}),'soldout');
+assert.match(app.card({...inquiry,price:8000,stockOnHand:0}),/Sold out/);
+win.TimzyFabric=require('../assets/js/fabric-profile.js');
+assert.equal(discovery.matchesFabric({...inquiry,raw:{fabricProfile:{occasions:['work']}}},{occasion:'work'}),true);
+assert.equal(discovery.matchesFabric(inquiry,{occasion:'work'}),false,'No inferred occasions');
+for(const route of [shop,read('index.html')]) for(const field of ['fabricTypeFilter','fabricColourFilter','fabricOccasionFilter','fabricStockFilter','fabricClear']) assert.ok(route.includes('id="'+field+'"'));
+assert.match(shopCSS,/collection-materials/,'Warm fabric palette is scoped to the material collection');
+
 const injected = app.card({ ...first, id: 'x"><img src=x>', name:'<script>alert(1)</script>' });
 assert.doesNotMatch(injected, /<script>/, 'Product names escaped');
 assert.doesNotMatch(injected, /data-product-id="x"><img/, 'IDs escaped');
@@ -136,8 +165,8 @@ assert.equal(nodes['.floating-whatsapp'].href, 'https://wa.me/' + win.TIMZY_CONF
 
 assert.match(shop, /Ready-made &amp; Outfits/);
 assert.match(shop, /Fabrics &amp; Materials/);
-assert.match(shop, /shop-showcase\.css\?v=11/);
-assert.match(shop, /shop-showcase\.js\?v=8/);
+assert.match(shop, /shop-showcase\.css\?v=12/);
+assert.match(shop, /shop-showcase\.js\?v=9/);
 assert.match(shop, /class="shop-bag-btn" data-open-bag/);
 assert.match(shop, /id="products"/);
 assert.doesNotMatch(shop, /Find your next|signature style|showcase-intro-note/,
@@ -219,8 +248,8 @@ app.products=app.products.map(p=>p.id===first.id?lockedConcept:p);
 assert.match(app.cart.validationError(),/enquiry-only/,'A previously added item cannot bypass an explicit enquiry-only badge');
 app.products=app.products.map(p=>p.id===first.id?first:p);
 
-assert.match(productHTML, /product-purchase\.js\?v=7/);
-assert.match(productHTML, /product-purchase\.css\?v=3/);
+assert.match(productHTML, /product-purchase\.js\?v=8/);
+assert.match(productHTML, /product-purchase\.css\?v=4/);
 assert.doesNotMatch(productHTML, /muted-section|Care &amp; Finishing|Care & Finishing/,
   'Redundant product details section removed');
 assert.match(productCSS, /product-material-link/);

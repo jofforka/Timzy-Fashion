@@ -8,7 +8,11 @@
  const load=app.loadProducts.bind(app);
  app.loadProducts=async()=>{
   await load();const db=window.TIMZY_FIREBASE?.db;if(!db)return;
-  await Promise.all(fabric.liveMaterials(app.products).map(async product=>{
+  const allMaterials = fabric.liveMaterials(app.products);
+  // A detail page needs just its own profile; do not fetch every catalogue profile.
+  const productId = document.body.classList.contains('page-product') ? new URLSearchParams(location.search).get('id') : null;
+  const profiles = productId === null ? allMaterials : allMaterials.filter(product=>String(product.id)===productId);
+  await Promise.all(profiles.map(async product=>{
    try{const snapshot=await db.collection('fabricProfiles').doc(String(product.id)).get();product.raw.fabricProfile=snapshot.exists?snapshot.data():{};product.raw.profileUnavailable=false;}
    catch{product.raw.fabricProfile={};product.raw.profileUnavailable=true;}
   }));

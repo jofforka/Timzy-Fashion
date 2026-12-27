@@ -25,13 +25,17 @@
       button.setAttribute('aria-pressed', String(onlySaved));
     }
   };
-  app.card = p => {
+  app.card = (p,index) => {
     const id = String(p.id);
     const active = saved.has(id);
-    return originalCard(p).replace('</article>', '<button class="saved-look-btn" type="button" data-save-look="' +
-      safe(id) + '" aria-pressed="' + active + '" aria-label="' +
-      (active ? 'Remove from saved looks: ' : 'Save look: ') + safe(p.name) + '">' +
-      (active ? '♥ Saved' : '♡ Save look') + '</button></article>');
+    const markup = originalCard(p,index);
+    const compact = markup.includes('<!-- fabric-save-slot -->');
+    const label = active ? 'Remove from saved looks: ' : 'Save look: ';
+    const button = '<button class="saved-look-btn' + (compact ? ' saved-look-btn--compact' : '') +
+      '" type="button" data-save-look="' + safe(id) + '" aria-pressed="' + active +
+      '" aria-label="' + label + safe(p.name) + '" title="' + label + safe(p.name) + '">' +
+      (compact ? (active ? '♥' : '♡') : (active ? '♥ Saved' : '♡ Save look')) + '</button>';
+    return compact ? markup.replace('<!-- fabric-save-slot -->', button) : markup.replace('</article>', button+'</article>');
   };
   app.catalog.filtered = () => {
     const rows = originalFiltered();

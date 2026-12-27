@@ -23,9 +23,138 @@
   const outfits = p => /^(senator|agbada|outfits?|ready-made|clothing)$/i.test(String(p.category || ''))
     || (/^(ready-made|custom sewing)$/i.test(String(p.productType || '')) && !materials(p));
 
+  // Facets reflect the text explicitly recorded in the catalogue, not a fibre
+  // or inventory guarantee. Multi-colour descriptions contribute listed terms.
+  const typeTerms = [
+    ['Brocade', /\bbrocades?\b/i], ['Satin', /\bsatins?\b/i], ['Linen', /\blinen\b/i],
+    ['Chiffon', /\bchiffon\b/i], ['Velvet', /\bvelvet\b/i], ['Tweed', /\btweed\b/i],
+    ['Crepe', /\bcr[eê]pes?\b/i], ['Cotton', /\bcotton\b/i], ['Wool', /\bwool\b/i],
+    ['Lace', /\blace\b/i], ['Silk', /\bsilk\b/i], ['Jacquard', /\bjacquard\b/i],
+    ['Wax print', /\bwax\b|\bankara\b/i], ['Adire', /\badire\b/i],
+    ['Suiting', /\bsuiting\b/i], ['Shirting', /\bshirting\b/i],
+    ['Houndstooth', /\bhoundstooth\b/i], ['Plissé', /\bpliss[eé](?![a-z])/i],
+    ['Akwete', /\bakwete\b/i], ['Jonkoso', /\bjonkoso\b/i]
+  ];
+  const colours = ['Black','White','Ivory','Cream','Beige','Grey','Gray','Silver','Gold','Yellow','Orange','Red','Burgundy','Maroon','Pink','Purple','Lilac','Blue','Navy','Teal','Green','Brown','Multicolour','Multicolor'];
+  const fabricTypes = p => {
+    const label = [p.fabricType,p.name].filter(Boolean).join(' ');
+    const groups = typeTerms.filter(([,rx])=>rx.test(label)).map(([name])=>name);
+    return groups.length ? groups : [String(p.fabricType||p.name||'Other fabrics').trim()].filter(Boolean);
+  };
+  const fabricColours = p => {
+    const variantLabels=(p.variants||[]).map(v=>v.color).filter(Boolean);
+    const labels = (variantLabels.length?variantLabels:[p.color]).map(v=>String(v||'').replace(/\s*\(reference only\)\s*$/i,'').trim())
+      .filter(v=>v&&!/^(as shown|not provided|confirm|multiple colo[u]?rs|various|reference only)/i.test(v));
+    return [...new Set(labels.flatMap(label=>{
+      const matches=colours.filter(c=>new RegExp('(?:^|[^a-z])'+c+'(?:$|[^a-z])','i').test(label))
+        .map(c=>c==='Gray'?'Grey':c==='Multicolor'?'Multicolour':c);
+      return matches.length?matches:[label];
+    }))];
+  };
+  const positive = n => n!==null && n!==undefined && String(n).trim()!=='' && Number.isFinite(Number(n)) && Number(n)>0;
+  const recordedStock = n => n!==null && n!==undefined && String(n).trim()!=='' && Number.isSafeInteger(Number(n)) && Number(n)>=0;
+  const stockState = p => {
+    if (p.raw?.sampleListing) return 'enquiry';
+    if (String(p.status||'').toLowerCase()==='out of stock') return 'soldout';
+    // A reference listing cannot promise available stock even if it carries a price.
+    if (explicitEnquiry(p)) return 'enquiry';
+    const variants = Array.isArray(p.variants)?p.variants:[];
+    if (variants.length) {
+      if (variants.some(v=>positive(v.price)&&recordedStock(v.stockOnHand)&&Number(v.stockOnHand)>0)) return 'listed';
+      if (variants.every(v=>recordedStock(v.stockOnHand)&&Number(v.stockOnHand)===0)) return 'soldout';
+      return 'enquiry';
+    }
+    if (recordedStock(p.stockOnHand)&&Number(p.stockOnHand)===0) return 'soldout';
+    return positive(p.price)&&recordedStock(p.stockOnHand)&&Number(p.stockOnHand)>0?'listed':'enquiry';
+  };
+  const unitLabel = value => {
+    const raw=Array.isArray(value)?value:[value];
+    const normal = raw.map(s=>String(s||'').trim().toLowerCase()).filter(Boolean);
+    if(normal.length!==1)return '';
+    return /^(?:per )?yards?$/.test(normal[0])?'yard':/^(?:per )?met(?:re|er)s?$/.test(normal[0])?'metre':/^(?:per )?pieces?$/.test(normal[0])?'piece':'';
+  };
+  const pricedFabricRows = p => {
+    const variants=p.variants||[];
+    if(!variants.length)return positive(p.price)?[p]:[];
+    const priced=variants.filter(v=>positive(v.price));
+    const listed=!explicitEnquiry(p)?priced.filter(v=>recordedStock(v.stockOnHand)&&Number(v.stockOnHand)>0):[];
+    return listed.length?listed:priced;
+  };
+  const fabricPrice = p => {
+    const variants=Array.isArray(p.variants)?p.variants:[];
+    const priced=pricedFabricRows(p);
+    if(!priced.length)return 'Enquire for price';
+    const nums=priced.map(v=>Number(v.price));
+    const range=nums.some(n=>n!==nums[0])||priced.length<(variants.length||1);
+    const units=[...new Set(priced.map(v=>unitLabel((Array.isArray(v.sizes)?v.sizes.length>0:v.sizes)?v.sizes:v.size||p.sizes)))];
+    const suffix=units.length===1&&units[0]?' / '+units[0]:'';
+    return (range?'From ':'')+money(Math.min(...nums))+suffix;
+  };
+  const availabilityLabels={listed:'Price & stock listed', enquiry:'Confirm availability', soldout:'Sold out'};
+  const filters={type:'',colour:'',occasion:'',stock:''};
+  const facetIds={type:'#fabricTypeFilter',colour:'#fabricColourFilter',occasion:'#fabricOccasionFilter',stock:'#fabricStockFilter'};
+  function matchesFabric(p, values=filters) {
+    const selectedVariants=values.colour?(p.variants||[]).filter(v=>fabricColours({variants:[v]}).includes(values.colour)):[];
+    const availability=values.colour&&(p.variants||[]).length&&selectedVariants.length?stockState({...p,variants:selectedVariants}):stockState(p);
+    return (!values.type||fabricTypes(p).includes(values.type))
+      && (!values.colour||fabricColours(p).includes(values.colour))
+      && (!values.occasion||window.TimzyFabric?.profile(p).occasions.includes(values.occasion))
+      && (!values.stock||availability===values.stock);
+  }
+  function setOptions(node, rows, placeholder) {
+    if(!node)return;
+    const old=node.value;
+    node.innerHTML='<option value="">'+esc(placeholder)+'</option>'+rows.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join('');
+    if(rows.some(([value])=>value===old))node.value=old;
+  }
+  function resetFacets() {
+    for(const key of Object.keys(filters)){filters[key]='';const node=document.querySelector(facetIds[key]);if(node)node.value='';}
+    const studio=document.querySelector('#studioOccasion');if(studio)studio.value='';
+  }
+  function syncFacets() {
+    const root=document.querySelector('#fabricDiscovery');
+    if(!root)return;
+    root.hidden=app.activeCategory!=='Materials';
+    if(root.hidden)return;
+    const rows=app.products.filter(materials).filter(p=>!p.raw?.sampleListing);
+    const unique=selector=>[...new Set(rows.flatMap(selector))].sort((a,b)=>a.localeCompare(b,'en'));
+    const types=unique(fabricTypes), names=unique(fabricColours);
+    setOptions(document.querySelector(facetIds.type),types.map(x=>[x,x]),'All fabrics');
+    setOptions(document.querySelector(facetIds.colour),names.map(x=>[x,x]),'All colours');
+    const occasions=Object.entries(window.TimzyFabric?.occasions||{});
+    setOptions(document.querySelector(facetIds.occasion),occasions,'Occasion');
+    // Both the existing comparison panel and the compact quick filter share a
+    // single occasion state; changing either never leaves a hidden stale filter.
+    const studio=document.querySelector('#studioOccasion');
+    if(studio)filters.occasion=studio.value;
+    for(const key of Object.keys(filters)){
+      const node=document.querySelector(facetIds[key]);if(node)node.value=filters[key];
+    }
+    const active=Object.values(filters).filter(Boolean).length;
+    const status=document.querySelector('#fabricActive');if(status)status.hidden=!active;
+    const label=document.querySelector('#fabricActiveText');
+    if(label)label.textContent=[filters.type,filters.colour,window.TimzyFabric?.occasions[filters.occasion],availabilityLabels[filters.stock]].filter(Boolean).join(' · ');
+  }
+  function bindFacets() {
+    for(const key of Object.keys(facetIds)){
+      document.querySelector(facetIds[key])?.addEventListener('change',event=>{
+        filters[key]=event.target.value;
+        if(key==='occasion'){const studio=document.querySelector('#studioOccasion');if(studio)studio.value=filters.occasion;}
+        app.catalog.render();
+      });
+    }
+    document.querySelector('#fabricClear')?.addEventListener('click',()=>{
+      resetFacets();app.catalog.render();document.querySelector(facetIds.type)?.focus();
+    });
+  }
+  // Exposed on the existing catalogue object for deterministic unit tests.
+  app.catalog.fabricDiscovery={fabricTypes,fabricColours,stockState,fabricPrice,matchesFabric};
+
   const params = new URLSearchParams(location.search);
   const section = String(params.get('section') || params.get('category') || '').toLowerCase();
   app.activeCategory = section === 'materials' || section === 'fabrics' ? 'Materials' : 'Outfits';
+  const applyTheme=()=>document.body.classList.toggle?.('collection-materials',app.activeCategory==='Materials');
+  applyTheme();
 
   const contact = document.querySelector('.floating-whatsapp');
   const phone = String(window.TIMZY_CONFIG?.whatsappNumber || '').replace(/[^0-9]/g, '');
@@ -36,6 +165,9 @@
 
   app.card = (p, index=99) => {
     const name = esc(p.name);
+    const material=materials(p);
+    const availability=material?stockState(p):'';
+    const cardPrice=material?fabricPrice(p):Number(p.price)>0?money(p.price):'Enquire for price';
     const url = app.url(p);
     const image = esc(app.image(p));
     const referenceLabel = explicitEnquiry(p) ? esc(p.badge) : "Enquiry only";
@@ -44,31 +176,40 @@
     const soldOut = String(p.status || '').toLowerCase() === 'out of stock' ||
       (Number.isSafeInteger(p.stockOnHand) && p.stockOnHand === 0);
     const preview = p.raw?.sampleListing === true;
-    const enquiry = isEnquiryOnly(p);
+    const enquiry = isEnquiryOnly(p) || (material&&cardPrice==='Enquire for price'&&availability!=='soldout');
+    const confirm = material && availability==='enquiry' && !enquiry;
+    const action = preview?'View Sample':material&&availability==='soldout'?'View Details':enquiry?'View &amp; Enquire':soldOut||confirm?'View Details':'View &amp; Buy';
+    const actionLabel = preview?' sample preview':material&&availability==='soldout'?' details':enquiry?' and enquire':soldOut||confirm?' details':' and buy';
+    const swatches=material?(p.variants||[]).filter(v=>v.color&&v.image&&(/^(?:https:\/\/|assets\/)/i.test(String(v.image)))).slice(0,3):[];
     const tag = preview
       ? '<span class="showcase-card__badge">Sample preview</span>'
       : enquiry ? '<span class="showcase-card__badge">'+referenceLabel+'</span>'
       : soldOut ? '<span class="showcase-card__badge">Sold out</span>'
         : outfits(p) && /custom sewing/i.test(String(p.productType || ''))
           ? '<span class="showcase-card__badge">Made to measure</span>' : '';
-    return `<article class="showcase-card" data-product-id="${esc(p.id)}" tabindex="-1">
+    return `<article class="showcase-card${material?' showcase-card--fabric':''}" data-product-id="${esc(p.id)}" tabindex="-1">
       <a class="showcase-card__media" href="${url}" aria-label="View ${name}">
         <img src="${image}" alt="${name}" loading="${index<2?"eager":"lazy"}" ${index===0?'fetchpriority="high"':''} decoding="async"
           onerror="this.onerror=null;this.src='assets/img/product-photo-unavailable.svg';this.alt='Product photo unavailable'">
-        ${tag}
+        ${material?'':tag}
       </a>
       <div class="showcase-card__body">
         <h3 class="showcase-card__title"><a href="${url}">${name}</a></h3>
-        ${referenceNote?'<span class="showcase-card__reference" role="note">'+esc(referenceNote)+'</span>':''}
-        <strong class="showcase-card__price">${Number(p.price)>0 ? money(p.price) : "Enquire for price"}</strong>
+        ${material&&tag&&!referenceNote?'<span class="showcase-card__kind">'+(preview?'Sample preview':enquiry?referenceLabel:soldOut?'Sold out':'')+'</span>':''}
+        ${referenceNote?'<span class="showcase-card__reference" role="note" aria-label="'+(knownReference?referenceLabel:esc(referenceNote))+'">'+esc(referenceNote)+'</span>':''}
+        <strong class="showcase-card__price">${esc(cardPrice)}</strong>
+        ${material&&!preview?'<span class="showcase-card__availability">'+esc(availabilityLabels[availability])+'</span>':''}
+        ${swatches.length?'<div class="showcase-card__swatches" aria-label="Listed colour photographs">'+swatches.map(v=>'<img src="'+esc(v.image)+'" alt="'+esc(v.color)+'" title="'+esc(v.color)+'" loading="lazy" decoding="async" onerror="this.hidden=true">').join('')+'</div>':''}
         ${Array.isArray(p.variants)&&p.variants.length>1?'<span class="showcase-card__varieties">'+p.variants.length+' listed varieties</span>':''}
-        <a class="showcase-card__buy" href="${url}" aria-label="View ${name}${preview ? " sample preview" : enquiry ? " and enquire" : soldOut ? " details" : " and buy"}">${preview ? "View Sample" : enquiry ? "View &amp; Enquire" : soldOut ? "View Details" : "View &amp; Buy"} <span aria-hidden="true">→</span></a>
+        ${material?'<div class="showcase-card__actions">':''}<a class="showcase-card__buy" href="${url}" aria-label="View ${name}${actionLabel}">${action} <span aria-hidden="true">→</span></a>
+        ${material?'<!-- fabric-save-slot --></div>':''}
       </div>
     </article>`;
   };
 
   app.catalog.categories = () => ['Outfits', 'Materials'];
   app.catalog.chips = () => {
+    applyTheme();
     const root = document.querySelector('#chips');
     if (!root) return;
     root.querySelectorAll('[data-category]').forEach(el => {
@@ -80,13 +221,14 @@
 
   app.catalog.filtered = () => {
     const active = app.activeCategory === 'Materials' ? materials : outfits;
-    let rows = app.products.filter(p => active(p) &&
+    let rows = app.products.filter(p => active(p) && (app.activeCategory!=='Materials'||matchesFabric(p)) &&
       (!app.search || [p.name,p.category,p.productType,p.description,p.color,p.fabricType,p.badge,p.tags,...(p.variants||[]).map(v=>v.color)].filter(Boolean).join(' ').toLowerCase().includes(app.search)));
     const num = value => Number(String(value || 0).replace(/[^0-9.-]/g, '')) || 0;
+    const priceValue=p=>materials(p)?(pricedFabricRows(p).length?Math.min(...pricedFabricRows(p).map(v=>Number(v.price))):0):num(p.price);
     if (app.sort === 'price-low' || app.sort === 'price-high') {
-      const rank = p => num(p.price)>0 ? 0 : 1;
+      const rank = p => priceValue(p)>0 ? 0 : 1;
       const direction = app.sort === 'price-low' ? 1 : -1;
-      rows.sort((a,b) => rank(a)-rank(b) || direction*(num(a.price)-num(b.price)));
+      rows.sort((a,b) => rank(a)-rank(b) || direction*(priceValue(a)-priceValue(b)));
     }
     if (app.sort === 'name') rows.sort((a, b) => a.name.localeCompare(b.name));
     if (app.sort === 'newest') {
@@ -106,6 +248,7 @@
 
   const originalRender = app.catalog.render;
   app.catalog.render = () => {
+    syncFacets();
     originalRender();
     const notice = document.querySelector('#catalogSampleNotice');
     if (notice) notice.hidden = !app.catalog.filtered().some(p => p.raw?.sampleListing === true);
@@ -119,11 +262,13 @@
       const tab = e.target.closest('[data-category]');
       if (!tab || tab.dataset.category === app.activeCategory) return;
       app.search = '';
+      resetFacets();
       const search = document.querySelector('#search');
       if (search) search.value = '';
       if (discovery) discovery.open = false;
     });
     app.catalog.bind();
+    bindFacets();
     app.catalog.render();
     const title = document.querySelector('#sectionTitle');
     const heading = () => {
