@@ -4,6 +4,7 @@
   'use strict';
   const isMaterial=p=>/^(fabrics?|materials?)$/i.test(String(p?.category||''));
   const isReference=p=>p?.badge==='Reference image · enquiry only';
+  const sourced=p=>String(p?.tags||'').split(',').some(t=>t.trim()==='Warehouse sourcing');
   const clean=value=>String(value??'').trim();
   const positivePrice=value=>value!=null&&clean(value)!==''&&Number.isFinite(Number(value))&&Number(value)>0;
   const safeQuantity=value=>Number.isSafeInteger(Number(value))&&Number(value)>0&&Number(value)<=100000;
@@ -35,6 +36,7 @@
     return (isReference(p)?'Listed quote: ':'')+amount+suffix;
   }
   function stockLabel(p,selected){
+    if(sourced(p)&&clean(p.status).toLowerCase()!=='out of stock')return 'Available on request · confirm exact sample and quantity';
     if(isReference(p))return 'Confirm sample and availability';
     if(clean(p.status).toLowerCase()==='out of stock')return 'Out of stock · ask about restock';
     if(Number.isSafeInteger(selected.stock)){
@@ -216,9 +218,9 @@
       const unit=purchase?.elements.selectedSize?.value||detail.querySelector('#enquiryUnit')?.value||'';
       const label=priceLabel(p,state,unit,root.TIMZY_CONFIG?.currency||'₦');
       value.textContent=label;stock.textContent=p.raw?.sampleListing?'Sample preview · not orderable':stockLabel(p,state);
-      if(isReference(p)){
+      if(isReference(p)||sourced(p)){
         const info=detail.querySelector('#fabricVariantInfo');
-        if(info)info.textContent='Reference colour · confirm actual sample, selling unit and quote';
+        if(info)info.textContent='Selected variety / shade · confirm actual sample, selling unit and quote';
       }
       if(priceRow){const old=priceRow.querySelector('.price');if(old)old.textContent=label;}
     };
@@ -239,4 +241,5 @@
   const init=app.product.init.bind(app.product);
   app.product.init=()=>{init();const id=new URLSearchParams(root.location.search).get('id');const p=id?app.products.find(product=>String(product.id)===id):app.products[0];enhance(p);};
 })(typeof window==='undefined'?null:window);
+
 

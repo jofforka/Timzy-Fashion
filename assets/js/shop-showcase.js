@@ -56,11 +56,12 @@
   };
   const positive = n => n!==null && n!==undefined && String(n).trim()!=='' && Number.isFinite(Number(n)) && Number(n)>0;
   const recordedStock = n => n!==null && n!==undefined && String(n).trim()!=='' && Number.isSafeInteger(Number(n)) && Number(n)>=0;
+  const warehouseSourcing=p=>String(p.tags||'').split(',').some(t=>t.trim()==='Warehouse sourcing');
   const stockState = p => {
     if (p.raw?.sampleListing) return 'enquiry';
     if (String(p.status||'').toLowerCase()==='out of stock') return 'soldout';
     // A reference listing cannot promise available stock even if it carries a price.
-    if (explicitEnquiry(p)) return 'enquiry';
+    if (explicitEnquiry(p)||warehouseSourcing(p)) return 'enquiry';
     const variants = Array.isArray(p.variants)?p.variants:[];
     if (variants.length) {
       if (variants.some(v=>positive(v.price)&&recordedStock(v.stockOnHand)&&Number(v.stockOnHand)>0)) return 'listed';
@@ -204,7 +205,7 @@
         ${material&&tag&&!referenceNote?'<span class="showcase-card__kind">'+(preview?'Sample preview':enquiry?referenceLabel:soldOut?'Sold out':'')+'</span>':''}
         ${referenceNote?'<span class="showcase-card__reference" role="note" aria-label="'+(knownReference?referenceLabel:esc(referenceNote))+'">'+esc(referenceNote)+'</span>':''}
         <strong class="showcase-card__price">${esc(cardPrice)}</strong>
-        ${material&&!preview?'<span class="showcase-card__availability">'+esc(availabilityLabels[availability])+'</span>':''}
+        ${material&&!preview?'<span class="showcase-card__availability">'+esc(warehouseSourcing(p)&&availability!=="soldout"?"Available on request":availabilityLabels[availability])+'</span>':''}
         ${swatches.length?'<div class="showcase-card__swatches" aria-label="Listed colour photographs">'+swatches.map(v=>'<img src="'+esc(v.image)+'" alt="'+esc(v.color)+'" title="'+esc(v.color)+'" loading="lazy" decoding="async" onerror="this.hidden=true">').join('')+'</div>':''}
         ${Array.isArray(p.variants)&&p.variants.length>1?'<span class="showcase-card__varieties">'+esc(variantLabel)+'</span>':''}
         ${material?'<div class="showcase-card__actions">':''}<a class="showcase-card__buy" href="${url}" aria-label="View ${name}${actionLabel}">${action} <span aria-hidden="true">→</span></a>
@@ -307,5 +308,6 @@
     }
   };
 })();
+
 
 

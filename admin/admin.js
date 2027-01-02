@@ -351,9 +351,9 @@
     $("#activeAdminFilters").textContent=activeFilters?" · "+activeFilters+" active":"";
     root.innerHTML = rows.length ? rows.map(product => {
       const status=product.status||"Published", price=catalogueEdit.effective(product.price,product.salePrice);
-      const variants=variantSummary(product), conflict=catalogueEdit.priceConflict(product.price,product.salePrice);
+      const variants=variantSummary(product), variantRows=Array.isArray(product.variants)?product.variants:[], variantPriced=variantRows.filter(v=>Number(v.price)>0).length, conflict=catalogueEdit.priceConflict(product.price,product.salePrice);
       const recorded=Number.isSafeInteger(product.stockOnHand);
-      let stockLabel=recorded ? product.stockOnHand+" units recorded":"Stock unconfirmed";
+      let stockLabel=window.TimzyCatalogueLaunch?.sourced(product) ? (recorded ? product.stockOnHand+" yd sourcing allowance" : "Sourcing allowance unconfirmed") : recorded ? product.stockOnHand+" units recorded":"Stock unconfirmed";
       if(product.productType==="Custom Sewing"&&!recorded)stockLabel="Made to measure";
       const statusClass=status==="Draft"?"is-draft":status==="Out of Stock"?"is-out":"is-published";
       return `
@@ -364,7 +364,7 @@
             <p class="product-sku">${escapeHTML(product.sku || product.id)}</p>
             <div class="product-kinds"><span class="status-pill ${statusClass}">${escapeHTML(status)}</span><span>${escapeHTML(product.category||"Collection")}</span></div>
             ${variants?`<small class="variant-summary">${escapeHTML(variants)}</small>`:""}
-            <small class="row-commerce">${price==null?"Price unconfirmed":money(price)} <span aria-hidden="true">·</span> ${escapeHTML(stockLabel)}</small>
+            <small class="row-commerce">${variantRows.length?variantPriced+" of "+variantRows.length+" variety prices set":price==null?"Price unconfirmed":money(price)} <span aria-hidden="true">·</span> ${escapeHTML(stockLabel)}</small>
             ${conflict?`<small class="price-review-warning">Price needs review</small>`:""}
           </div>
           <div class="row-actions" ${state.role !== "admin" ? "hidden" : ""}>
@@ -543,7 +543,7 @@
       syncPreview(variant.image);row.append(preview);
       const rawLabel=String(variant.color||"").split(" | ");
       let kind=rawLabel.length===2?rawLabel[0]:"",shade=rawLabel.length===2?rawLabel[1]:rawLabel[0];
-      for (const [key, caption] of [["kind","Variety / motif (optional)"],["color","Colour"],["stockOnHand","Stock quantity"],["price","Variety price (₦)"],["image","Image URL / path"],["sizes","Sizes / selling units (comma separated)"]]) {
+      for (const [key, caption] of [["kind","Variety / motif (optional)"],["color","Colour"],["stockOnHand","Stock quantity"],["price","Variety price (₦ per selling unit)"],["image","Image URL / path"],["sizes","Sizes / selling units (comma separated)"]]) {
         const label = document.createElement("label"); label.textContent = caption;
         const input = document.createElement("input");
         input.value = key === "kind" ? kind : key === "color" ? shade : key === "sizes" ? (variant.sizes || []).join(", ") : variant[key] ?? "";
@@ -765,7 +765,7 @@
         profile.occasions = Array.from(form.elements.fabric_occasions.selectedOptions).map(option=>option.value);
         return profile;
       })(),
-      variants: (() => { const raw = form.elements.variantsJson?.value?.trim(); if (!raw) return []; const list = JSON.parse(raw); if (!Array.isArray(list) || list.length > 8) throw Error("Enter up to 8 color variants."); if(new Set(list.map(v=>String(v?.color||"").trim().toLowerCase())).size!==list.length) throw Error("Color names must be unique."); return list.map(v => { if (!v || !String(v.color || "").trim()) throw Error("Each variant needs a color."); const stock = v.stockOnHand == null || v.stockOnHand === "" ? null : Number(v.stockOnHand); if (stock !== null && (!Number.isSafeInteger(stock) || stock < 0)) throw Error("Stock must be a nonnegative integer."); if(v.sizes != null && (!Array.isArray(v.sizes) || v.sizes.length>40 || v.sizes.some(s=>typeof s!=="string" || s.includes("~")))) throw Error("Enter up to 40 size / selling unit labels per color."); const previous = state.products.find(p=>p.id===state.editingId); const price = catalogueEdit.variantPrice(v,catalogueEdit.effective(data.price,data.salePrice),catalogueEdit.effective(previous?.price,previous?.salePrice),Boolean(previous)); if (price !== null && (!Number.isFinite(price) || price < 0)) throw Error("Price must be nonnegative."); const image=String(v.image || "").trim(); if(image && !/^(https:\/\/|assets\/img\/)/i.test(image)) throw Error("Use an HTTPS image URL or an assets/img path."); return {...(v.id ? {id:String(v.id)} : {}),color:String(v.color).trim(),image,stockOnHand:stock,price,sizes:Array.isArray(v.sizes)?v.sizes.map(String).map(x=>x.trim()).filter(Boolean):[]}; }); })(),
+      variants: (() => { const raw = form.elements.variantsJson?.value?.trim(); if (!raw) return []; const list = JSON.parse(raw); if (!Array.isArray(list) || list.length > 8) throw Error("Enter up to 8 color variants."); if(new Set(list.map(v=>String(v?.color||"").trim().toLowerCase())).size!==list.length) throw Error("Color names must be unique."); return list.map(v => { if (!v || !String(v.color || "").trim()) throw Error("Each variant needs a color."); const stock = v.stockOnHand == null || v.stockOnHand === "" ? null : Number(v.stockOnHand); if (stock !== null && (!Number.isSafeInteger(stock) || stock < 0)) throw Error("Stock must be a nonnegative integer."); if(v.sizes != null && (!Array.isArray(v.sizes) || v.sizes.length>40 || v.sizes.some(s=>typeof s!=="string" || s.includes("~")))) throw Error("Enter up to 40 size / selling unit labels per color."); const previous = state.products.find(p=>p.id===state.editingId); const price = catalogueEdit.variantPrice(v,catalogueEdit.effective(data.price,data.salePrice),catalogueEdit.effective(previous?.price,previous?.salePrice),Boolean(previous),String(v.color||"").includes(" | ")); if (price !== null && (!Number.isFinite(price) || price < 0)) throw Error("Price must be nonnegative."); const image=String(v.image || "").trim(); if(image && !/^(https:\/\/|assets\/img\/)/i.test(image)) throw Error("Use an HTTPS image URL or an assets/img path."); return {...(v.id ? {id:String(v.id)} : {}),color:String(v.color).trim(),image,stockOnHand:stock,price,sizes:Array.isArray(v.sizes)?v.sizes.map(String).map(x=>x.trim()).filter(Boolean):[]}; }); })(),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
   }
@@ -795,7 +795,7 @@
     const stockInput = $("#productForm").elements.stockOnHand.value;
     product.stockOnHand = product.variants.length ? (product.variants.every(v=>Number.isSafeInteger(v.stockOnHand)) ? product.variants.reduce((sum,v)=>sum+v.stockOnHand,0) : null) : stockInput === "" ? null : Number(stockInput);
     if (product.stockOnHand !== null && (!Number.isSafeInteger(product.stockOnHand) || product.stockOnHand < 0)) return toast("Enter a valid stock quantity.");
-    if (!catalogueEdit.canPublishMensFabric({...product,badge:catalogueEdit.reference})) return toast("Confirm a positive price and recorded stock for each variety before publishing.");
+    if (!catalogueEdit.canPublishMensFabric({...product,badge:catalogueEdit.reference})) return toast("Confirm price and stock for each variety, or retain the warehouse sourcing reference-only listing.");
     if (product.salePrice !== null && (!Number.isFinite(product.salePrice) || product.salePrice < 0)) return toast("Enter a valid discounted price.");
     const previousPriceRecord = state.products.find(p=>p.id===state.editingId);
     if (!catalogueEdit.canSavePriceChange(product,previousPriceRecord)) return toast("Discounted price cannot exceed the regular selling price. Leave it blank for a single retail price.");
@@ -808,7 +808,7 @@
     }
 
     if (product.status==="Published"&&previousPriceRecord?.status!=="Published") {
-      if (!confirm("Publish this product to the public shop? Confirm its physical sample, price, availability and selling details, or keep it as Draft for review.")) return;
+      if (!confirm("Publish this product to the public shop? For warehouse reference listings, customers can enquire before prices and samples are confirmed; otherwise verify selling details.")) return;
     }
     const editingId = state.editingId;
     const revision = state.editingRevision;
@@ -1402,6 +1402,47 @@
       }catch(error){status.textContent=error.message||"Catalogue action failed.";}
       finally{button.disabled=false;}
     }
+    let launchReview=null;
+    $("#reviewCatalogueLaunch")?.addEventListener("click",async()=>{
+      if(state.role!=="admin")return;
+      const reviewBtn=$("#reviewCatalogueLaunch"), panel=$("#catalogueLaunchPreview"), status=$("#catalogueLaunchStatus");
+      launchReview=null;panel.hidden=true;reviewBtn.disabled=true;status.textContent="Reviewing current products and reference images…";
+      const session=state.session,uid=state.uid,check=()=>{if(state.role!=="admin"||state.session!==session||state.uid!==uid)throw Error("Admin session changed.");};
+      try{
+        await loadProducts();check();renderAll();
+        const api=window.TimzyCatalogueLaunch, all=state.products.slice(), candidates=all.filter(p=>api.plan(p));
+        const material=candidates.filter(p=>api.isMaterial(p)&&!api.sourced(p));
+        const missing=[];
+        const imageChecks=all.filter(p=>!api.excluded(p)).map(p=>({name:p.name,image:p.id==="adire"?"../"+api.adireImages[0]:api.covers[p.id]?"../"+api.covers[p.id]:imageOf(p)}));
+        imageChecks.push(...api.adireImages.slice(1).map((image,i)=>({name:"Adire variety "+(i+1),image:"../"+image})));
+        // Check actual image decoding, including external merchant-hosted images.
+        for(let i=0;i<imageChecks.length;i+=10){
+          check();
+          await Promise.all(imageChecks.slice(i,i+10).map(row=>new Promise(resolve=>{
+            const im=new Image();let settled=false;
+            const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);if(!ok)missing.push(row.name);resolve();};
+            const timer=setTimeout(()=>finish(false),7000);im.onload=()=>finish(im.naturalWidth>0);im.onerror=()=>finish(false);im.src=row.image;
+          })));
+        }
+        check();
+        launchReview={session,uid,products:all};
+        $("#catalogueLaunchSummary").textContent=candidates.length+" records to update · "+candidates.filter(p=>p.status!=="Published").length+" newly public · "+material.length+" materials to initialize · "+all.filter(api.excluded).length+" excluded.";
+        $("#catalogueImageAudit").textContent=imageChecks.length-missing.length+" of "+imageChecks.length+" reference / cover images decoded. "+(missing.length?"Images needing review: "+missing.join(", "):"All covers and new Adire variety images load.");
+        $("#applyCatalogueLaunch").disabled=candidates.length===0||missing.some(name=>name.startsWith("Adire")||["Cashmere Fabric","Tailoring Lining","Isi Agu (Ishagu) Fabric","Nigerian Wax"].includes(name));panel.hidden=false;status.textContent="Review complete. No records changed yet.";
+      }catch(error){status.textContent=error.message||"Could not review catalogue.";}finally{reviewBtn.disabled=false;}
+    });
+    $("#applyCatalogueLaunch")?.addEventListener("click",async()=>{
+      const review=launchReview,btn=$("#applyCatalogueLaunch"),status=$("#catalogueLaunchStatus");
+      if(!review||btn.disabled||state.role!=="admin"||state.session!==review.session||state.uid!==review.uid)return;
+      if(!confirm("Publish the reviewed named catalogue and initialize warehouse allowances at 100 yards per material or variant? Existing prices will be preserved. Reference images remain enquiry-only; unidentified or excluded fabrics stay private."))return;
+      const check=()=>{if(state.role!=="admin"||state.session!==review.session||state.uid!==review.uid)throw Error("Admin session changed.");};
+      btn.disabled=true;$("#reviewCatalogueLaunch").disabled=true;launchReview=null;
+      try{
+        const result=await window.TimzyCatalogueLaunch.apply({db:fb.db,collection:fb.db.collection(collections.products),products:review.products,check,timestamp:()=>firebase.firestore.FieldValue.serverTimestamp(),onProgress:(done,total)=>{status.textContent="Updated "+done+" of "+total+" reviewed records…";}});
+        check();await loadProducts();check();renderAll();
+        status.textContent="Launch complete: "+result.updated+" records updated. "+(result.skipped.length?"Concurrent edits skipped: "+result.skipped.join(", "):"No concurrent edits skipped.")+" Prices preserved; no orders or payments created.";
+      }catch(error){status.textContent="Launch stopped: "+(error.message||"Unknown error")+". Review again to safely resume; previously initialized records will not reset stock.";}finally{$("#reviewCatalogueLaunch").disabled=false;$("#catalogueLaunchPreview").hidden=true;}
+    });
     $("#prepareFinalCatalogueDrafts")?.addEventListener("click",()=>runFinalCatalogueAction("drafts",$("#prepareFinalCatalogueDrafts"),$("#finalCatalogueDraftStatus")));
     $("#repairFinalCatalogue")?.addEventListener("click",()=>runFinalCatalogueAction("repair",$("#repairFinalCatalogue"),$("#finalCatalogueRepairStatus")));
     $("#addVariantStock").addEventListener("click", () => { const field = $("#productForm").elements.variantsJson; const list = JSON.parse(field.value || "[]"); if (list.length >= 8) return toast("Maximum 8 colours."); list.push({color:"",image:"",stockOnHand:null,sizes:[]}); field.value = JSON.stringify(list); renderVariantStock(); });
@@ -1531,5 +1572,6 @@
   window.TimzyAdmin = {state, escapeHTML, money, toast, imageOf};
   document.addEventListener("DOMContentLoaded", init);
 })();
+
 
 

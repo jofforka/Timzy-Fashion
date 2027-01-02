@@ -213,6 +213,48 @@ const bootstrap = admin => `
   await shop.waitForFunction(()=>document.querySelector('#productDetails').textContent.includes('not found'));
   assert.deepEqual(errors,[]);
   console.log('PASS: live-like anonymous storefront hides drafts and presents only explicitly labelled reference-category photos with WhatsApp enquiry and no zoom.');
+  // The approved launch is deliberately run through the same owner-only UI.
+  await admin.evaluate(async()=>{const c=TIMZY_FIREBASE.db.collection('products');
+    await c.doc('adire').set({name:'Adire',status:'Published',category:'Fabrics',storeSection:'materials',productType:'Fabric / Material',price:null,stockOnHand:null,images:['assets/img/materials/adire/collection.webp'],description:'Existing Adire reference',variants:[]});
+    await c.doc('draft-material').set({name:'Draft Material',status:'Draft',category:'Fabrics',price:null,stockOnHand:null,variants:[]});
+  });
+  await admin.reload();
+  await admin.waitForFunction(()=>window.TimzyAdmin?.state.products.some(p=>p.id==='adire'));
+  await admin.locator('.side-nav [data-view="catalogue"]').click();
+  await admin.locator('#reviewCatalogueLaunch').click();
+  await admin.locator('#catalogueLaunchPreview').waitFor();
+  assert.match(await admin.locator('#catalogueLaunchSummary').innerText(),/1 excluded/);
+  assert(await admin.locator('#applyCatalogueLaunch').isEnabled());
+  await admin.locator('#applyCatalogueLaunch').click();
+  await admin.waitForFunction(()=>document.querySelector('#catalogueLaunchStatus')?.textContent.includes('Launch complete:'));
+  const published=await admin.evaluate(async()=>{const c=TIMZY_FIREBASE.db.collection('products');return {adire:(await c.doc('adire').get()).data(),isi:(await c.doc('tf-final-isi-agu-print').get()).data(),draft:(await c.doc('draft-material').get()).data(),legacy:(await c.doc('legacy-price-review').get()).data()};});
+  assert.equal(published.adire.status,'Published');assert.equal(published.adire.stockOnHand,400);assert.equal(published.adire.variants.length,4);
+  assert(published.adire.variants.every(v=>v.stockOnHand===100&&v.price===null&&v.sizes[0]==='Yard'));
+  assert.equal(published.isi.status,'Published');assert.equal(published.draft.status,'Draft');assert.equal(published.legacy.price,10000);
+  await shop.goto(base+'/product.html?id=adire');
+  await shop.locator('#fabricVariety').waitFor();
+  assert.equal(await shop.locator('[data-variety]').count(),4);
+  assert.match(await shop.locator('.editorial-stock').innerText(),/Available on request/);
+  assert.equal(await shop.locator('#productPurchaseForm').count(),0);
+  await shop.locator('#fabricVariety').selectOption('Alabere (stitch resist)');
+  assert.match(await shop.locator('#mainImage').getAttribute('src'),/alabere.webp/);
+  assert.match(await shop.locator('.editorial-price-value').innerText(),/Enquire for price/);
+  // Independently enter one Adire variety's price through the actual product editor.
+  await admin.locator('.side-nav [data-view="products"]').click();
+  await admin.locator('[data-edit-product="adire"]').click();
+  await admin.locator('#variantStockEditor fieldset').first().locator('input[type="number"]').nth(1).fill('2500');
+  await admin.locator('#productForm').evaluate(f=>f.requestSubmit());
+  await admin.waitForFunction(()=>document.querySelector('#productModal').hidden);
+  const edited=await admin.evaluate(async()=>(await TIMZY_FIREBASE.db.collection('products').doc('adire').get()).data());
+  assert.equal(edited.variants[0].price,2500);assert(edited.variants.slice(1).every(v=>v.price===null));
+  await admin.locator('.side-nav [data-view="catalogue"]').click();
+  await admin.locator('#reviewCatalogueLaunch').click();
+  await admin.locator('#catalogueLaunchPreview').waitFor();
+  assert.match(await admin.locator('#catalogueLaunchSummary').innerText(),/^0 records to update/);
+  assert.deepEqual(errors,[]);
+  console.log('PASS: owner catalogue launch, all named products public, 100-yard defaults per variation, independent Adire pricing, photo variety selection and repeat safety.');
+
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));await env.cleanup();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
 

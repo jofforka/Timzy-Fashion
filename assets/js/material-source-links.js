@@ -53,7 +53,7 @@
       const notice=isConcept
         ?"Illustrative design concept, not a photograph of a finished Timzy garment."
         :/^(fabrics?|materials?)$/i.test(p.category)
-          ?"Reference photograph only. Exact Timzy sample photograph pending."
+          ?(/AI.generated|AI-generated/i.test(String(p.raw?.imageSource||p.imageSource||""))?"Illustrative catalogue image, not an actual stock photograph. Exact Timzy sample photograph pending.":"Reference photograph only. Exact Timzy sample photograph pending.")
           :"Reference photograph only, not a photograph of a finished Timzy garment.";
       const labelImage=()=>{main.alt=p.name+" — "+notice;};
       labelImage();
@@ -111,3 +111,4 @@
     if(!panel.isConnected)detail.append(panel);
   };
 })(typeof window==="undefined"?null:window);
+
