@@ -469,15 +469,35 @@
     list.forEach((variant, index) => {
       const row = document.createElement("fieldset");
       const legend = document.createElement("legend"); legend.textContent = "Variety / colour " + (index + 1); row.append(legend);
-      for (const [key, caption] of [["color","Variety / colour name"],["stockOnHand","Stock quantity"],["image","Image URL / path"],["sizes","Sizes / selling units (comma separated)"]]) {
+      const preview=document.createElement("img");
+      preview.alt=(variant.color||"Fabric variety")+" — preview";
+      preview.width=96;preview.height=96;preview.loading="lazy";
+      preview.style.objectFit="cover";preview.style.borderRadius="8px";
+      const syncPreview=value=>{
+        const safe=/^(https:\/\/|assets\/img\/)/i.test(String(value||""));
+        preview.hidden=!safe;
+        if(safe)preview.src=String(value).startsWith("assets/")?"../"+value:value;
+        else preview.removeAttribute("src");
+      };
+      syncPreview(variant.image);row.append(preview);
+      const rawLabel=String(variant.color||"").split(" | ");
+      let kind=rawLabel.length===2?rawLabel[0]:"",shade=rawLabel.length===2?rawLabel[1]:rawLabel[0];
+      for (const [key, caption] of [["kind","Variety / motif (optional)"],["color","Colour"],["stockOnHand","Stock quantity"],["price","Variety price (₦)"],["image","Image URL / path"],["sizes","Sizes / selling units (comma separated)"]]) {
         const label = document.createElement("label"); label.textContent = caption;
         const input = document.createElement("input");
-        input.value = key === "sizes" ? (variant.sizes || []).join(", ") : variant[key] ?? "";
+        input.value = key === "kind" ? kind : key === "color" ? shade : key === "sizes" ? (variant.sizes || []).join(", ") : variant[key] ?? "";
         if (key === "stockOnHand") { input.type = "number"; input.min = "0"; input.step = "1"; input.placeholder = "Not recorded"; }
+        if (key === "price") { input.type="number"; input.min="0"; input.step="0.01"; input.placeholder="Not confirmed"; }
         if (key === "color") input.required = true;
         input.addEventListener("input", () => {
           const current = JSON.parse(form.elements.variantsJson.value || "[]");
-          current[index][key] = key === "sizes" ? input.value.split(",").map(x=>x.trim()).filter(Boolean) : key === "stockOnHand" ? (input.value === "" ? null : Number(input.value)) : input.value;
+          if(key==="kind"||key==="color"){
+            if(key==="kind")kind=input.value.trim().replaceAll(" | "," ");else shade=input.value.trim().replaceAll(" | "," ");
+            current[index].color=kind?kind+" | "+shade:shade;
+          }else current[index][key] = key === "sizes" ? input.value.split(",").map(x=>x.trim()).filter(Boolean) : key === "stockOnHand" ? (input.value === "" ? null : Number(input.value)) : key === "price" ? (input.value === "" ? null : Number(input.value)) : input.value;
+          if (key === "price") current[index]._priceEdited = true;
+          if (key === "image") syncPreview(input.value);
+          if (key === "color"||key === "kind") preview.alt=current[index].color+" — preview";
           form.elements.variantsJson.value = JSON.stringify(current);
         });
         label.append(input); row.append(label);
@@ -714,6 +734,7 @@
     const stockInput = $("#productForm").elements.stockOnHand.value;
     product.stockOnHand = product.variants.length ? (product.variants.every(v=>Number.isSafeInteger(v.stockOnHand)) ? product.variants.reduce((sum,v)=>sum+v.stockOnHand,0) : null) : stockInput === "" ? null : Number(stockInput);
     if (product.stockOnHand !== null && (!Number.isSafeInteger(product.stockOnHand) || product.stockOnHand < 0)) return toast("Enter a valid stock quantity.");
+    if (!catalogueEdit.canPublishMensFabric({...product,badge:catalogueEdit.reference})) return toast("Confirm a positive price and recorded stock for each variety before publishing.");
     if (product.salePrice !== null && (!Number.isFinite(product.salePrice) || product.salePrice < 0)) return toast("Enter a valid discounted price.");
     const previousPriceRecord = state.products.find(p=>p.id===state.editingId);
     if (!catalogueEdit.canSavePriceChange(product,previousPriceRecord)) return toast("Discounted price cannot exceed the regular selling price. Leave it blank for a single retail price.");
@@ -741,6 +762,7 @@
     const images = state.replaceAll ? newUrls : [...state.images, ...newUrls];
 
     product.images = images;
+    if (!catalogueEdit.canPublishMensFabric(product)) return toast("Retain the reference-only badge while illustration images remain, or replace them with verified stock photographs.");
     product.image1 = images[0] || "";
     product.image2 = images[1] || "";
     product.image3 = images[2] || "";
@@ -1214,6 +1236,36 @@
       } catch(error){status.textContent=error.message||"Catalogue repair failed.";}
       finally{button.disabled=false;}
     });
+    $("#seedMensFabricDrafts")?.addEventListener("click", async () => {
+      if(state.role!=="admin")return;
+      const button=$("#seedMensFabricDrafts"),status=$("#mensFabricDraftStatus");
+      if(button.disabled||!confirm("Prepare men’s fabric drafts with illustrated variety photos? Existing commercial records will be preserved. No product will be published, and all new prices and stock remain blank."))return;
+      const session=state.session,uid=state.uid;
+      const check=()=>{if(state.role!=="admin"||state.session!==session||state.uid!==uid)throw Error("Admin session changed.");};
+      button.disabled=true;status.textContent="Verifying all 32 fabric illustrations…";
+      try {
+        const response=await fetch("../data/mens-fabric-drafts.json",{cache:"no-store"});
+        if(!response.ok)throw Error("Could not load men’s fabric catalogue.");
+        const manifest=await response.json(),rows=window.TimzyMensFabricDrafts.validate(manifest);
+        const paths=rows.flatMap(r=>r.images);
+        for(let i=0;i<paths.length;i+=6){
+          check();
+          await Promise.all(paths.slice(i,i+6).map(async path=>{
+            const image=await fetch(new URL("../"+path,location.href),{cache:"no-cache"});
+            if(!image.ok||!String(image.headers.get("content-type")).startsWith("image/"))throw Error("Fabric image unavailable: "+path);
+            const bytes=await image.arrayBuffer();
+            const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
+            if(bytes.byteLength!==manifest.media[path].bytes||hash!==manifest.media[path].sha256)throw Error("Fabric illustration integrity check failed: "+path);
+          }));
+        }
+        check();
+        const result=await window.TimzyMensFabricDrafts.createOnly({db:fb.db,collection:fb.db.collection(collections.products),manifest,check,timestamp:()=>firebase.firestore.FieldValue.serverTimestamp()});
+        check();
+        status.textContent=result.created.length+" drafts created; "+result.enriched.length+" existing private drafts received varieties; "+result.skipped.length+" preserved. Nothing published. "+result.skipped.join(" | ");
+        await loadProducts();renderAll();
+      }catch(error){status.textContent=error.message||"Could not prepare men’s fabric drafts.";}
+      finally{button.disabled=false;}
+    });
     $("#seedResearchDrafts")?.addEventListener("click", async () => {
       if (state.role !== "admin") return;
       const button = $("#seedResearchDrafts"), status = $("#researchImportStatus");
@@ -1401,3 +1453,4 @@
   window.TimzyAdmin = {state, escapeHTML, money, toast, imageOf};
   document.addEventListener("DOMContentLoaded", init);
 })();
+

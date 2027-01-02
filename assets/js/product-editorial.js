@@ -11,6 +11,14 @@
   const unitName=value=>clean(value).replace(/^(?:price\s+)?per\s+/i,'');
   const explicitUnit=value=>/^(yards?|metres?|meters?|m|pieces?|pc|pcs|rolls?|sets?|units?|each|yd|yds)$/i.test(unitName(value));
   const singularUnit=value=>({yards:'yard',metres:'metre',meters:'meter',pieces:'piece',rolls:'roll',sets:'set',units:'unit',yd:'yard',yds:'yard',pc:'piece',pcs:'piece',m:'metre',each:'piece'})[unitName(value).toLowerCase()]||unitName(value).toLowerCase();
+  function variantParts(label){
+    const parts=clean(label).split(' | ');
+    return parts.length===2&&parts[0].trim()&&parts[1].trim()?{variety:parts[0].trim(),shade:parts[1].trim()}:{variety:'',shade:clean(label)};
+  }
+  function variantGroups(variants){
+    const list=(variants||[]).map((v,index)=>({...variantParts(v.color),index}));
+    return list.length&&list.every(v=>v.variety)?[...new Set(list.map(v=>v.variety))].map(name=>({name,options:list.filter(v=>v.variety===name)})):[];
+  }
   function selection(p,index){
     const variants=Array.isArray(p?.variants)?p.variants:[];
     const v=variants[Number(index)];
@@ -41,7 +49,7 @@
     return [
       'Hi Timzy Fashion, I would like to '+(askingForSwatch?'ask about a fabric sample / swatch.':'enquire about a fabric.'),
       'Material: '+p.name,
-      'Reference / colour: '+(selected.color||'Please advise'),
+      ...(variantParts(selected.color).variety?['Variety: '+variantParts(selected.color).variety,'Colour: '+variantParts(selected.color).shade]:['Reference / colour: '+(selected.color||'Please advise')]),
       'Desired fabric quantity: '+length,
       'Selling unit: '+(unitLabel||'Please confirm'),
       isReference(p)?'I understand these are reference photographs, not a confirmed stocked sample.':'Please confirm the actual fabric and shade.',
@@ -50,7 +58,7 @@
     ].join('\n');
   }
 
-  const api={selection,priceLabel,stockLabel,enquiryMessage,singularUnit,safeQuantity,explicitUnit};
+  const api={variantParts,variantGroups,selection,priceLabel,stockLabel,enquiryMessage,singularUnit,safeQuantity,explicitUnit};
   if(typeof module==='object'&&module.exports)module.exports=api;
   if(!root?.document?.body.classList.contains('page-product')||!root.Timzy)return;
   root.TimzyEditorial=api;
@@ -64,7 +72,31 @@
     const color=detail.querySelector('#fabricColor');
     if(!color||!p.variants?.length)return;
     const variants=detail.querySelector('.fabric-variants');
-    if (isReference(p)) { const label=variants?.querySelector('label[for="fabricColor"]'); if(label)label.textContent='Colour references'; }
+    const groups=variantGroups(p.variants),grouped=groups.length>0;
+    const label=variants?.querySelector('label[for="fabricColor"]');
+    if (label&&isReference(p))label.textContent='Colour references';
+    let groupControl,groupCards;
+    if(grouped){
+      const title=el('label','','Choose fabric variety');title.htmlFor='fabricVariety';
+      groupControl=el('select','field');groupControl.id='fabricVariety';
+      groups.forEach(g=>{const option=el('option','',g.name);option.value=g.name;groupControl.append(option);});
+      if(label){label.before(title,groupControl);label.textContent='Choose colour';}else color.before(title,groupControl);
+      groupCards=el('div','editorial-swatches editorial-variety-cards');groupCards.setAttribute('role','group');groupCards.setAttribute('aria-label','Pictured fabric varieties');
+      for(const g of groups){
+        const b=el('button','editorial-swatch editorial-variety-card');b.type='button';b.dataset.variety=g.name;b.setAttribute('aria-pressed','false');
+        const photo=p.variants[g.options[0].index].image;
+        if(safeImage(photo)){const im=el('img','editorial-swatch-image');im.alt='';im.src=photo;im.loading='lazy';b.append(im);}
+        b.append(el('span','editorial-swatch-name',g.name));
+        b.addEventListener('click',()=>{groupControl.value=g.name;groupControl.dispatchEvent(new Event('change',{bubbles:true}));});
+        groupCards.append(b);
+      }
+      groupControl.after(groupCards);
+      groupControl.addEventListener('change',()=>{
+        const group=groups.find(g=>g.name===groupControl.value);
+        if(group){Array.from(color.options).forEach(o=>{o.disabled=false;o.hidden=false;});color.value=String(group.options[0].index);color.dispatchEvent(new Event('change',{bubbles:true}));}
+      });
+      Array.from(color.options).forEach((option,i)=>{option.textContent=variantParts(p.variants[i].color).shade;});
+    }
     const box=el('div','editorial-swatches');
     box.setAttribute('role','group');
     box.setAttribute('aria-label',isReference(p)?'Choose colour reference':'Choose colour');
@@ -73,7 +105,7 @@
       button.type='button';
       button.dataset.variantIndex=String(i);
       button.setAttribute('aria-pressed','false');
-      const name=clean(v.color)||'Colour '+(i+1);
+      const name=(grouped?variantParts(v.color).shade:clean(v.color))||'Colour '+(i+1);
       button.setAttribute('aria-label',name);
       if(safeImage(v.image)&&!/product-photo-unavailable\.svg|sample-photo-pending\.svg/i.test(v.image)){
         const actual=el('img','editorial-swatch-image');
@@ -95,7 +127,17 @@
     if(info)info.setAttribute('aria-live','polite');
     const update=()=>{
       const selected=getIndex();
-      box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.variantIndex)===selected)));
+      const group=grouped?groups.find(g=>g.options.some(o=>o.index===selected)):null;
+      if(group){
+        groupControl.value=group.name;
+        groupCards.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.variety===group.name)));
+        Array.from(color.options).forEach((option,i)=>{const visible=group.options.some(o=>o.index===i);option.hidden=!visible;option.disabled=!visible;});
+      }
+      box.querySelectorAll('button').forEach(b=>{
+        const index=Number(b.dataset.variantIndex);
+        b.setAttribute('aria-pressed',String(index===selected));
+        b.style.display=group&&!group.options.some(o=>o.index===index)?'none':'';
+      });
     };
     color.addEventListener('change',update);
     update();
@@ -197,3 +239,4 @@
   const init=app.product.init.bind(app.product);
   app.product.init=()=>{init();const id=new URLSearchParams(root.location.search).get('id');const p=id?app.products.find(product=>String(product.id)===id):app.products[0];enhance(p);};
 })(typeof window==='undefined'?null:window);
+

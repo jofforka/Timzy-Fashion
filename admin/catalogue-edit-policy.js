@@ -31,13 +31,28 @@
    return section==="outfits"&&type==="Ready-Made"&&status!=="Draft";
  }
  function variantPrice(variant,currentEffective,previousEffective,isEditing){
+   if(variant._priceEdited===true){
+      const value=variant.price;
+      if(value===null||value==="")return null;
+      const n=Number(value);
+      if(!Number.isFinite(n)||n<=0)throw Error("Enter a positive variety price or leave it blank.");
+      return n;
+   }
    if(isEditing&&currentEffective===previousEffective&&Object.hasOwn(variant,"price")) {
       const known=variant.price==null||variant.price===""?null:Number(variant.price);
       if(known===null||(Number.isFinite(known)&&known>=0))return known;
    }
    return currentEffective;
  }
- const api={concept,reference,enquiryBadge,effective,priceConflict,canSavePriceChange,needsReview,priceRequired,sizesRequired,variantPrice};
+ function canPublishMensFabric(p){
+   if(p.status!=="Published"||!/^TF-MEN-|^TF-FINAL-ISI-AGU-PRINT$/i.test(String(p.sku||"")))return true;
+   const valid=(price,stock)=>amount(price)!==null&&Number.isSafeInteger(stock)&&stock>=0;
+   const illustrated=[...(p.images||[]),...(p.variants||[]).map(v=>v.image)].some(path=>/assets\/img\/materials\/mens-drafts\//i.test(String(path||"")));
+   if(illustrated&&p.badge!==reference)return false;
+   return p.variants?.length?p.variants.every(v=>valid(v.price,v.stockOnHand)):valid(effective(p.price,p.salePrice),p.stockOnHand);
+ }
+ const api={canPublishMensFabric,concept,reference,enquiryBadge,effective,priceConflict,canSavePriceChange,needsReview,priceRequired,sizesRequired,variantPrice};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  else root.TimzyCatalogueEditPolicy=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
+
