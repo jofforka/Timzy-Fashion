@@ -70,7 +70,7 @@
    const variants=p.variants.map((v,i)=>({...v,color:bySuffix(used[i]).color,image:bySuffix(used[i]).image}));
    variants.push(...row.variants.filter(v=>!used.some(suffix=>v.id.endsWith("--"+suffix))));
    const images=[...variants.map(v=>v.image),original];
-   return {variants,images,image1:images[0],color:"Choose motif variety, then colour",badge:reference,
+   return {name:"Isi Agu (Ishagu) Fabric",fabricType:"Isi Agu",tags:[p.tags,"Men’s traditional and ceremonial fabrics"].filter(Boolean).join("; "),variants,images,image1:images[0],color:"Choose motif variety, then colour",badge:reference,
      description:[p.description,row.description,row.imageSource].filter(Boolean).join("\n\n"),imageSource:[p.imageSource,row.imageSource].filter(Boolean).join("\n"),updatedAt:stamp};
  }
  async function createOnly({db,collection,manifest,timestamp,check}){
