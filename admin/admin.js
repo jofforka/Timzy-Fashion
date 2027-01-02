@@ -365,7 +365,7 @@
             <div class="product-kinds"><span class="status-pill ${statusClass}">${escapeHTML(status)}</span><span>${escapeHTML(product.category||"Collection")}</span></div>
             ${variants?`<small class="variant-summary">${escapeHTML(variants)}</small>`:""}
             <small class="row-commerce">${price==null?"Price unconfirmed":money(price)} <span aria-hidden="true">·</span> ${escapeHTML(stockLabel)}</small>
-            ${conflict?`<small class="price-review-warning">Needs price review</small>`:""}
+            ${conflict?`<small class="price-review-warning">Price needs review</small>`:""}
           </div>
           <div class="row-actions" ${state.role !== "admin" ? "hidden" : ""}>
             <button type="button" class="edit-action" data-edit-product="${escapeHTML(product.id)}" aria-label="Edit ${escapeHTML(product.name)}">Edit</button>

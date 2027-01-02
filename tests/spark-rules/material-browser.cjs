@@ -74,9 +74,9 @@ const bootstrap = admin => `
      assert.equal(await admin.locator('#productTable .product-row').count(),0);
      await admin.locator('[data-status-quick="All"]').click();
      if(width<=980){
-       assert(await admin.locator('.side-nav [data-view="products"]').isHidden());
+       await admin.locator('.side-nav [data-view="products"]').waitFor({state:'hidden'});
        await admin.locator('#mobileMoreBtn').click();
-       assert(await admin.locator('.side-nav [data-view="catalogue"]').isVisible());
+       await admin.locator('.side-nav [data-view="catalogue"]').waitFor({state:'visible'});
        await admin.keyboard.press('Escape');
        await admin.locator('.side-nav [data-view="catalogue"]').waitFor({state:'hidden'});
        assert(await admin.locator('.side-nav [data-view="catalogue"]').isHidden());

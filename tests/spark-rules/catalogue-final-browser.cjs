@@ -147,13 +147,13 @@ const bootstrap = admin => `
   const legacyRow=admin.locator('.product-row').filter({hasText:'Synthetic legacy price'});
   assert.equal(await legacyRow.count(),1);
   assert.match(await legacyRow.textContent(),/Price needs review/);
-  await legacyRow.getByRole('button',{name:'Edit',exact:true}).click();
+  await legacyRow.locator('[data-edit-product]').click();
   await admin.locator('#productForm [name="description"]').fill('Synthetic unrelated edit');
   await admin.locator('#productForm').evaluate(f=>f.requestSubmit());
   await admin.waitForFunction(()=>document.querySelector('#productModal').hidden);
   const preserved=await admin.evaluate(async()=>(await TIMZY_FIREBASE.db.collection('products').doc('legacy-price-review').get()).data());
   assert.equal(preserved.price,7000);assert.equal(preserved.salePrice,10000);assert.equal(preserved.description,'Synthetic unrelated edit');
-  await legacyRow.getByRole('button',{name:'Edit',exact:true}).click();
+  await legacyRow.locator('[data-edit-product]').click();
   await admin.locator('#productForm [name="price"]').fill('10000');
   await admin.locator('#productForm [name="salePrice"]').fill('');
   await admin.locator('#productForm').evaluate(f=>f.requestSubmit());
