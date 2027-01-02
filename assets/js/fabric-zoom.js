@@ -5,7 +5,7 @@
  'use strict';
  const clean=value=>String(value??'').trim();
  const normalPath=value=>{try{return new URL(String(value),'https://timzyfashion.store/').pathname.toLowerCase();}catch{return '';}};
- const unverifiedPath=/\/assets\/img\/materials\/(?:alabamu|sanrose|tr-superfine)--[^/]+\.webp$/i;
+ const unverifiedPath=/\/assets\/img\/materials\/(?:(?:alabamu|sanrose|tr-superfine)--[^/]+|mens-drafts\/[^/]+)\.webp$/i;
  function photoKind(p,src){
    if(!p||p.raw?.sampleListing||p.sampleListing)return 'sample';
    if(/^(Design concept|Reference image) · enquiry only$/.test(clean(p.badge)))return 'reference';
@@ -75,3 +75,4 @@
  new MutationObserver(setup).observe(area,{childList:true,subtree:true,attributes:true,attributeFilter:['src','alt']});
  setup();
 })(typeof window==='undefined'?null:window);
+

@@ -33,7 +33,10 @@
     ['Wax print', /\bwax\b|\bankara\b/i], ['Adire', /\badire\b/i],
     ['Suiting', /\bsuiting\b/i], ['Shirting', /\bshirting\b/i],
     ['Houndstooth', /\bhoundstooth\b/i], ['Plissé', /\bpliss[eé](?![a-z])/i],
-    ['Akwete', /\bakwete\b/i], ['Jonkoso', /\bjonkoso\b/i]
+    ['Akwete', /\bakwete\b/i], ['Jonkoso', /\bjonkoso\b/i],
+    ['Isi Agu', /\bisi[ -]?agu\b|\bishagu\b/i], ['Aso Oke', /\baso[ -]?oke\b/i], ['Atiku', /\batiku\b/i],
+    ['Cashmere', /\bcashmere\b/i], ['Lining', /\blining\b/i], ['Damask', /\bdamask\b/i],
+    ['Voile', /\bvoile\b/i], ['Herringbone', /\bherringbone\b/i], ['Sharkskin', /\bsharkskin\b/i]
   ];
   const colours = ['Black','White','Ivory','Cream','Beige','Grey','Gray','Silver','Gold','Yellow','Orange','Red','Burgundy','Maroon','Pink','Purple','Lilac','Blue','Navy','Teal','Green','Brown','Multicolour','Multicolor'];
   const fabricTypes = p => {
@@ -301,3 +304,4 @@
     }
   };
 })();
+

@@ -64,10 +64,11 @@
     const color=detail.querySelector('#fabricColor');
     if(!color||!p.variants?.length)return;
     const variants=detail.querySelector('.fabric-variants');
-    if (isReference(p)) { const label=variants?.querySelector('label[for="fabricColor"]'); if(label)label.textContent='Colour references'; }
+    const designVariety=/\bisi[ -]?agu\b|\bishagu\b|\blining\b/i.test([p.name,p.fabricType].join(' '));
+    if (isReference(p)||designVariety) { const label=variants?.querySelector('label[for="fabricColor"]'); if(label)label.textContent=designVariety?(isReference(p)?'Variety references':'Choose variety'):'Colour references'; }
     const box=el('div','editorial-swatches');
     box.setAttribute('role','group');
-    box.setAttribute('aria-label',isReference(p)?'Choose colour reference':'Choose colour');
+    box.setAttribute('aria-label',designVariety?(isReference(p)?'Choose variety reference':'Choose variety'):(isReference(p)?'Choose colour reference':'Choose colour'));
     p.variants.forEach((v,i)=>{
       const button=el('button','editorial-swatch');
       button.type='button';
@@ -197,3 +198,4 @@
   const init=app.product.init.bind(app.product);
   app.product.init=()=>{init();const id=new URLSearchParams(root.location.search).get('id');const p=id?app.products.find(product=>String(product.id)===id):app.products[0];enhance(p);};
 })(typeof window==='undefined'?null:window);
+
