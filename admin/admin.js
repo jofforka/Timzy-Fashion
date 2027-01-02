@@ -480,19 +480,24 @@
         else preview.removeAttribute("src");
       };
       syncPreview(variant.image);row.append(preview);
-      for (const [key, caption] of [["color","Variety / colour name"],["stockOnHand","Stock quantity"],["price","Variety price (₦)"],["image","Image URL / path"],["sizes","Sizes / selling units (comma separated)"]]) {
+      const rawLabel=String(variant.color||"").split(" | ");
+      let kind=rawLabel.length===2?rawLabel[0]:"",shade=rawLabel.length===2?rawLabel[1]:rawLabel[0];
+      for (const [key, caption] of [["kind","Variety / motif (optional)"],["color","Colour"],["stockOnHand","Stock quantity"],["price","Variety price (₦)"],["image","Image URL / path"],["sizes","Sizes / selling units (comma separated)"]]) {
         const label = document.createElement("label"); label.textContent = caption;
         const input = document.createElement("input");
-        input.value = key === "sizes" ? (variant.sizes || []).join(", ") : variant[key] ?? "";
+        input.value = key === "kind" ? kind : key === "color" ? shade : key === "sizes" ? (variant.sizes || []).join(", ") : variant[key] ?? "";
         if (key === "stockOnHand") { input.type = "number"; input.min = "0"; input.step = "1"; input.placeholder = "Not recorded"; }
         if (key === "price") { input.type="number"; input.min="0"; input.step="0.01"; input.placeholder="Not confirmed"; }
         if (key === "color") input.required = true;
         input.addEventListener("input", () => {
           const current = JSON.parse(form.elements.variantsJson.value || "[]");
-          current[index][key] = key === "sizes" ? input.value.split(",").map(x=>x.trim()).filter(Boolean) : key === "stockOnHand" ? (input.value === "" ? null : Number(input.value)) : key === "price" ? (input.value === "" ? null : Number(input.value)) : input.value;
+          if(key==="kind"||key==="color"){
+            if(key==="kind")kind=input.value.trim().replaceAll(" | "," ");else shade=input.value.trim().replaceAll(" | "," ");
+            current[index].color=kind?kind+" | "+shade:shade;
+          }else current[index][key] = key === "sizes" ? input.value.split(",").map(x=>x.trim()).filter(Boolean) : key === "stockOnHand" ? (input.value === "" ? null : Number(input.value)) : key === "price" ? (input.value === "" ? null : Number(input.value)) : input.value;
           if (key === "price") current[index]._priceEdited = true;
           if (key === "image") syncPreview(input.value);
-          if (key === "color") preview.alt=input.value+" — preview";
+          if (key === "color"||key === "kind") preview.alt=current[index].color+" — preview";
           form.elements.variantsJson.value = JSON.stringify(current);
         });
         label.append(input); row.append(label);

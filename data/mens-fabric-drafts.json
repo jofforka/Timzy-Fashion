@@ -614,7 +614,7 @@
       "variants": [
         {
           "id": "tf-men-lining--lining-satin",
-          "color": "Satin – Navy",
+          "color": "Satin | Navy",
           "image": "assets/img/materials/mens-drafts/lining-satin.webp",
           "price": null,
           "stockOnHand": null,
@@ -622,7 +622,7 @@
         },
         {
           "id": "tf-men-lining--lining-polyester",
-          "color": "Polyester – Burgundy",
+          "color": "Polyester | Burgundy",
           "image": "assets/img/materials/mens-drafts/lining-polyester.webp",
           "price": null,
           "stockOnHand": null,
@@ -630,7 +630,7 @@
         },
         {
           "id": "tf-men-lining--lining-viscose",
-          "color": "Viscose – Silver",
+          "color": "Viscose | Silver",
           "image": "assets/img/materials/mens-drafts/lining-viscose.webp",
           "price": null,
           "stockOnHand": null,
@@ -638,7 +638,7 @@
         },
         {
           "id": "tf-men-lining--lining-cupro",
-          "color": "Cupro – Champagne",
+          "color": "Cupro | Champagne",
           "image": "assets/img/materials/mens-drafts/lining-cupro.webp",
           "price": null,
           "stockOnHand": null,
@@ -659,7 +659,7 @@
     },
     {
       "id": "tf-men-isi-agu",
-      "name": "Isi Agu (Ishagu) Fabric",
+      "name": "Isi Agu (Ishagu) Animal-Motif Fabric",
       "aliases": [
         "isi agu",
         "isiagu",
@@ -674,81 +674,81 @@
       "fabricType": "Isi Agu",
       "tags": "Traditional & ceremonial, Men’s tailoring, Sourcing review",
       "sku": "TF-MEN-ISI-AGU",
-      "description": "Igbo ceremonial fabric distinguished by repeating leopard or lion-head motifs, commonly used for men’s traditional shirts, tunics and occasion wear. Select a proposed colour and motif scale. Confirm the exact woven, embroidered or printed sample and fibre with Timzy.",
+      "description": "Men’s Igbo ceremonial and contemporary animal-motif fabrics for native shirts, tunics and occasion wear. Choose a distinct design variety (lion-head, elephant or tiger-head), then select its colour. These are proposed market-style reference illustrations, not a claim that every motif is traditional or that Timzy stocks it. Confirm the actual pattern, weave, fibre, finish and availability.",
       "status": "Draft",
       "price": null,
       "salePrice": null,
       "stockOnHand": null,
       "sizes": "",
-      "color": "Multiple varieties",
+      "color": "Choose motif variety, then colour",
       "variants": [
         {
-          "id": "tf-men-isi-agu--isi-agu-black-small",
-          "color": "Black & gold – small motif",
-          "image": "assets/img/materials/mens-drafts/isi-agu-black-small.webp",
+          "id": "tf-men-isi-agu--isi-agu-lion-blue",
+          "color": "Lion head | Royal blue & gold",
+          "image": "assets/img/materials/mens-drafts/isi-agu-lion-blue.webp",
           "price": null,
           "stockOnHand": null,
           "sizes": []
         },
         {
-          "id": "tf-men-isi-agu--isi-agu-red",
-          "color": "Red & gold – large motif",
-          "image": "assets/img/materials/mens-drafts/isi-agu-red.webp",
+          "id": "tf-men-isi-agu--isi-agu-lion-black",
+          "color": "Lion head | Black & gold",
+          "image": "assets/img/materials/mens-drafts/isi-agu-lion-black.webp",
           "price": null,
           "stockOnHand": null,
           "sizes": []
         },
         {
-          "id": "tf-men-isi-agu--isi-agu-ivory",
-          "color": "Ivory & gold – large motif",
-          "image": "assets/img/materials/mens-drafts/isi-agu-ivory.webp",
+          "id": "tf-men-isi-agu--isi-agu-lion-red",
+          "color": "Lion head | Scarlet red & gold",
+          "image": "assets/img/materials/mens-drafts/isi-agu-lion-red.webp",
           "price": null,
           "stockOnHand": null,
           "sizes": []
         },
         {
-          "id": "tf-men-isi-agu--isi-agu-blue",
-          "color": "Royal blue & gold – large motif",
-          "image": "assets/img/materials/mens-drafts/isi-agu-blue.webp",
+          "id": "tf-men-isi-agu--isi-agu-elephant-ivory",
+          "color": "Elephant | Ivory & gold",
+          "image": "assets/img/materials/mens-drafts/isi-agu-elephant-ivory.webp",
           "price": null,
           "stockOnHand": null,
           "sizes": []
         },
         {
-          "id": "tf-men-isi-agu--isi-agu-green",
-          "color": "Deep green & gold – large motif",
-          "image": "assets/img/materials/mens-drafts/isi-agu-green.webp",
+          "id": "tf-men-isi-agu--isi-agu-elephant-green",
+          "color": "Elephant | Deep green & gold",
+          "image": "assets/img/materials/mens-drafts/isi-agu-elephant-green.webp",
           "price": null,
           "stockOnHand": null,
           "sizes": []
         },
         {
-          "id": "tf-men-isi-agu--isi-agu-wine",
-          "color": "Wine & gold – large motif",
-          "image": "assets/img/materials/mens-drafts/isi-agu-wine.webp",
+          "id": "tf-men-isi-agu--isi-agu-tiger-wine",
+          "color": "Tiger head | Wine & gold",
+          "image": "assets/img/materials/mens-drafts/isi-agu-tiger-wine.webp",
           "price": null,
           "stockOnHand": null,
           "sizes": []
         },
         {
-          "id": "tf-men-isi-agu--isi-agu-black-large",
-          "color": "Black & gold – large motif",
-          "image": "assets/img/materials/mens-drafts/isi-agu-black-large.webp",
+          "id": "tf-men-isi-agu--isi-agu-tiger-black",
+          "color": "Tiger head | Black & gold",
+          "image": "assets/img/materials/mens-drafts/isi-agu-tiger-black.webp",
           "price": null,
           "stockOnHand": null,
           "sizes": []
         }
       ],
       "images": [
-        "assets/img/materials/mens-drafts/isi-agu-black-small.webp",
-        "assets/img/materials/mens-drafts/isi-agu-red.webp",
-        "assets/img/materials/mens-drafts/isi-agu-ivory.webp",
-        "assets/img/materials/mens-drafts/isi-agu-blue.webp",
-        "assets/img/materials/mens-drafts/isi-agu-green.webp",
-        "assets/img/materials/mens-drafts/isi-agu-wine.webp",
-        "assets/img/materials/mens-drafts/isi-agu-black-large.webp"
+        "assets/img/materials/mens-drafts/isi-agu-lion-blue.webp",
+        "assets/img/materials/mens-drafts/isi-agu-lion-black.webp",
+        "assets/img/materials/mens-drafts/isi-agu-lion-red.webp",
+        "assets/img/materials/mens-drafts/isi-agu-elephant-ivory.webp",
+        "assets/img/materials/mens-drafts/isi-agu-elephant-green.webp",
+        "assets/img/materials/mens-drafts/isi-agu-tiger-wine.webp",
+        "assets/img/materials/mens-drafts/isi-agu-tiger-black.webp"
       ],
-      "image1": "assets/img/materials/mens-drafts/isi-agu-black-small.webp",
+      "image1": "assets/img/materials/mens-drafts/isi-agu-lion-blue.webp",
       "imageSource": "AI-generated fabric illustration; for sourcing review, not a photograph of Timzy stock. Confirm physical sample, exact colour, fibre composition, origin or grade, selling unit, price and availability before publication.",
       "measurementRequired": false,
       "featured": false,
@@ -856,33 +856,33 @@
       "sha256": "de639a497446d2fad7f18a0ddeae6ebc99e66fc39db0c1a8f9a15b0a6d7a4c6e",
       "bytes": 17868
     },
-    "assets/img/materials/mens-drafts/isi-agu-black-small.webp": {
-      "sha256": "9266a1d224d67aeb5872960fa5f8229431d6a397400ae1da155d1e949cbf3d6f",
-      "bytes": 28204
+    "assets/img/materials/mens-drafts/isi-agu-lion-blue.webp": {
+      "sha256": "456bb96420d86dae77ad7aeba0c7aee7574c8437103649003a9fc3ce675c5069",
+      "bytes": 88566
     },
-    "assets/img/materials/mens-drafts/isi-agu-red.webp": {
-      "sha256": "03831f52b6a90574832ad82b9454108b5b9c7afac2abe05291c3f09da7bcfd0a",
-      "bytes": 37512
+    "assets/img/materials/mens-drafts/isi-agu-lion-black.webp": {
+      "sha256": "382080749e4ea76cd987271478c6b14415d4acce564f71d5012425c5ade87e06",
+      "bytes": 80370
     },
-    "assets/img/materials/mens-drafts/isi-agu-ivory.webp": {
-      "sha256": "c1805c95ef958fd8881c453b335f5b231f737eac91d0ee6845291c0f8f75cf45",
-      "bytes": 39042
+    "assets/img/materials/mens-drafts/isi-agu-lion-red.webp": {
+      "sha256": "a7f8d4b670a7b0645ed597bf14313e9cb3695f59b05f5eb7bfbc3774da9b7c82",
+      "bytes": 85310
     },
-    "assets/img/materials/mens-drafts/isi-agu-blue.webp": {
-      "sha256": "15a146b395aba77ced643aebcc36c1e0320494fb9806f26aa634d4ac2078c3ce",
-      "bytes": 36284
+    "assets/img/materials/mens-drafts/isi-agu-elephant-ivory.webp": {
+      "sha256": "5badd43c1e73f900b3c18f557e5c4faabcf9125e56ebcd741748197d527f330f",
+      "bytes": 84218
     },
-    "assets/img/materials/mens-drafts/isi-agu-green.webp": {
-      "sha256": "9f4c96528d09b3ea8b287c6fb4054e15388558014e056f170ed4d7998c937a64",
-      "bytes": 36058
+    "assets/img/materials/mens-drafts/isi-agu-elephant-green.webp": {
+      "sha256": "ef107e9d4a536c8227012608ec054467250835f17ccc91c068eef670e11d7b90",
+      "bytes": 86888
     },
-    "assets/img/materials/mens-drafts/isi-agu-wine.webp": {
-      "sha256": "cd511dd6a1331e8b607b130eddd5914013211bcbcba55ef1277a137beb5e37df",
-      "bytes": 39128
+    "assets/img/materials/mens-drafts/isi-agu-tiger-wine.webp": {
+      "sha256": "7816012675e361fc45efb65c9fd47f53827df3d4350be2bdfbd647f15abd347c",
+      "bytes": 81818
     },
-    "assets/img/materials/mens-drafts/isi-agu-black-large.webp": {
-      "sha256": "668cb47e0a27e79a3cfa93eb88630bbe703a96e36fcbe79bc46cc7aa71da3ad6",
-      "bytes": 28030
+    "assets/img/materials/mens-drafts/isi-agu-tiger-black.webp": {
+      "sha256": "fec953e3fc9b4fe170ad66cf89f0d5491879e829e68e8f47426a64d48c6ce7f7",
+      "bytes": 77500
     }
   }
 }

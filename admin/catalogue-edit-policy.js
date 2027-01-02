@@ -45,7 +45,7 @@
    return currentEffective;
  }
  function canPublishMensFabric(p){
-   if(p.status!=="Published"||!/^TF-MEN-/i.test(String(p.sku||"")))return true;
+   if(p.status!=="Published"||!/^TF-MEN-|^TF-FINAL-ISI-AGU-PRINT$/i.test(String(p.sku||"")))return true;
    const valid=(price,stock)=>amount(price)!==null&&Number.isSafeInteger(stock)&&stock>=0;
    const illustrated=[...(p.images||[]),...(p.variants||[]).map(v=>v.image)].some(path=>/assets\/img\/materials\/mens-drafts\//i.test(String(path||"")));
    if(illustrated&&p.badge!==reference)return false;

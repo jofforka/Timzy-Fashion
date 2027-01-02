@@ -64,3 +64,28 @@ test("mens sourcing products stay unsellable until price and stock are confirmed
  assert(editor.canPublishMensFabric(completed));
  assert(!editor.canPublishMensFabric({...completed,variants:completed.variants.map((v,i)=>i===2?{...v,stockOnHand:null}:v)}));
 });
+test("known existing private Isi Agu draft gets seven individually pictured options with commercial data preserved",()=>{
+ const row=manifest.products.find(r=>r.id==="tf-men-isi-agu"),image="assets/img/material-references/isi-agu-print.jpg";
+ const p={sku:"TF-FINAL-ISI-AGU-PRINT",name:"Isi Agu Lion-Head Printed Fabric",category:"Fabrics",status:"Draft",badge:"Reference image · enquiry only",
+ price:15000,salePrice:16000,stockOnHand:null,images:[image],image1:image,imageSource:"Existing photo attribution",description:"Prior description",
+ variants:["Cobalt blue (reference only)","Dark navy / black (reference only)","Scarlet red (reference only)"].map((color,i)=>({id:"old-"+i,color,image,price:1000+i,stockOnHand:null,sizes:[]}))};
+ const patch=api.isiAguPatch(row,p,0);
+ assert.equal(patch.variants.length,7);assert.equal(new Set(patch.variants.map(v=>v.image)).size,7);
+ assert.equal(patch.images.length,8);assert(patch.images.includes(image));
+ for(let i=0;i<3;i++){assert.deepEqual({...patch.variants[i],image,color:p.variants[i].color},p.variants[i]);assert.match(patch.variants[i].color,/^Lion head \| /);}
+ for(const v of patch.variants.slice(3))assert.equal(v.price,null);
+ assert(!("price" in patch));assert(!("salePrice" in patch));assert(!("status" in patch));
+ assert(patch.imageSource.includes(p.imageSource));assert.equal(api.isiAguPatch(row,{...p,...patch},0),null);
+ assert.equal(api.isiAguPatch(row,{...p,status:"Published"},0),null);
+ assert.equal(api.isiAguPatch(row,{...p,variants:p.variants.map((v,i)=>i? v:{...v,stockOnHand:1})},0),null);
+});
+
+test("motif varieties and colour shades are separately grouped, with pictured options",()=>{
+ const {variantGroups,variantParts,enquiryMessage,selection}=require("../assets/js/product-editorial.js");
+ const isi=manifest.products.find(r=>r.id==="tf-men-isi-agu");
+ const groups=variantGroups(isi.variants);
+ assert.deepEqual(groups.map(g=>[g.name,g.options.length]),[["Lion head",3],["Elephant",2],["Tiger head",2]]);
+ assert.equal(variantParts(isi.variants[3].color).shade,"Ivory & gold");
+ assert.match(enquiryMessage(isi,selection(isi,3),"","","quote"),/Variety: Elephant\nColour: Ivory & gold/);
+ assert.deepEqual(variantGroups(manifest.products.find(r=>r.id==="tf-men-cashmere").variants),[]);
+});

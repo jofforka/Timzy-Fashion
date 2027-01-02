@@ -16,7 +16,9 @@ const preparedFixture={...swatchExact,id:'editorial-prepared-fixture',name:'Prep
 const stockUnknown={...swatchExact,id:'editorial-unknown-fixture',name:'Unknown stock fixture',stockOnHand:null};
 const outfitSource=JSON.parse(fs.readFileSync('data/products.json')).find(p=>p.category==='Senator'&&p.images?.length)||JSON.parse(fs.readFileSync('data/products.json'))[0];
 const outfit={...outfitSource,id:'editorial-outfit-fixture',name:'Outfit fixture',category:'Senator',status:'Published',price:90000,sizes:'Custom',measurementRequired:true};
-const fixtures=[reference,swatchExact,preparedFixture,stockUnknown,outfit];
+const groupedSource=JSON.parse(fs.readFileSync('data/mens-fabric-drafts.json')).products.find(r=>r.id==='tf-men-isi-agu');
+const grouped={...groupedSource,id:'editorial-grouped-isi-agu-fixture',status:'Published'};
+const fixtures=[reference,swatchExact,preparedFixture,stockUnknown,outfit,grouped];
 const fixtureProfile={composition:'Fixture textile composition',weight:'Fixture weight',width:'Fixture width',feel:'Fixture drape and texture',care:'Fixture care',uses:'Fixture uses',occasions:['work'],videoUrl:'https://example.test/drape.mp4'};
 const stub=`window.TIMZY_FIREBASE={db:{collection(name){return {where(){return this;},async get(){return {docs:${JSON.stringify(fixtures)}.map(x=>({id:x.id,data:()=>x}))};},doc(){return {async get(){return {exists:true,data:()=>(${JSON.stringify(fixtureProfile)})};},onSnapshot(cb){cb({exists:false});}};}};}}};`;
 (async()=>{
@@ -77,6 +79,22 @@ const stub=`window.TIMZY_FIREBASE={db:{collection(name){return {where(){return t
    assert.equal(await page.locator('#materialEnquiryBtn').evaluate(e=>getComputedStyle(e).color),'rgb(255, 247, 231)','Primary button uses ivory text against dark surface');
    assert.equal(await page.locator('#enquiryQuantity').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 253, 248)','Length input has an editorial light surface');
    if(art){fs.mkdirSync(art,{recursive:true});await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.screenshot({path:path.join(art,'fabric-reference-'+width+'.png'),fullPage:true});}
+   await page.goto(base+'/product.html?id='+grouped.id);
+   await page.locator('#fabricVariety').waitFor();
+   assert.equal(await page.locator('.editorial-variety-card').count(),3);
+   assert.equal(await page.locator('#fabricVariety').inputValue(),'Lion head');
+   await page.getByRole('button',{name:'Elephant',exact:true}).click();
+   assert.equal(await page.locator('#fabricVariety').inputValue(),'Elephant');
+   assert.equal(await page.locator('#fabricColor').inputValue(),'3');
+   assert.match(await page.locator('#mainImage').getAttribute('src'),/elephant-ivory/);
+   await page.getByRole('button',{name:'Deep green & gold',exact:true}).click();
+   assert.equal(await page.locator('#fabricColor').inputValue(),'4');
+   assert.match(await page.locator('#mainImage').getAttribute('src'),/elephant-green/);
+   assert.equal(await page.locator('.editorial-price-value').textContent(),'Enquire for price');
+   await page.locator('#materialEnquiryBtn').click();
+   const last=await page.evaluate(()=>new URL(window.__preparedRequests.at(-1)).searchParams.get('text'));
+   assert.match(last,/Variety: Elephant\nColour: Deep green & gold/);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'Grouped variety overflow at '+width);
    await page.goto(base+'/product.html?id='+preparedFixture.id);
    await page.locator('.editorial-shade-caption').waitFor();
    assert.equal(await page.locator('.fabric-zoom-trigger').count(),0);
@@ -117,3 +135,4 @@ const stub=`window.TIMZY_FIREBASE={db:{collection(name){return {where(){return t
   assert.deepEqual(errors,[]);
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});
+

@@ -55,6 +55,24 @@
    // Do not replace merchant imagery or add an uncertain option to a confirmed sample.
    return !first&&!oldImages.length;
  }
+ // The live Isi Agu print draft has three options using a single shared
+ // reference image. Apply only to that exact untouched draft; preserve its
+ // commercial values, existing option identities, and original photo credit.
+ function isiAguPatch(row,p,stamp){
+   const original="assets/img/material-references/isi-agu-print.jpg";
+   const expected=["Cobalt blue (reference only)","Dark navy / black (reference only)","Scarlet red (reference only)"];
+   if(row.id!=="tf-men-isi-agu"||p.sku!=="TF-FINAL-ISI-AGU-PRINT"||p.name!=="Isi Agu Lion-Head Printed Fabric"||
+     p.status!=="Draft"||p.badge!==reference||!isMaterial(p)||!Array.isArray(p.variants)||p.variants.length!==3||
+     p.variants.some((v,i)=>v.color!==expected[i]||v.image!==original||!blank(v.stockOnHand))||
+     !Array.isArray(p.images)||p.images.length!==1||p.images[0]!==original||p.image1!==original)return null;
+   const bySuffix=suffix=>row.variants.find(v=>v.id.endsWith("--"+suffix));
+   const used=["isi-agu-lion-blue","isi-agu-lion-black","isi-agu-lion-red"];
+   const variants=p.variants.map((v,i)=>({...v,color:bySuffix(used[i]).color,image:bySuffix(used[i]).image}));
+   variants.push(...row.variants.filter(v=>!used.some(suffix=>v.id.endsWith("--"+suffix))));
+   const images=[...variants.map(v=>v.image),original];
+   return {variants,images,image1:images[0],color:"Choose motif variety, then colour",badge:reference,
+     description:[p.description,row.description,row.imageSource].filter(Boolean).join("\n\n"),imageSource:[p.imageSource,row.imageSource].filter(Boolean).join("\n"),updatedAt:stamp};
+ }
  async function createOnly({db,collection,manifest,timestamp,check}){
    const rows=validate(manifest);check();
    const all=await collection.get();check();
@@ -70,7 +88,9 @@
        if(existing.length>1){skipped.push(row.name+" (multiple matching records; review manually)");continue;}
        if(s.exists){
          const p=s.data();
-         if(matches(row,s.id||ref.id,p)&&canEnrich(row,p)){
+         const isiPatch=isiAguPatch(row,p,timestamp());
+         if(isiPatch){tx.update(ref,isiPatch);enriched.push(row.name+" (seven pictured options; previous prices retained)");}
+         else if(matches(row,s.id||ref.id,p)&&canEnrich(row,p)){
            tx.update(ref,{variants:row.variants,images:row.images,image1:row.image1,badge:reference,imageSource:row.imageSource,
              description:[p.description||row.description,row.imageSource].join("\n\n"),updatedAt:timestamp()});
            enriched.push(row.name);
@@ -82,6 +102,6 @@
      return {created,enriched,skipped};
    });
  }
- const api={validate,matches,documentFor,canEnrich,createOnly};
+ const api={validate,matches,documentFor,canEnrich,isiAguPatch,createOnly};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.TimzyMensFabricDrafts=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
