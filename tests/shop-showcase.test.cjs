@@ -166,7 +166,7 @@ assert.equal(nodes['.floating-whatsapp'].href, 'https://wa.me/' + win.TIMZY_CONF
 assert.match(shop, /Ready-made &amp; Outfits/);
 assert.match(shop, /Fabrics &amp; Materials/);
 assert.match(shop, /shop-showcase\.css\?v=12/);
-assert.match(shop, /shop-showcase\.js\?v=9/);
+assert.match(shop, /shop-showcase\.js\?v=10/);
 assert.match(shop, /class="shop-bag-btn" data-open-bag/);
 assert.match(shop, /id="products"/);
 assert.doesNotMatch(shop, /Find your next|signature style|showcase-intro-note/,
@@ -292,3 +292,4 @@ console.log('PASS: Admin section choices feed the correct storefront tabs withou
 assert.doesNotMatch(shop, /class="collection-brand-mark"/, "No duplicate logo in collection hero");
 
 require("./material-catalogue-repair.test.cjs");
+
