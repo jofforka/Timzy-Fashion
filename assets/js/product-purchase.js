@@ -168,6 +168,8 @@
       const heading=material?'Enquire about this material':concept?'Enquire about this bespoke design':'Enquire about this outfit';
       const copy=material?(reference?'Category reference image only — not a photograph of current stock. Contact Timzy to confirm the exact sample, price, stock, colour and selling unit.':'Confirm price, stock, colour, selling unit and exact fabric with Timzy. Photographs may be reference examples, not confirmed stock.'):concept?'Illustrative design concept, not a finished-garment photograph or ready-made inventory. Confirm fabric, measurements, price and making time with Timzy.':reference?'Reference photograph only, not a finished Timzy garment. Confirm fabric, fit, price and making time with Timzy.':'Confirm availability, fabric, fit and price with Timzy.';
       existingActions.outerHTML = '<section class="product-purchase" aria-label="Product enquiry"><h2>'+heading+'</h2><p>'+copy+'</p><button type="button" class="btn btn-primary" id="materialEnquiryBtn">Enquire on WhatsApp</button></section>';
+      const enquiryActions=detail.querySelector('.product-purchase');const dataList=detail.querySelector('.detail-list');
+      if(enquiryActions&&dataList)dataList.before(enquiryActions);
       detail.querySelector('#materialEnquiryBtn')?.addEventListener('click',()=>app.whatsapp.send('Hi Timzy Fashion, I would like to enquire about '+p.name+'. '+(material?'Please confirm the available sample, price and selling unit.':'Please confirm fabric, fitting options, price and making time.')));
       return;
     }
@@ -214,13 +216,14 @@
     }
 
     const form = detail.querySelector('#productPurchaseForm');
+    const dataList=detail.querySelector('.detail-list');if(form&&dataList)dataList.before(form);
     const status = detail.querySelector('#purchaseStatus');
     function syncChoice() {
       const variant = p.variants?.length ? p.variants[Number(detail.querySelector('#fabricColor')?.value)] : null;
       let available = String(p.status).toLowerCase() === 'published' && Number(p.price) > 0;
       if (variant) {
         const select = form.elements.selectedSize;
-        select.innerHTML = '<option value="">Choose a size / selling unit</option>' +
+        select.innerHTML = '<option value="">'+(material?'Choose a selling unit':'Choose a size')+'</option>' +
           (variant.sizes || []).map(size => `<option value="${esc(size)}">${esc(size)}</option>`).join('');
         const price = detail.querySelector('.detail-row .price');
         if (price) price.textContent = variant.price == null ? 'Enquire for price' :

@@ -108,8 +108,18 @@
     document.querySelectorAll('[data-operations-only]').forEach(el => el.hidden = state.role === 'investor');
     document.querySelectorAll('[data-investor-only]').forEach(el => el.hidden = state.role !== 'investor');
     $("#currentRole").textContent = state.role === 'admin' ? 'Super Admin' : state.role === 'staff' ? 'Shop Staff' : 'Investor';
+    $("#workspaceRole").textContent = "· " + $("#currentRole").textContent;
+    $$("[data-staff-form]").forEach(el=>el.hidden=state.role!=="staff");
     switchView(state.role === 'investor' ? 'portfolio' : 'dashboard');
-    if (state.role !== 'investor') loadAll().catch(() => toast("Could not load records. Check your connection and account access."));
+    if (state.role !== 'investor') {
+      const session = state.session, status = $("#workspaceLoadStatus");
+      status.hidden = false; status.textContent = "Loading your workspace…";
+      loadAll().then(()=>{if(session===state.session)status.hidden=true;}).catch(()=>{
+        if(session!==state.session)return;
+        status.textContent="Some records could not load. Refresh the page before editing or relying on totals.";
+        toast("Could not load records. Check your connection and account access.");
+      });
+    }
   }
 
   function showLogin() {
@@ -117,11 +127,12 @@
     $("#adminLogin").hidden = false;
     state.role = null;
     state.uid = null;
-    state.products = []; state.sales = []; state.expenses = []; state.settings = {};
+    state.products = []; state.sales = []; state.expenses = []; state.settings = {}; state.expenseRequests = []; state.restockRequests = []; state.publicContact = {};
+    window.TimzyOrders?.clear(); clearProductFilters(false); closeSidebar(false); $("#workspaceLoadStatus").hidden=true; $("#legacyCatalogueTools").open=false;
     $("#productModal").hidden = true;
     document.body.classList.remove('editor-open');
     $("#productForm").reset(); $("#settingsForm").reset();
-    for (const id of ['statProducts','statPublished','statSales','statExpenses']) document.getElementById(id).textContent = '0';
+    for (const id of ['statProducts','statPublished','statDrafts','statSales','statExpenses','catalogueAll','cataloguePublished','catalogueDrafts','reviewDrafts','reviewUnpriced','reviewStock','reviewConflicts']) document.getElementById(id).textContent = '—';
     for (const id of ['productTable','latestProducts','recentActivity','salesList','expensesList','portfolioItems','accountList','allocationList']) {
       const el = document.getElementById(id); if (el) el.replaceChildren();
     }
@@ -219,7 +230,7 @@
         (state.role==='admin' && x.status==='pending' ? '<button type="button" data-expense-review="'+escapeHTML(x.id)+'" data-decision="approved">Approve</button>'+
         '<button type="button" data-expense-review="'+escapeHTML(x.id)+'" data-decision="rejected">Reject</button>' : '')+'</div>').join('')+
       (state.role==='admin' ? state.expenses.map(x=>'<div class="record-item"><b>Legacy expense · '+escapeHTML(x.date)+'</b> '+escapeHTML(x.description)+' · '+money(x.amount)+'</div>').join('') : '');
-    $('#restockProduct').innerHTML = state.products.map(p=>'<option value="'+escapeHTML(p.id)+'">'+escapeHTML(p.name)+'</option>').join('');
+    $('#restockProduct').innerHTML = state.products.filter(p=>p.status!=='Draft').map(p=>'<option value="'+escapeHTML(p.id)+'">'+escapeHTML(p.name)+'</option>').join('');
     $('#restockList').innerHTML = state.restockRequests.map(x=>'<div class="record-item"><div><b>'+escapeHTML(x.productName)+
       '</b><small>'+escapeHTML(x.note)+'</small></div><strong>'+escapeHTML(x.status)+'</strong>'+
       (state.role==='admin' && x.status==='pending' ? '<button type="button" data-restock-review="'+escapeHTML(x.id)+'" data-decision="resolved">Mark resolved</button>'+
@@ -261,19 +272,28 @@
   function renderAll() {
     renderStockSaleProducts();
     renderStats();
+    renderCategoryFilter();
     renderProducts();
     renderLatestProducts();
     renderActivity();
     renderRecords("sales");
     renderRecords("expenses");
     renderSettings();
-    renderCategoryFilter();
     renderOperations();
   }
 
   function renderStats() {
     $("#statProducts").textContent = state.products.length;
-    $("#statPublished").textContent = state.products.filter(p => String(p.status).toLowerCase() === "published").length;
+    const published=state.products.filter(p=>p.status==="Published").length, drafts=state.products.filter(p=>p.status==="Draft").length;
+    $("#statPublished").textContent=published;
+    $("#statDrafts").textContent=drafts;
+    $("#catalogueAll").textContent=state.products.length;
+    $("#cataloguePublished").textContent=published;
+    $("#catalogueDrafts").textContent=drafts;
+    $("#reviewDrafts").textContent=drafts;
+    for(const [id,key] of [["reviewUnpriced","unpriced"],["reviewStock","stock"],["reviewConflicts","conflict"]]) {
+      $("#"+id).textContent=state.products.filter(p=>catalogueEdit.needsReview(p,key)).length;
+    }
     $("#salesStatLabel").textContent = state.role === 'staff' ? 'Your recorded sales (up to 100 records)' : 'Recorded sales (up to 100 records)';
     $("#statSales").textContent = money(state.sales.reduce((sum, item) => sum + Number(item.amount || 0), 0));
     $("#statExpenses").textContent = money(state.expenses.reduce((sum, item) => sum + Number(item.amount || 0), 0) + state.expenseRequests.filter(x=>x.status==="approved").reduce((sum,x)=>sum+Number(x.amount||0),0));
@@ -301,40 +321,58 @@
     });
   }
 
+  function variantSummary(product) {
+    const variants=Array.isArray(product.variants)?product.variants:[];
+    if(!variants.length) return "";
+    const motifs=new Set(variants.map(v=>String(v.color||"").split(" | ")).filter(parts=>parts.length===2&&parts[0]).map(parts=>parts[0]));
+    return motifs.size ? motifs.size+" varieties · "+variants.length+" colour combinations" : variants.length+" colours / options";
+  }
+
+  function clearProductFilters(render = true) {
+    $("#productSearch").value="";
+    for(const id of ["productSectionFilter","productFilter","productStatusFilter","catalogueReviewFilter"]) $("#"+id).value="All";
+    if(render){renderCategoryFilter();renderProducts();}
+  }
+  function jumpToReview(review) {
+    if(state.role!=="admin")return;
+    clearProductFilters(false);
+    if(review==="draft")$("#productStatusFilter").value="Draft";
+    else $("#catalogueReviewFilter").value=review;
+    switchView("products"); renderCategoryFilter(); renderProducts();
+  }
+
   function renderProducts() {
     const root = $("#productTable");
     if (!root) return;
     const rows = filteredProducts();
-    $("#productResultCount").textContent = `${rows.length} of ${state.products.length} catalogue records · ${rows.filter(p=>p.status==="Draft").length} drafts for review`;
-
-    root.innerHTML = rows.length ? rows.map(product => `
-      <article class="product-row">
-        <img src="${escapeHTML(imageOf(product))}" alt="${escapeHTML(product.name)}" onerror="this.onerror=null;this.src='../assets/img/materials/sample-photo-pending.svg'">
-        <div>
-          <h3>${escapeHTML(product.name || "Untitled Product")}</h3>
-          <p>${escapeHTML(product.sku || product.id)}</p>
-          <small>Stock: ${Number.isSafeInteger(product.stockOnHand) ? product.stockOnHand + ' units' : 'Not recorded'}${Array.isArray(product.variants) && product.variants.length ? ' · Variants: ' + product.variants.map(v=>escapeHTML(v.color||'')+': '+(Number.isSafeInteger(v.stockOnHand)?v.stockOnHand:'not recorded')).join(', ') : ''}</small>
-          <small>${escapeHTML(product.status || "Published")} · ${catalogueEdit.effective(product.price,product.salePrice)==null ? "Price unconfirmed" : money(catalogueEdit.effective(product.price,product.salePrice))}</small>
-          ${catalogueEdit.priceConflict(product.price,product.salePrice) ? `<small class="price-review-warning">Price needs review: regular and discount fields conflict. Current listed amount unchanged.</small>` : ""}
-          ${product.instagramVideoUrl ? `<small>Instagram video linked</small>` : ""}
-        </div>
-        <div class="hide-tablet">
-          <small>${escapeHTML(placement.labels[placement.sectionOf(product)])}</small>
-          <b>${escapeHTML(product.category || "—")}</b>
-        </div>
-        <div class="hide-tablet">
-          <small>Price</small>
-          <b>${catalogueEdit.effective(product.price, product.salePrice) == null ? "Unconfirmed" : money(catalogueEdit.effective(product.price, product.salePrice))}</b>
-        </div>
-        <div class="hide-tablet">
-          <span class="status-pill">${escapeHTML(product.status || "Published")}</span>
-        </div>
-        <div class="row-actions" ${state.role !== "admin" ? "hidden" : ""}>
-          <button type="button" data-edit-product="${escapeHTML(product.id)}">Edit</button>
-          <button type="button" data-duplicate-product="${escapeHTML(product.id)}">Duplicate</button>
-        </div>
-      </article>
-    `).join("") : `<div class="admin-card empty-state"><h2>No products found</h2><p>Add your first product or adjust the filters.</p></div>`;
+    $("#productResultCount").textContent = rows.length+" of "+state.products.length+" products · "+rows.filter(p=>p.status==="Draft").length+" drafts";
+    $$("[data-status-quick]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.statusQuick===$("#productStatusFilter").value)));
+    const activeFilters=["productSectionFilter","productFilter","productStatusFilter","catalogueReviewFilter"].filter(id=>$("#"+id).value!=="All").length;
+    $("#activeAdminFilters").textContent=activeFilters?" · "+activeFilters+" active":"";
+    root.innerHTML = rows.length ? rows.map(product => {
+      const status=product.status||"Published", price=catalogueEdit.effective(product.price,product.salePrice);
+      const variants=variantSummary(product), conflict=catalogueEdit.priceConflict(product.price,product.salePrice);
+      const recorded=Number.isSafeInteger(product.stockOnHand);
+      let stockLabel=recorded ? product.stockOnHand+" units recorded":"Stock unconfirmed";
+      if(product.productType==="Custom Sewing"&&!recorded)stockLabel="Made to measure";
+      const statusClass=status==="Draft"?"is-draft":status==="Out of Stock"?"is-out":"is-published";
+      return `
+        <article class="product-row">
+          <img src="${escapeHTML(imageOf(product))}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='../assets/img/materials/sample-photo-pending.svg'">
+          <div class="product-row-info">
+            <h3>${escapeHTML(product.name || "Untitled Product")}</h3>
+            <p class="product-sku">${escapeHTML(product.sku || product.id)}</p>
+            <div class="product-kinds"><span class="status-pill ${statusClass}">${escapeHTML(status)}</span><span>${escapeHTML(product.category||"Collection")}</span></div>
+            ${variants?`<small class="variant-summary">${escapeHTML(variants)}</small>`:""}
+            <small class="row-commerce">${price==null?"Price unconfirmed":money(price)} <span aria-hidden="true">·</span> ${escapeHTML(stockLabel)}</small>
+            ${conflict?`<small class="price-review-warning">Price needs review</small>`:""}
+          </div>
+          <div class="row-actions" ${state.role !== "admin" ? "hidden" : ""}>
+            <button type="button" class="edit-action" data-edit-product="${escapeHTML(product.id)}" aria-label="Edit ${escapeHTML(product.name)}">Edit</button>
+            <button type="button" data-duplicate-product="${escapeHTML(product.id)}" aria-label="Duplicate ${escapeHTML(product.name)}">Duplicate</button>
+          </div>
+        </article>`;
+    }).join("") : `<div class="admin-card empty-state"><h2>No matching products</h2><p>Try changing your search or filters.</p><button type="button" class="secondary-btn" data-clear-product-filters>Clear filters</button></div>`;
   }
 
   function renderLatestProducts() {
@@ -387,15 +425,37 @@
     }
   }
 
+  let sidebarTrigger=null;
+  function closeSidebar(restoreFocus=false) {
+    $(".sidebar").classList.remove("open"); $("#sidebarScrim").hidden=true;
+    for(const id of ["mobileSidebarBtn","mobileMoreBtn"]) $("#"+id).setAttribute("aria-expanded","false");
+    if(restoreFocus&&sidebarTrigger?.isConnected)sidebarTrigger.focus();
+    sidebarTrigger=null;
+  }
+  function toggleSidebar(event) {
+    if($(".sidebar").classList.contains("open"))return closeSidebar(true);
+    sidebarTrigger=event.currentTarget;
+    $(".sidebar").classList.add("open"); $("#sidebarScrim").hidden=false;
+    for(const id of ["mobileSidebarBtn","mobileMoreBtn"]) $("#"+id).setAttribute("aria-expanded","true");
+    $(".sidebar [data-view]:not([hidden])")?.focus();
+  }
   function switchView(view) {
-    const allowed = state.role === 'admin' ? ['dashboard','products','orders','sales','expenses','restock','settings','contact','accounts','allocations'] : state.role === 'staff' ? ['dashboard','products','orders','sales','expenses','restock'] : ['portfolio'];
+    const allowed = state.role === 'admin' ? ['dashboard','products','orders','sales','expenses','restock','settings','contact','accounts','allocations','catalogue'] : state.role === 'staff' ? ['dashboard','products','orders','sales','expenses','restock'] : ['portfolio'];
     if (!allowed.includes(view)) return;
     state.view = view;
     if (view === 'accounts' || view === 'allocations') window.TimzyRoles?.loadAccounts().catch(error => toast(error.message));
     $$(".admin-view").forEach(section => section.hidden = section.id !== `${view}View`);
-    $$("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
-    $("#viewTitle").textContent = view.charAt(0).toUpperCase() + view.slice(1);
-    $(".sidebar")?.classList.remove("open");
+    $$(".side-nav [data-view],.mobile-workspace-nav [data-view]").forEach(button => {
+      const active=button.dataset.view===view;button.classList.toggle("active",active);
+      if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
+    });
+    const labels={dashboard:"Dashboard",products:"Products",orders:"Orders",sales:"Sales",expenses:"Expenses",restock:"Restock requests",settings:"Settings",contact:"Contact information",accounts:"Account permissions",allocations:"Investor products",portfolio:"My products",catalogue:"Catalogue tools"};
+    $("#viewTitle").textContent=labels[view];
+    $("#quickAddProduct").hidden=state.role!=="admin"||view==="products"||view==="catalogue";
+    if(view!=="catalogue")$("#legacyCatalogueTools").open=false;
+    closeSidebar(false);
+    window.scrollTo?.({top:0,behavior:"instant"});
+    if(view==="orders"&&state.role==="admin")window.TimzyOrders?.load();
   }
 
   function populateMaterialOptions(selected = "") {
@@ -454,6 +514,7 @@
 
   function revealEditor() {
     syncDiscountHint();
+    $$("#productForm details").forEach(d=>d.open=false);
     editorTrigger = document.activeElement;
     $("#productModal").hidden = false;
     document.body.classList.add('editor-open');
@@ -468,7 +529,7 @@
     root.replaceChildren();
     list.forEach((variant, index) => {
       const row = document.createElement("fieldset");
-      const legend = document.createElement("legend"); legend.textContent = "Variety / colour " + (index + 1); row.append(legend);
+      const legend = document.createElement("legend"); legend.textContent = variant.color || "New variety / colour"; row.append(legend);
       const preview=document.createElement("img");
       preview.alt=(variant.color||"Fabric variety")+" — preview";
       preview.width=96;preview.height=96;preview.loading="lazy";
@@ -497,7 +558,7 @@
           }else current[index][key] = key === "sizes" ? input.value.split(",").map(x=>x.trim()).filter(Boolean) : key === "stockOnHand" ? (input.value === "" ? null : Number(input.value)) : key === "price" ? (input.value === "" ? null : Number(input.value)) : input.value;
           if (key === "price") current[index]._priceEdited = true;
           if (key === "image") syncPreview(input.value);
-          if (key === "color"||key === "kind") preview.alt=current[index].color+" — preview";
+          if (key === "color"||key === "kind") {preview.alt=current[index].color+" — preview";legend.textContent=current[index].color||"New variety / colour";}
           form.elements.variantsJson.value = JSON.stringify(current);
         });
         label.append(input); row.append(label);
@@ -746,11 +807,17 @@
       }
     }
 
+    if (product.status==="Published"&&previousPriceRecord?.status!=="Published") {
+      if (!confirm("Publish this product to the public shop? Confirm its physical sample, price, availability and selling details, or keep it as Draft for review.")) return;
+    }
     const editingId = state.editingId;
     const revision = state.editingRevision;
+    const saveSession=state.session,saveUID=state.uid;
+    const checkSave=()=>{if(state.session!==saveSession||state.uid!==saveUID||state.role!=="admin"||state.editingId!==editingId)throw Error("Product editor or account changed. Reopen the product before saving.");};
     const productId = editingId || slugify(product.name) || `product-${Date.now()}`;
     const uploadedFileNames = state.pendingFiles.map(file => file.name);
     const newUrls = await uploadPendingImages(productId);
+    checkSave();
     if (product.variants.length && newUrls.length) {
       const normalizeName = value => slugify(String(value || "").replace(/\.[^.]+$/, ""));
       product.variants = product.variants.map(variant => {
@@ -774,7 +841,9 @@
     const {fabricProfile, ...productDocument} = product;
     const ref = fb.db.collection(collections.products).doc(productId);
     await fb.db.runTransaction(async tx => {
+      checkSave();
       const snapshot = await tx.get(ref);
+      checkSave();
       if (editingId) {
         const current = snapshot.exists ? snapshot.data().updatedAt ?? null : null;
         const same = revision === null ? current === null : typeof revision.isEqual === 'function' && current != null && revision.isEqual(current);
@@ -1128,12 +1197,21 @@
     });
 
     $("#logoutBtn").addEventListener("click", () => fb.auth.signOut());
-    $("#mobileSidebarBtn").addEventListener("click", () => $(".sidebar").classList.toggle("open"));
+    $("#mobileSidebarBtn").addEventListener("click",toggleSidebar);
+    $("#mobileMoreBtn").addEventListener("click",toggleSidebar);
+    $("#sidebarScrim").addEventListener("click",()=>closeSidebar(true));
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$(".sidebar").classList.contains("open"))closeSidebar(true);});
+    window.matchMedia?.("(min-width:981px)")?.addEventListener?.("change",e=>{if(e.matches)closeSidebar(false);});
+    $("#clearProductFilters").addEventListener("click",()=>clearProductFilters());
+    $("#productForm").addEventListener("invalid",e=>{const details=e.target.closest("details");if(details)details.open=true;},true);
 
     document.addEventListener("click", event => {
       const viewButton = event.target.closest("[data-view]");
       if (viewButton) switchView(viewButton.dataset.view);
 
+      const review=event.target.closest("[data-review-jump]");if(review)jumpToReview(review.dataset.reviewJump);
+      const quick=event.target.closest("[data-status-quick]");if(quick&&state.role==="admin") {$("#productStatusFilter").value=quick.dataset.statusQuick;renderProducts();}
+      if(event.target.closest("[data-clear-product-filters]"))clearProductFilters();
       const edit = event.target.closest("[data-edit-product]");
       if (edit) openEditProduct(edit.dataset.editProduct);
 
@@ -1453,4 +1531,5 @@
   window.TimzyAdmin = {state, escapeHTML, money, toast, imageOf};
   document.addEventListener("DOMContentLoaded", init);
 })();
+
 

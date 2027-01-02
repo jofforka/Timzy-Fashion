@@ -49,6 +49,9 @@ const bootstrap = admin => `
    await admin.goto(base+'/admin/index.html');
    await admin.waitForFunction(()=>window.TimzyAdmin?.state.role==='admin');
    await admin.locator('[data-view="products"]').first().click();
+   assert(await admin.locator('#seedFabricDrafts').isHidden(),'Legacy actions absent from product workspace');
+   await admin.locator('.side-nav [data-view="catalogue"]').click();
+   await admin.locator('#legacyCatalogueTools summary').click();
    await admin.locator('#seedFabricDrafts').click();
    await admin.waitForFunction(()=>window.TimzyAdmin.state.products.length===3);
    const drafts=await admin.evaluate(()=>window.TimzyAdmin.state.products);
@@ -58,6 +61,28 @@ const bootstrap = admin => `
    await admin.evaluate(async()=>{await TIMZY_FIREBASE.db.collection('products').doc('alabamu').update({description:'Merchant-owned description'});});
    await admin.locator('#seedFabricDrafts').click();
    await admin.waitForFunction(()=>window.TimzyAdmin.state.products.find(p=>p.id==='alabamu')?.description==='Merchant-owned description');
+   await admin.locator('.side-nav [data-view="products"]').click();
+   for(const width of [320,390,768,1280]){
+     await admin.setViewportSize({width,height:844});
+     assert(await admin.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Owner product workspace must not overflow at '+width);
+     assert(await admin.locator('#seedMensFabricDrafts').isHidden());
+     assert(await admin.locator('#addProductBtn').isVisible());
+     assert((await admin.locator('#addProductBtn').boundingBox()).y<340);
+     await admin.locator('[data-status-quick="Draft"]').click();
+     assert.equal(await admin.locator('#productTable .product-row').count(),3);
+     await admin.locator('[data-status-quick="Published"]').click();
+     assert.equal(await admin.locator('#productTable .product-row').count(),0);
+     await admin.locator('[data-status-quick="All"]').click();
+     if(width<=980){
+       await admin.locator('.side-nav [data-view="products"]').waitFor({state:'hidden'});
+       await admin.locator('#mobileMoreBtn').click();
+       await admin.locator('.side-nav [data-view="catalogue"]').waitFor({state:'visible'});
+       await admin.keyboard.press('Escape');
+       await admin.locator('.side-nav [data-view="catalogue"]').waitFor({state:'hidden'});
+       assert(await admin.locator('.side-nav [data-view="catalogue"]').isHidden());
+     }
+   }
+   await admin.setViewportSize({width:1280,height:900});
    await admin.locator('[data-edit-product="sanrose"]').click();
    await admin.waitForFunction(()=>[...document.querySelectorAll('#imagePreviewGrid img')].every(i=>i.complete&&i.naturalWidth===1000));
    assert.equal(await admin.locator('#imagePreviewGrid img').count(),8);
@@ -65,6 +90,34 @@ const bootstrap = admin => `
    // Save the unpriced draft through the actual admin form + rules.
    await admin.locator('#productForm').evaluate(f=>f.requestSubmit());
    await admin.waitForFunction(()=>document.querySelector('#productModal').hidden);
+   // Owner-only order register through the actual UI; no sale or inventory mutation.
+   await admin.locator('.side-nav [data-view="orders"]').click();
+   await admin.locator('#newOrderBtn').waitFor();
+   await admin.waitForFunction(()=>!document.querySelector('#newOrderBtn').disabled);
+   await admin.locator('#newOrderBtn').click();
+   await admin.locator('#orderForm [name="customer"]').fill('Emulator Customer');
+   await admin.locator('#orderForm [name="items"]').fill('Two yards of selected fabric');
+   admin.once('dialog',d=>d.accept());
+   await admin.locator('#orderForm [type="submit"]').click();
+   await admin.locator('#orderList article').waitFor();
+   assert.match(await admin.locator('#orderList').innerText(),/Emulator Customer/);
+   await admin.locator('[data-edit-order]').click();
+   await admin.locator('#orderForm [name="status"]').selectOption('Confirmed');
+   await admin.locator('#orderForm [name="total"]').fill('1000');
+   await admin.locator('#orderForm [name="payment"]').selectOption('Paid');
+   await admin.locator('#orderForm [name="paymentRef"]').fill('Emulator receipt');
+   admin.once('dialog',d=>d.accept());
+   await admin.locator('#orderForm [type="submit"]').click();
+   await admin.waitForFunction(()=>document.querySelector('#orderList').textContent.includes('Confirmed'));
+   const checkOrder=await admin.evaluate(async()=>({
+     orders:(await TIMZY_FIREBASE.db.collection('shopOrders').get()).size,
+     sales:(await TIMZY_FIREBASE.db.collection('sales').get()).size,
+     product:(await TIMZY_FIREBASE.db.collection('products').doc('sanrose').get()).data()
+   }));
+   assert.equal(checkOrder.orders,1);assert.equal(checkOrder.sales,0);assert.equal(checkOrder.product.status,'Draft');
+   assert(checkOrder.product.variants.every(v=>v.stockOnHand===null&&v.price===null));
+   await admin.locator('.side-nav [data-view="products"]').click();
+   console.log('PASS: Mobile owner workspace across 4 widths, separate tools, draft filters, private order create/update, no sale/stock mutation.');
    // Publication and purchase fixtures exist only inside the emulator.
    await admin.evaluate(async()=>{
      for(const p of window.TimzyAdmin.state.products) await TIMZY_FIREBASE.db.collection('products').doc(p.id).update({status:'Published'});
@@ -348,6 +401,8 @@ const bootstrap = admin => `
    await fallback.locator('#studioSave').click();assert(await fallback.locator('#studioStatus').textContent().then(x=>x.includes('saved')));
    console.log('PASS: actual WebGL garment switching, rotations, build, trousers and footwear; colourized rendered fallback with library unavailable.');
    // Actual admin UI: hosted image checks, private create-only import and repeat safety.
+   await admin.locator('.side-nav [data-view="catalogue"]').click();
+   await admin.locator('#legacyCatalogueTools summary').click();
    await admin.locator('#prepareAtelierDrafts').waitFor();
    admin.once('dialog',d=>d.accept());
    await admin.locator('#prepareAtelierDrafts').click();
@@ -377,6 +432,8 @@ const bootstrap = admin => `
    },namedRepair);
    await admin.locator('[data-view="products"]').first().click();
    admin.once('dialog',d=>d.accept());
+   await admin.locator('.side-nav [data-view="catalogue"]').click();
+   await admin.locator('#legacyCatalogueTools summary').click();
    await admin.locator('#repairMaterialCatalogue').click();
    await admin.waitForFunction(()=>document.querySelector('#materialRepairStatus').textContent.includes('Updated:') && document.querySelector('#materialRepairStatus').textContent.split('Guarded/skipped:')[0].includes('high-target') && document.querySelector('#materialRepairStatus').textContent.split('Guarded/skipped:')[0].includes('hollandis'));
    for(const r of namedRepair){
@@ -399,6 +456,14 @@ const bootstrap = admin => `
    console.log('PASS: owner-only named sample repair through actual admin UI, zero commerce changes, neutral product visuals, safe external links, no zoom, unnamed draft remains hidden.');
    assert.deepEqual(errors,[]);
 
+   await shop.goto(base+'/checkout.html');
+   await shop.waitForFunction(()=>window.Timzy);
+   await shop.evaluate(()=>Timzy.cart.save([]));
+   await shop.locator('#checkoutEmpty').waitFor();
+   assert(await shop.locator('#checkoutForm').isHidden());
+   assert(await shop.locator('#checkoutEmpty a').first().isVisible());
+   console.log('PASS: Empty checkout safely returns shoppers to collections.');
    console.log('PASS: Chromium mobile storefront, all 14 images/colors, 3 cards, admin draft import/edit/save, idempotency, Firebase writes, blocked unknown commerce, variant basket/WhatsApp, stale price and legacy outfit.');
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));await env.cleanup();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+

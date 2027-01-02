@@ -106,7 +106,8 @@ assert.match(app.card(referenceInquiry),/Reference image · enquiry only/);
 assert.match(app.card(referenceInquiry),/View &amp; Enquire/);
 assert.match(app.card({...referenceInquiry,id:'high-target'}),/Reference patterns · exact sample not confirmed/);
 assert.match(app.card({...referenceInquiry,id:'hollandis'}),/Historical reference · exact sample not confirmed/);
-assert.match(app.card({...inquiry,variants:[{color:'Blue'},{color:'Red'}]}),/2 listed varieties/);
+assert.match(app.card({...inquiry,variants:[{color:'Blue'},{color:'Red'}]}),/2 colours/);
+assert.match(app.card({...inquiry,variants:[{color:'Lion head | Blue'},{color:'Lion head | Red'},{color:'Elephant | White'}]}),/2 varieties · 3 colour options/);
 assert.match(app.card({...inquiry,price:5000}),/View Details/,'A priced material without recorded stock does not promise immediate buying');
 assert.match(app.card({...inquiry,price:5000,stockOnHand:25,sizes:'Yard'}),/View &amp; Buy/);
 assert.match(app.card({...inquiry,variants:[{color:"Blue"}]}),/View &amp; Enquire/,'Unpriced variant remains an enquiry, rather than a misleading buy CTA');
@@ -165,8 +166,8 @@ assert.equal(nodes['.floating-whatsapp'].href, 'https://wa.me/' + win.TIMZY_CONF
 
 assert.match(shop, /Ready-made &amp; Outfits/);
 assert.match(shop, /Fabrics &amp; Materials/);
-assert.match(shop, /shop-showcase\.css\?v=12/);
-assert.match(shop, /shop-showcase\.js\?v=10/);
+assert.match(shop, /shop-showcase\.css\?v=13/);
+assert.match(shop, /shop-showcase\.js\?v=11/);
 assert.match(shop, /class="shop-bag-btn" data-open-bag/);
 assert.match(shop, /id="products"/);
 assert.doesNotMatch(shop, /Find your next|signature style|showcase-intro-note/,
@@ -248,8 +249,8 @@ app.products=app.products.map(p=>p.id===first.id?lockedConcept:p);
 assert.match(app.cart.validationError(),/enquiry-only/,'A previously added item cannot bypass an explicit enquiry-only badge');
 app.products=app.products.map(p=>p.id===first.id?first:p);
 
-assert.match(productHTML, /product-purchase\.js\?v=8/);
-assert.match(productHTML, /product-purchase\.css\?v=4/);
+assert.match(productHTML, /product-purchase\.js\?v=9/);
+assert.match(productHTML, /product-purchase\.css\?v=9/);
 assert.doesNotMatch(productHTML, /muted-section|Care &amp; Finishing|Care & Finishing/,
   'Redundant product details section removed');
 assert.match(productCSS, /product-material-link/);
@@ -292,4 +293,5 @@ console.log('PASS: Admin section choices feed the correct storefront tabs withou
 assert.doesNotMatch(shop, /class="collection-brand-mark"/, "No duplicate logo in collection hero");
 
 require("./material-catalogue-repair.test.cjs");
+
 

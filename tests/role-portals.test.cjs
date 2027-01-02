@@ -7,7 +7,7 @@ const nodes=new Map(), reads=[], passwordRequests=[];
 function node(id){
  if(!nodes.has(id))nodes.set(id,{hidden:false,value:'',textContent:'',innerHTML:'',dataset:{},options:[],
   elements:new Proxy({}, {get:(o,k)=>o[k]??(o[k]={value:'',addEventListener(){}})}),
-  classList:{add(){},remove(){},toggle(){}},listeners:{},addEventListener(name,fn){this.listeners[name]=fn;},reset(){},replaceChildren(){this.innerHTML='';},querySelectorAll(){return [];}});
+  classList:{add(){},remove(){},toggle(){}},setAttribute(){},removeAttribute(){},listeners:{},addEventListener(name,fn){this.listeners[name]=fn;},reset(){},replaceChildren(){this.innerHTML='';},querySelectorAll(){return [];}});
  return nodes.get(id);
 }
 let init,authChange,settingsRelease;
@@ -60,3 +60,4 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
  assert.deepEqual(passwordRequests,['investor@example.com'],'Password link requested only on explicit button click');
  console.log('PASS: Actual portal routing, scoped queries, disabled accounts and delayed-response isolation.');
 })().catch(e=>{console.error(e);process.exitCode=1});
+

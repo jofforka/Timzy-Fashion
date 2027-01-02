@@ -74,6 +74,25 @@ const {doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,writ
   await no(getDoc(doc(db,'customerOrders/private')));
   await no(updateDoc(doc(db,'investorCatalog/investor-a/items/public'),{agreedPrice:1}));
  }
+ // Separate owner-only order register; immutable creation metadata and no customer-field leaks.
+ const order={customer:'Emulator customer',phone:'',reference:'Enquiry reference',delivery:'To confirm',items:'Fabric sample enquiry',status:'Enquiry',total:null,payment:'Unconfirmed',paymentRef:'',createdBy:ownerId,createdAt:now(),updatedAt:now()};
+ await ok(setDoc(doc(owner,'shopOrders/order-one'),order));
+ await ok(getDocs(collection(owner,'shopOrders')));
+ for(const db of [staff,investor,other,inactive,impostor,anon]){
+   await no(getDoc(doc(db,'shopOrders/order-one')));
+   await no(getDocs(collection(db,'shopOrders')));
+   await no(setDoc(doc(db,'shopOrders/forged'),order));
+   await no(updateDoc(doc(db,'shopOrders/order-one'),{status:'Completed',updatedAt:now()}));
+ }
+ await no(setDoc(doc(owner,'shopOrders/bad'),{...order,privateBankAccount:'forbidden'}));
+ await no(setDoc(doc(owner,'shopOrders/bad'),{...order,customer:''}));
+ await no(updateDoc(doc(owner,'shopOrders/order-one'),{payment:'Paid',updatedAt:now()}));
+ await no(updateDoc(doc(owner,'shopOrders/order-one'),{total:-1,updatedAt:now()}));
+ await no(updateDoc(doc(owner,'shopOrders/order-one'),{createdBy:'other',updatedAt:now()}));
+ await ok(updateDoc(doc(owner,'shopOrders/order-one'),{status:'Confirmed',total:1000,payment:'Paid',paymentRef:'Manually checked reference',updatedAt:now()}));
+ await no(deleteDoc(doc(owner,'shopOrders/order-one')));
+ await no(setDoc(doc(owner,'orders/immutable'),{amount:1}));
+ console.log('PASS: owner-only order register, strict schema, scoped reads, valid manual payment reference, immutable create data and payment-order separation.');
  for(const [db,uid] of [[investor,'investor-a'],[inactive,'inactive'],[impostor,'another-uid']]) await no(setDoc(doc(db,'sales/forged-'+uid),receipt(uid)));
  for(const db of [staff,inactive,impostor,anon]) await no(getDoc(doc(db,'investorCatalog/investor-a/items/public')));
  for(const type of ['sales']) {
@@ -248,3 +267,4 @@ const {doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,writ
  console.log('PASS: Spark admin, staff, investor isolation, disabled access, privilege escalation and manual ledger validation.');
  } finally {await env.cleanup();}
 })().catch(e=>{console.error(e);process.exitCode=1});
+

@@ -190,6 +190,9 @@
       : soldOut ? '<span class="showcase-card__badge">Sold out</span>'
         : outfits(p) && /custom sewing/i.test(String(p.productType || ''))
           ? '<span class="showcase-card__badge">Made to measure</span>' : '';
+    const variants=Array.isArray(p.variants)?p.variants:[];
+    const kinds=new Set(variants.map(v=>String(v.color||"").split(" | ")).filter(parts=>parts.length===2&&parts[0]).map(parts=>parts[0]));
+    const variantLabel=kinds.size?kinds.size+" varieties · "+variants.length+" colour options":variants.length+" colours";
     return `<article class="showcase-card${material?' showcase-card--fabric':''}" data-product-id="${esc(p.id)}" tabindex="-1">
       <a class="showcase-card__media" href="${url}" aria-label="View ${name}">
         <img src="${image}" alt="${name}" loading="${index<2?"eager":"lazy"}" ${index===0?'fetchpriority="high"':''} decoding="async"
@@ -203,7 +206,7 @@
         <strong class="showcase-card__price">${esc(cardPrice)}</strong>
         ${material&&!preview?'<span class="showcase-card__availability">'+esc(availabilityLabels[availability])+'</span>':''}
         ${swatches.length?'<div class="showcase-card__swatches" aria-label="Listed colour photographs">'+swatches.map(v=>'<img src="'+esc(v.image)+'" alt="'+esc(v.color)+'" title="'+esc(v.color)+'" loading="lazy" decoding="async" onerror="this.hidden=true">').join('')+'</div>':''}
-        ${Array.isArray(p.variants)&&p.variants.length>1?'<span class="showcase-card__varieties">'+p.variants.length+' listed varieties</span>':''}
+        ${Array.isArray(p.variants)&&p.variants.length>1?'<span class="showcase-card__varieties">'+esc(variantLabel)+'</span>':''}
         ${material?'<div class="showcase-card__actions">':''}<a class="showcase-card__buy" href="${url}" aria-label="View ${name}${actionLabel}">${action} <span aria-hidden="true">→</span></a>
         ${material?'<!-- fabric-save-slot --></div>':''}
       </div>
@@ -304,4 +307,5 @@
     }
   };
 })();
+
 

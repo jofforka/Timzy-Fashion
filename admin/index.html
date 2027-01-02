@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="admin.css?v=compact2">
+  <link rel="stylesheet" href="admin.css?v=production1">
 </head>
 <body>
   <div id="adminLogin" class="auth-screen">
@@ -30,53 +30,68 @@
   </div>
 
   <div id="adminApp" class="admin-shell" hidden>
-    <aside class="sidebar">
+    <aside class="sidebar" id="adminSidebar" aria-label="Workspace navigation">
       <a class="admin-brand" href="../index.html">
         <img src="../assets/img/timzy-logo.png" alt="Timzy Fashion">
         <span><b>TIMZY FASHION</b><small id="currentRole">Timzy Portal</small></span>
       </a>
 
-      <nav class="side-nav">
+      <nav class="side-nav" aria-label="Operations">
+        <span class="nav-group" data-operations-only>Workspace</span>
         <button class="active" data-view="dashboard" data-operations-only>Dashboard</button>
         <button data-view="products" data-operations-only>Products</button>
         <button data-view="orders" data-operations-only>Orders</button>
         <button data-view="sales" data-operations-only>Sales</button>
         <button data-view="restock" data-operations-only>Restock Requests</button>
         <button data-view="expenses" data-operations-only>Expenses</button>
+        <span class="nav-group" data-admin-only>Administration</span>
         <button data-view="settings" data-admin-only>Settings</button>
         <button data-view="contact" data-admin-only>Contact Information</button>
         <button data-view="accounts" data-admin-only>Account Permissions</button>
         <button data-view="allocations" data-admin-only>Investor Products</button>
+        <button data-view="catalogue" data-admin-only>Catalogue tools</button>
         <button data-view="portfolio" data-investor-only hidden>My Products</button>
       </nav>
 
       <div class="sidebar-footer">
-        <a href="../shop.html" target="_blank">View Store</a>
+        <a href="../shop.html" target="_blank" rel="noopener noreferrer">View Store</a>
         <button id="logoutBtn" type="button">Sign Out</button>
       </div>
     </aside>
 
+    <button id="sidebarScrim" class="sidebar-scrim" aria-label="Close workspace navigation" hidden></button>
     <main class="admin-main">
       <header class="admin-topbar">
         <div>
-          <span class="eyebrow">Timzy Operations</span>
+          <span class="workspace-brand"><span class="workspace-dot"></span> TIMZY FASHION <span id="workspaceRole"></span></span>
           <h1 id="viewTitle">Dashboard</h1>
         </div>
         <div class="top-actions">
-          <button id="mobileSidebarBtn" class="icon-control" type="button">☰</button>
+          <button id="mobileSidebarBtn" class="icon-control" type="button" aria-label="Open workspace navigation" aria-controls="adminSidebar" aria-expanded="false">☰</button>
           <button id="quickAddProduct" data-admin-only class="primary-btn" type="button">+ Add Product</button>
         </div>
       </header>
 
+      <p id="workspaceLoadStatus" role="status" class="workspace-load" hidden></p>
       <section id="dashboardView" class="admin-view">
-        <p class="admin-card">Orders are confirmed over WhatsApp. Record completed sales and expenses manually; ordinary sales entries do not change stock. Administrators can record a stock-linked sale below. Neither action calculates investor payouts. Investor product assignments show current agreed prices only. Track payouts separately.</p>
+        <div class="dashboard-intro"><div><h2>Your shop at a glance</h2><p>Manage catalogue, enquiries and daily sales.</p></div><button type="button" class="secondary-btn" data-view="products">Manage products →</button></div>
         <div class="stats-grid">
-          <article><span>Products</span><strong id="statProducts">0</strong></article>
-          <article><span>Published</span><strong id="statPublished">0</strong></article>
-          <article><span id="salesStatLabel">Recorded sales (up to 100 records)</span><strong id="statSales">₦0</strong></article>
-          <article data-admin-only><span>Expenses</span><strong id="statExpenses">₦0</strong></article>
+          <article><span>Products</span><strong id="statProducts">—</strong></article>
+          <article><span>Published</span><strong id="statPublished">—</strong></article>
+          <article data-admin-only><span>Drafts to review</span><strong id="statDrafts">—</strong></article>
+          <article><span id="salesStatLabel">Recorded sales (up to 100 records)</span><strong id="statSales">—</strong></article>
+          <article data-admin-only><span>Expenses</span><strong id="statExpenses">—</strong></article>
         </div>
 
+        <section class="admin-card action-panel" data-admin-only>
+          <div class="card-head"><h2>Needs attention</h2></div>
+          <div class="review-links">
+            <button data-review-jump="draft"><span>Drafts for review</span><strong id="reviewDrafts">—</strong></button>
+            <button data-review-jump="unpriced"><span>Price unconfirmed</span><strong id="reviewUnpriced">—</strong></button>
+            <button data-review-jump="stock"><span>Stock not recorded</span><strong id="reviewStock">—</strong></button>
+            <button data-review-jump="conflict"><span>Price conflicts</span><strong id="reviewConflicts">—</strong></button>
+          </div>
+        </section>
         <div class="dashboard-grid">
           <section class="admin-card">
             <div class="card-head"><div><span class="eyebrow">Recent</span><h2>Latest Products</h2></div><button data-view="products" data-operations-only>Manage</button></div>
@@ -88,39 +103,84 @@
             <div id="recentActivity" class="compact-list"></div>
           </section>
         </div>
+        <details class="workspace-help"><summary>How records work</summary><p>WhatsApp enquiries must be confirmed by Timzy. A manual sales entry does not change stock. Use a confirmed stock sale to deduct stock, and record investor movements separately. Totals reflect loaded records, not a complete accounting statement.</p></details>
       </section>
 
       <section id="productsView" class="admin-view" hidden>
-        <div class="view-toolbar">
-          <select id="productSectionFilter" aria-label="Filter by shop section"><option value="All">All shop sections</option><option value="outfits">Ready-made &amp; Outfits</option><option value="materials">Fabrics &amp; Materials</option><option value="accessories">Accessories &amp; Extras</option></select>
-          <input id="productSearch" type="search" placeholder="Search products...">
+        <div class="catalogue-overview" data-admin-only>
+          <button type="button" data-status-quick="All" aria-pressed="true"><small>All products</small><strong id="catalogueAll">—</strong></button>
+          <button type="button" data-status-quick="Published" aria-pressed="false"><small>Published</small><strong id="cataloguePublished">—</strong></button>
+          <button type="button" data-status-quick="Draft" aria-pressed="false"><small>Drafts</small><strong id="catalogueDrafts">—</strong></button>
+        </div>
+        <div class="catalogue-toolbar">
+          <div class="catalogue-primary"><input id="productSearch" type="search" placeholder="Search products..." aria-label="Search products"><button id="addProductBtn" data-admin-only class="primary-btn" type="button">+ New Product</button></div>
+          <details class="catalogue-filters" id="catalogueFilters"><summary>Filters and review <span id="activeAdminFilters"></span></summary>
+            <div class="view-toolbar"><select id="productSectionFilter" aria-label="Filter by shop section"><option value="All">All shop sections</option><option value="outfits">Ready-made &amp; Outfits</option><option value="materials">Fabrics &amp; Materials</option><option value="accessories">Accessories &amp; Extras</option></select>
+          
           <select id="productFilter" aria-label="Filter by category">
             <option value="All">All categories</option>
           </select>
           <select id="productStatusFilter" aria-label="Filter by product status"><option value="All">All statuses</option><option value="Draft">Drafts for review</option><option value="Published">Published</option><option value="Out of Stock">Out of stock</option></select>
           <select id="catalogueReviewFilter" aria-label="Filter catalogue review"><option value="All">All review states</option><option value="conflict">Conflicting price fields</option><option value="unpriced">Price unconfirmed</option><option value="reference">Reference / design concept</option><option value="stock">Stock not recorded</option></select>
-          <button id="seedFabricDrafts" data-admin-only type="button">Prepare missing fabric drafts</button>
-          <button id="seedMensFabricDrafts" data-admin-only type="button">Prepare men’s fabric drafts (21 types)</button><small id="mensFabricDraftStatus" data-admin-only role="status" aria-live="polite">Includes Isi Agu motif varieties with colours, plus Cashmere shades and Lining types. No stock or prices will be set.</small><button id="seedResearchDrafts" data-admin-only type="button">Prepare unique material research drafts</button><button id="publishExistingOutfitConcepts" data-admin-only type="button">Publish six existing bespoke outfit concepts</button><small id="outfitPublicationStatus" data-admin-only role="status" aria-live="polite">Illustrative made-to-measure designs, enquiry only. No prices or stock changed.</small><button id="repairMaterialCatalogue" data-admin-only type="button">Repair existing material listings</button><small id="materialRepairStatus" data-admin-only role="status" aria-live="polite">Publish six named enquiry-only materials; update two descriptions. High Target and Hollandis show sample-pending notices. The unnamed material stays private.</small><small id="researchImportStatus" data-admin-only role="status" aria-live="polite">Research references are not actual inventory. Confirm material and availability before publishing.</small>
-          <button id="prepareFinalCatalogueDrafts" data-admin-only type="button">Prepare new fabric and tailoring reference drafts</button><small id="finalCatalogueDraftStatus" data-admin-only role="status" aria-live="polite">Private owner review only; no prices, inventory or publication.</small>
-          <button id="repairFinalCatalogue" data-admin-only type="button">Correct legacy outfit and reference metadata</button><small id="finalCatalogueRepairStatus" data-admin-only role="status" aria-live="polite">Only guarded known records; no prices, stock or unrelated changes.</small>
-          <button id="prepareAtelierDrafts" data-admin-only class="primary-btn" type="button">Prepare 10 new design drafts</button><small id="atelierDraftStatus" data-admin-only role="status" aria-live="polite">AI design concepts only. Private owner review; no stock, sizes, prices or publication.</small>
-          <button id="prepareHostedOutfits" data-admin-only class="primary-btn" type="button">Prepare outfit collection</button><button id="importOutfitsBtn" data-admin-only class="primary-btn" type="button">Import outfit drafts</button><input id="outfitImportFiles" type="file" multiple accept=".json,.webp,.jpg,.jpeg,.png" hidden><p id="outfitImportStatus" data-admin-only role="status" aria-live="polite"></p><button id="addProductBtn" data-admin-only class="primary-btn" type="button">+ New Product</button>
+          <button type="button" id="clearProductFilters" class="secondary-btn">Clear filters</button></div>
+          </details>
+          <button data-view="catalogue" data-admin-only class="subtle-link" type="button">Catalogue tools ↗</button>
         </div>
-
         <p id="productResultCount" role="status" aria-live="polite"></p><div id="productTable" class="product-table"></div>
       </section>
 
-      <section id="ordersView" class="admin-view" hidden><p>WhatsApp enquiries are not automatically saved here. Confirm each order and payment directly with the customer.</p>
-        <div class="admin-card empty-state"><h2>WhatsApp Orders</h2><p>Confirm availability and payment in WhatsApp, then record completed sales manually in Sales.</p></div>
+      <section id="catalogueView" class="admin-view" hidden>
+        <div class="admin-card">
+          <div class="card-head"><div><h2>Catalogue tools</h2><p>For owner-only imports and repairs. You do not need these tools to edit, price or publish individual products.</p></div><button type="button" data-view="products">Back to products</button></div>
+          <details id="legacyCatalogueTools" class="workspace-help"><summary>Advanced imports and legacy maintenance</summary>
+            <p>Most preparation tasks have already been run. Use only if restoring a missing batch. The two publication/repair actions can make specific existing references public; read the confirmation before proceeding.</p>
+            <div class="maintenance-tools"><button id="seedFabricDrafts" class="secondary-btn" data-admin-only type="button">Prepare missing fabric drafts</button>
+          <button id="seedMensFabricDrafts" class="secondary-btn" data-admin-only type="button">Prepare men’s fabric drafts (21 types)</button><small id="mensFabricDraftStatus" data-admin-only role="status" aria-live="polite">Includes Isi Agu motif varieties with colours, plus Cashmere shades and Lining types. No stock or prices will be set.</small><button id="seedResearchDrafts" class="secondary-btn" data-admin-only type="button">Prepare unique material research drafts</button><button id="publishExistingOutfitConcepts" class="secondary-btn" data-admin-only type="button">Publish six existing bespoke outfit concepts</button><small id="outfitPublicationStatus" data-admin-only role="status" aria-live="polite">Illustrative made-to-measure designs, enquiry only. No prices or stock changed.</small><button id="repairMaterialCatalogue" class="secondary-btn" data-admin-only type="button">Repair existing material listings</button><small id="materialRepairStatus" data-admin-only role="status" aria-live="polite">Publish six named enquiry-only materials; update two descriptions. High Target and Hollandis show sample-pending notices. The unnamed material stays private.</small><small id="researchImportStatus" data-admin-only role="status" aria-live="polite">Research references are not actual inventory. Confirm material and availability before publishing.</small>
+          <button id="prepareFinalCatalogueDrafts" class="secondary-btn" data-admin-only type="button">Prepare new fabric and tailoring reference drafts</button><small id="finalCatalogueDraftStatus" data-admin-only role="status" aria-live="polite">Private owner review only; no prices, inventory or publication.</small>
+          <button id="repairFinalCatalogue" class="secondary-btn" data-admin-only type="button">Correct legacy outfit and reference metadata</button><small id="finalCatalogueRepairStatus" data-admin-only role="status" aria-live="polite">Only guarded known records; no prices, stock or unrelated changes.</small>
+          <button id="prepareAtelierDrafts" data-admin-only class="secondary-btn" type="button">Prepare 10 new design drafts</button><small id="atelierDraftStatus" data-admin-only role="status" aria-live="polite">AI design concepts only. Private owner review; no stock, sizes, prices or publication.</small>
+          <button id="prepareHostedOutfits" data-admin-only class="secondary-btn" type="button">Prepare outfit collection</button><button id="importOutfitsBtn" data-admin-only class="secondary-btn" type="button">Import outfit drafts</button><input id="outfitImportFiles" type="file" multiple accept=".json,.webp,.jpg,.jpeg,.png" hidden><p id="outfitImportStatus" data-admin-only role="status" aria-live="polite"></p></div>
+          </details>
+        </div>
+      </section>
+      
+      <section id="ordersView" class="admin-view" hidden>
+        <div data-admin-only>
+          <div class="dashboard-intro"><div><h2>Order register</h2><p>Record enquiries received through WhatsApp, then track their progress.</p></div><button type="button" id="newOrderBtn" class="primary-btn" disabled>+ Record order</button></div>
+          <p id="orderStatusMessage" class="workspace-load" role="status">Loading order register…</p>
+          <form id="orderForm" class="admin-card order-form" hidden>
+            <div class="card-head"><h2 id="orderFormHeading">Record an enquiry</h2><button type="button" id="cancelOrderBtn">Cancel</button></div>
+            <p>Enter minimal customer details from the conversation. Do not put bank account numbers, measurements or private addresses here.</p>
+            <div class="form-grid">
+              <label>Customer name / label<input name="customer" maxlength="120" required autocomplete="off"></label>
+              <label>Phone (optional)<input name="phone" type="tel" maxlength="30" autocomplete="off"></label>
+              <label>Order reference (optional)<input name="reference" maxlength="120" autocomplete="off" placeholder="WhatsApp or receipt reference"></label>
+              <label>Delivery<select name="delivery"><option>To confirm</option><option>Pickup</option><option>Delivery</option></select></label>
+              <label class="wide">Items / requested service<textarea name="items" maxlength="1200" rows="3" required placeholder="Product, variety, quantity or tailoring brief"></textarea></label>
+              <label>Order stage<select name="status"><option>Enquiry</option><option>Confirmed</option><option>In progress</option><option>Ready</option><option>Completed</option><option>Cancelled</option></select></label>
+              <label>Quoted total (₦, optional)<input name="total" type="number" min="0.01" max="1000000000" step="0.01" placeholder="Not confirmed"></label>
+              <label>Payment record<select name="payment"><option>Unconfirmed</option><option>Part paid</option><option>Paid</option><option>Refund pending</option><option>Refunded</option></select></label>
+              <label>Payment / refund reference<input name="paymentRef" maxlength="200" autocomplete="off" placeholder="Verified manually, if applicable"></label>
+            </div>
+            <p>Recording or completing an order does not take payment, reserve/deduct stock, create a sale or pay an investor. Record confirmed sales separately and avoid duplicate sales.</p>
+            <div class="order-actions"><button type="submit" class="primary-btn">Save order record</button></div>
+          </form>
+          <div class="admin-card" id="orderRegister" hidden>
+            <div class="card-head"><h2>Recent orders</h2><button type="button" id="refreshOrdersBtn">Refresh</button></div>
+            <div class="order-controls"><input id="orderSearch" type="search" aria-label="Search order records" placeholder="Search customer, item or reference"><select id="orderFilter" aria-label="Filter order stage"><option value="">All stages</option><option>Enquiry</option><option>Confirmed</option><option>In progress</option><option>Ready</option><option>Completed</option><option>Cancelled</option></select></div>
+            <p id="orderCount" role="status"></p><div id="orderList" class="order-grid"></div>
+          </div>
+        </div>
+        <div class="admin-card" data-staff-form><h2>Confirm orders with the owner</h2><p>WhatsApp messages are not automatically saved. Forward confirmed customer requirements to the owner, who manages the private customer order register. Record completed sales only when payment is confirmed.</p></div>
       </section>
 
       <section id="salesView" class="admin-view" hidden>
         <div class="admin-card">
           <div class="card-head"><div><span class="eyebrow">Daily Records</span><h2>Sales</h2></div></div>
           <form id="saleForm" class="record-form">
-            <input name="description" placeholder="Sale description" required>
-            <input name="amount" type="number" min="0" placeholder="Amount" required>
-            <input name="date" type="date" required>
+            <label>Description<input name="description" placeholder="Sale description" required></label>
+            <label>Amount (₦)<input name="amount" type="number" min="0.01" step="0.01" placeholder="Amount" required></label>
+            <label>Date<input name="date" type="date" required></label>
             <button class="primary-btn" type="submit">Add Sale</button>
           </form>
           <form id="stockSaleForm" class="form-grid" data-admin-only><h3>Confirmed stock sale</h3><label>Product<select name="productId" required></select></label><label>Colour<select name="colour"></select></label><label>Quantity sold<input name="quantity" type="number" min="1" step="1" required></label><label>Total received (₦)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Date<input name="date" type="date" required></label><label>Receipt / reference<input name="reference" maxlength="200" required></label><button type="submit" class="primary-btn">Record sale and deduct stock</button><small>Use only for confirmed sales not already recorded. Investor ledger is separate.</small></form><div id="dailyShopSummary" role="status"></div>
@@ -132,7 +192,7 @@
         <div class="admin-card">
           <h2>Inventory restock requests</h2>
           <p>Staff can request restocking but cannot modify inventory. The administrator reviews and updates stock separately.</p>
-          <form id="restockForm" class="record-form">
+          <form id="restockForm" class="record-form" data-staff-form>
             <label>Product<select name="productId" id="restockProduct" required></select></label>
             <label>Reason / requested quantity<input name="note" maxlength="500" required></label>
             <button type="submit" class="primary-btn">Request Restock</button>
@@ -145,9 +205,9 @@
         <div class="admin-card">
           <div class="card-head"><div><span class="eyebrow">Daily Records</span><h2>Expenses</h2></div></div>
           <form id="expenseForm" class="record-form">
-            <input name="description" placeholder="Expense description" required>
-            <input name="amount" type="number" min="0" placeholder="Amount" required>
-            <input name="date" type="date" required>
+            <label>Description<input name="description" placeholder="Expense description" required></label>
+            <label>Amount (₦)<input name="amount" type="number" min="0.01" step="0.01" placeholder="Amount" required></label>
+            <label>Date<input name="date" type="date" required></label>
             <button class="primary-btn" type="submit">Add Expense</button>
           </form>
           <p>Staff submissions remain pending until the main administrator approves them. Pending expenses do not reduce the approved expense total.</p>
@@ -245,12 +305,19 @@
       </section>
 
     </main>
+    <nav class="mobile-workspace-nav" aria-label="Quick workspace navigation" data-operations-only>
+      <button type="button" data-view="dashboard"><span aria-hidden="true">▦</span>Home</button>
+      <button type="button" data-view="products"><span aria-hidden="true">▤</span>Products</button>
+      <button type="button" data-view="orders"><span aria-hidden="true">▣</span>Orders</button>
+      <button type="button" data-view="sales"><span aria-hidden="true">₦</span>Sales</button>
+      <button type="button" id="mobileMoreBtn" aria-controls="adminSidebar" aria-expanded="false"><span aria-hidden="true">•••</span>More</button>
+    </nav>
   </div>
 
   <div id="productModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle" hidden>
     <div class="modal-card product-editor">
       <header class="modal-head">
-        <div><span class="eyebrow">Product CMS</span><h2 id="productModalTitle">Add Product</h2></div>
+        <div><span class="eyebrow">Catalogue editor</span><h2 id="productModalTitle">Add Product</h2></div>
         <button id="closeProductModal" aria-label="Close product editor" type="button">×</button>
       </header>
 
@@ -327,8 +394,8 @@
           </section>
 
           <section>
-            <h3>Product Media</h3>
-            <fieldset id="fabricProfileFields"><legend>Fabric discovery details</legend><p>Only enter specifications and uses you have verified. Leave unknown details blank.</p><label>Composition<input name="fabric_composition" maxlength="400"></label><label>Fabric width (include units)<input name="fabric_width" maxlength="180" placeholder="e.g. 150 cm / 59 in, if verified"></label><label>Fabric weight (include units)<input name="fabric_weight" maxlength="400" placeholder="e.g. 180 GSM, if verified"><small>Width and weight together support up to 400 characters.</small></label><label>Texture, feel and drape<input name="fabric_feel" maxlength="400"></label><label>Breathability<input name="fabric_breathability" maxlength="400"></label><label>Care instructions<input name="fabric_care" maxlength="400"></label><label>Recommended uses<input name="fabric_uses" maxlength="400"></label><label>Fabric movement video (direct HTTPS MP4 or WebM)<input name="fabric_videoUrl" type="url" maxlength="2000" placeholder="https://…/fabric.mp4"></label><label>Suitable occasions (select all that apply)<select name="fabric_occasions" multiple size="5"><option value="wedding">Wedding &amp; celebration</option><option value="work">Work &amp; formal</option><option value="festive">Festive &amp; cultural</option><option value="graduation">Graduation</option><option value="everyday">Everyday style</option></select></label><small>Occasion filters use only these merchant-selected tags. Blank fields display as not provided.</small></fieldset><label>Quick-start material preset<select id="fabricPreset"><option value="">Choose one of the three fabrics</option><option value="alabamu">Alabamu Viscose Rayon Suiting</option><option value="sanrose">Original Italian Virgin Linkloom Sanrose</option><option value="tr-superfine">TR Superfine Eco Friendly by Linkloom</option></select></label><button type="button" id="loadFabricPreset" class="btn btn-outline">Load fabric colors as draft</button><p>Prepared WebP images are included in each preset. You can replace them below. Files named <code>alabamu--teal-green.webp</code> (or ending in <code>--teal-green.webp</code>) will be assigned to the corresponding color automatically when saved.</p><div id="variantStockEditor"></div><p>Edit each variety price separately, or leave it blank. Changing the product price applies it to varieties unless you explicitly edit their own price.</p><button type="button" id="addVariantStock">+ Add variety / colour</button><label hidden>Color variants (JSON array)<textarea name="variantsJson" rows="10" spellcheck="false" placeholder='[{"color":"Teal Green","image":"https://...","stockOnHand":null,"price":null,"sizes":[]}]'></textarea><small>Up to 8 colors, each with an image, stock, price and up to 40 size / selling unit labels. Leave unknown values null. Prepared paths work in the storefront; use ../assets/img/ paths only for admin previews. Unknown values stay null.</small></label>
+            <h3>Varieties, photos &amp; details</h3>
+            <fieldset id="fabricProfileFields"><legend>Fabric specifications</legend><details class="workspace-help"><summary>Optional fabric specifications</summary><p>Only enter specifications and uses you have verified. Leave unknown details blank.</p><label>Composition<input name="fabric_composition" maxlength="400"></label><label>Fabric width (include units)<input name="fabric_width" maxlength="180" placeholder="e.g. 150 cm / 59 in, if verified"></label><label>Fabric weight (include units)<input name="fabric_weight" maxlength="400" placeholder="e.g. 180 GSM, if verified"><small>Width and weight together support up to 400 characters.</small></label><label>Texture, feel and drape<input name="fabric_feel" maxlength="400"></label><label>Breathability<input name="fabric_breathability" maxlength="400"></label><label>Care instructions<input name="fabric_care" maxlength="400"></label><label>Recommended uses<input name="fabric_uses" maxlength="400"></label><label>Fabric movement video (direct HTTPS MP4 or WebM)<input name="fabric_videoUrl" type="url" maxlength="2000" placeholder="https://…/fabric.mp4"></label><label>Suitable occasions (select all that apply)<select name="fabric_occasions" multiple size="5"><option value="wedding">Wedding &amp; celebration</option><option value="work">Work &amp; formal</option><option value="festive">Festive &amp; cultural</option><option value="graduation">Graduation</option><option value="everyday">Everyday style</option></select></label><small>Occasion filters use only these merchant-selected tags. Blank fields display as not provided.</small></details></fieldset><details class="workspace-help"><summary>Optional fabric presets</summary><label>Quick-start material preset<select id="fabricPreset"><option value="">Choose one of the three fabrics</option><option value="alabamu">Alabamu Viscose Rayon Suiting</option><option value="sanrose">Original Italian Virgin Linkloom Sanrose</option><option value="tr-superfine">TR Superfine Eco Friendly by Linkloom</option></select></label><button type="button" id="loadFabricPreset" class="btn btn-outline">Load fabric colors as draft</button><p>Prepared WebP images are included in each preset. You can replace them below. Files named <code>alabamu--teal-green.webp</code> (or ending in <code>--teal-green.webp</code>) will be assigned to the corresponding color automatically when saved.</p></details><h4>Varieties and colours</h4><div id="variantStockEditor"></div><p>Edit each variety price separately, or leave it blank. Changing the product price applies it to varieties unless you explicitly edit their own price.</p><button type="button" id="addVariantStock">+ Add variety / colour</button><label hidden>Color variants (JSON array)<textarea name="variantsJson" rows="10" spellcheck="false" placeholder='[{"color":"Teal Green","image":"https://...","stockOnHand":null,"price":null,"sizes":[]}]'></textarea><small>Up to 8 colors, each with an image, stock, price and up to 40 size / selling unit labels. Leave unknown values null. Prepared paths work in the storefront; use ../assets/img/ paths only for admin previews. Unknown values stay null.</small></label>
 
             <div id="imagePreviewGrid" class="image-preview-grid"></div>
 
@@ -380,7 +447,7 @@
     </div>
   </div>
 
-  <div id="adminToast" class="admin-toast"></div>
+  <div id="adminToast" class="admin-toast" role="status" aria-live="polite"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -390,8 +457,10 @@
   <script src="../assets/js/firebase.js"></script>
   <script src="product-placement.js?v=1"></script>
   <script src="outfit-atelier-import.js?v=1"></script>
-  <script src="../assets/js/fabric-profile.js?v=2"></script><script src="material-research-import.js?v=2"></script><script src="mens-fabric-drafts.js?v=3"></script><script src="material-catalogue-repair.js?v=3"></script><script src="outfit-concept-publication.js?v=1"></script><script src="catalogue-edit-policy.js?v=4"></script><script src="catalogue-finalization.js?v=1"></script><script src="admin.js?v=mens-fabrics-2"></script>
+  <script src="../assets/js/fabric-profile.js?v=2"></script><script src="material-research-import.js?v=2"></script><script src="mens-fabric-drafts.js?v=3"></script><script src="material-catalogue-repair.js?v=3"></script><script src="outfit-concept-publication.js?v=1"></script><script src="catalogue-edit-policy.js?v=4"></script><script src="catalogue-finalization.js?v=1"></script><script src="admin.js?v=production1"></script>
   <script src="spark-roles.js?v=investor-ledger-2"></script>
+  <script src="order-register.js?v=1"></script>
 </body>
 </html>
+
 
