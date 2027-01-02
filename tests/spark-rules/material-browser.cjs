@@ -116,6 +116,11 @@ const bootstrap = admin => `
    }));
    assert.equal(checkOrder.orders,1);assert.equal(checkOrder.sales,0);assert.equal(checkOrder.product.status,'Draft');
    assert(checkOrder.product.variants.every(v=>v.stockOnHand===null&&v.price===null));
+   await admin.locator('.side-nav [data-view="customers"]').click();
+   await admin.locator('#customerRows').getByText('Emulator Customer').waitFor();
+   await admin.locator('.side-nav [data-view="reports"]').click();
+   await admin.waitForFunction(()=>document.querySelector('#reportOrders').textContent==='1');
+   assert(await admin.locator('#reportCatalogue').isVisible());
    await admin.locator('.side-nav [data-view="products"]').click();
    console.log('PASS: Mobile owner workspace across 4 widths, separate tools, draft filters, private order create/update, no sale/stock mutation.');
    // Publication and purchase fixtures exist only inside the emulator.
@@ -466,4 +471,5 @@ const bootstrap = admin => `
    console.log('PASS: Chromium mobile storefront, all 14 images/colors, 3 cards, admin draft import/edit/save, idempotency, Firebase writes, blocked unknown commerce, variant basket/WhatsApp, stale price and legacy outfit.');
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));await env.cleanup();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
 

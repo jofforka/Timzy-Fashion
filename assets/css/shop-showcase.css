@@ -558,3 +558,13 @@ body.page-shop.timzy-public.collection-materials .site-header .brand-name {color
  .page-shop .showcase-card__buy{padding:8px;font-size:12px;min-height:44px}
  .page-shop .showcase-card__reference{font-size:10px}
 }
+
+
+.collection-more{display:flex;justify-content:center;margin-block:24px 12px}
+.collection-more button{min-height:48px;min-width:min(260px,100%);border-radius:12px}
+.collection-more button[hidden]{display:none!important}
+@media(max-width:620px){
+ .showcase-card__title{overflow-wrap:anywhere}
+ .showcase-card__body{min-width:0}
+ .collection-more button{width:100%}
+}

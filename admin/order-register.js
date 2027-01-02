@@ -96,5 +96,6 @@
     }catch(error){if(session===state.session&&owner())toast(error.message||"Order could not be saved.");}
     finally{inFlight=false;submit.disabled=false;$("cancelOrderBtn").disabled=false;$("newOrderBtn").disabled=!ready;}
   });
-  window.TimzyOrders={load,clear};
+  window.TimzyOrders={load,clear,snapshot:()=>owner()&&ready?{ready:true,rows:rows.map(r=>({...r}))}:{ready:false,rows:[]}};
 })();
+

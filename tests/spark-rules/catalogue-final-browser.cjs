@@ -251,6 +251,25 @@ const bootstrap = admin => `
   await admin.locator('#reviewCatalogueLaunch').click();
   await admin.locator('#catalogueLaunchPreview').waitFor();
   assert.match(await admin.locator('#catalogueLaunchSummary').innerText(),/^0 records to update/);
+  // Test real owner bulk writes through emulator (never production).
+  await admin.locator('.side-nav [data-view="pricing"]').click();
+  await admin.locator('#deskSearch').fill('Adire');
+  await admin.locator('[data-desk-id="adire"][data-desk-field="v:1:price"]').fill('3200');
+  await admin.locator('#deskSave').click();
+  await admin.waitForFunction(()=>window.TimzyAdmin.state.products.find(p=>p.id==='adire')?.variants[1].price===3200);
+  let deskEdited=await admin.evaluate(async()=>(await TIMZY_FIREBASE.db.collection('products').doc('adire').get()).data());
+  assert.equal(deskEdited.variants[0].price,2500);assert.equal(deskEdited.variants[1].price,3200);assert.equal(deskEdited.variants[2].price,null);assert.equal(deskEdited.stockOnHand,400);assert.equal(deskEdited.tags,edited.tags);
+  await admin.locator('#deskModeStock').click();
+  await admin.locator('[data-desk-id="adire"][data-desk-field="v:2:stockOnHand"]').fill('75');
+  await admin.locator('#deskSave').click();
+  await admin.waitForFunction(()=>window.TimzyAdmin.state.products.find(p=>p.id==='adire')?.stockOnHand===375);
+  deskEdited=await admin.evaluate(async()=>(await TIMZY_FIREBASE.db.collection('products').doc('adire').get()).data());
+  assert.equal(deskEdited.variants[2].stockOnHand,75);assert.equal(deskEdited.variants[1].price,3200);assert.equal(deskEdited.tags,edited.tags);
+  for(const width of [320,390,768,1280]){
+    await admin.setViewportSize({width,height:844});
+    assert(await admin.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+  }
+  console.log('PASS: Mobile pricing workbench, independent variety prices, sourcing stock and transactional edits.');
   assert.deepEqual(errors,[]);
   console.log('PASS: owner catalogue launch, all named products public, 100-yard defaults per variation, independent Adire pricing, photo variety selection and repeat safety.');
 

@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /checkout.html
+Disallow: /login.html
 Sitemap: https://timzyfashion.store/sitemap.xml
+

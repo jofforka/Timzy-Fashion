@@ -174,13 +174,13 @@
     const cardPrice=material?fabricPrice(p):Number(p.price)>0?money(p.price):'Enquire for price';
     const url = app.url(p);
     const image = esc(app.image(p));
-    const referenceLabel = explicitEnquiry(p) ? esc(p.badge) : "Enquiry only";
+    const referenceLabel = explicitEnquiry(p) ? esc(p.badge) : warehouseSourcing(p) ? "Available on request" : "Enquiry only";
     const knownReference = p.badge==="Reference image · enquiry only";
     const referenceNote = knownReference ? (p.id==="hollandis" ? "Historical reference · exact sample not confirmed" : p.id==="high-target" ? "Reference patterns · exact sample not confirmed" : "Reference image · exact sample not confirmed") : image.includes("sample-photo-pending.svg") ? "Exact sample photo pending" : "";
     const soldOut = String(p.status || '').toLowerCase() === 'out of stock' ||
       (Number.isSafeInteger(p.stockOnHand) && p.stockOnHand === 0);
     const preview = p.raw?.sampleListing === true;
-    const enquiry = isEnquiryOnly(p) || (material&&cardPrice==='Enquire for price'&&availability!=='soldout');
+    const enquiry = isEnquiryOnly(p) || (material&&(warehouseSourcing(p)||cardPrice==='Enquire for price')&&availability!=='soldout');
     const confirm = material && availability==='enquiry' && !enquiry;
     const action = preview?'View Sample':material&&availability==='soldout'?'View Details':enquiry?'View &amp; Enquire':soldOut||confirm?'View Details':'View &amp; Buy';
     const actionLabel = preview?' sample preview':material&&availability==='soldout'?' details':enquiry?' and enquire':soldOut||confirm?' details':' and buy';
@@ -254,11 +254,22 @@
   };
 
   const originalRender = app.catalog.render;
+  let visibleLimit=24,lastFilter='';
   app.catalog.render = () => {
     syncFacets();
-    originalRender();
+    const rows=app.catalog.filtered(), key=JSON.stringify([app.activeCategory,app.search,app.sort,filters,rows.map(p=>p.id)]);
+    if(key!==lastFilter){visibleLimit=24;lastFilter=key;}
+    const target=params.get('product');if(target&&app.activeCategory==='Materials'){const i=rows.findIndex(p=>String(p.id)===target);if(i>=visibleLimit)visibleLimit=Math.ceil((i+1)/24)*24;}
+    const more=document.querySelector('#showMoreProducts');
+    if(more&&rows.length>visibleLimit){
+      const oldFiltered=app.catalog.filtered;
+      try {app.catalog.filtered=()=>rows.slice(0,visibleLimit);originalRender();}
+      finally {app.catalog.filtered=oldFiltered;}
+      const count=document.querySelector('#productCount');if(count)count.textContent=rows.length+' products · showing '+visibleLimit;
+      more.hidden=false;more.textContent='Show '+Math.min(24,rows.length-visibleLimit)+' more products';
+    }else{originalRender();if(more)more.hidden=true;}
     const notice = document.querySelector('#catalogSampleNotice');
-    if (notice) notice.hidden = !app.catalog.filtered().some(p => p.raw?.sampleListing === true);
+    if (notice) notice.hidden = !rows.some(p => p.raw?.sampleListing === true);
   };
 
   app.catalog.init = () => {
@@ -275,6 +286,7 @@
       if (discovery) discovery.open = false;
     });
     app.catalog.bind();
+    document.querySelector('#showMoreProducts')?.addEventListener('click',()=>{visibleLimit+=24;app.catalog.render();});
     bindFacets();
     app.catalog.render();
     const title = document.querySelector('#sectionTitle');
