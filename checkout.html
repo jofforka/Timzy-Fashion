@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/style.css?v=8.5"><link rel="stylesheet" href="assets/css/storefront-ui.css?v=3">
+  <link rel="stylesheet" href="assets/css/style.css?v=8.5"><link rel="stylesheet" href="assets/css/storefront-ui.css?v=4">
 </head>
 
 <body class="page-checkout timzy-public"><a class="showcase-skip-link" href="#main-content">Skip to main content</a>
@@ -30,8 +30,8 @@
     <section class="checkout-hero section">
       <div class="container">
         <span class="eyebrow">Timzy Checkout</span>
-        <h1 class="hero-title">Complete your order.</h1>
-        <p class="hero-text">Confirm your details, delivery option, any required tailoring measurements and preferred payment method. Review and send your order summary in WhatsApp; no payment is taken here.</p>
+        <h1 class="hero-title">Review your order.</h1>
+        <p class="hero-text">Review your bag, choose pickup or delivery, then send the order request to Timzy on WhatsApp. Prices, delivery and payment are confirmed by the shop.</p>
 
         <div class="checkout-steps">
           <span>Information</span>
@@ -43,7 +43,8 @@
     </section>
 
     <section class="section checkout-section">
-      <div class="container checkout-layout">
+      <div class="container checkout-empty" id="checkoutEmpty" hidden><h2>Your bag is empty</h2><p>Explore our men’s outfits and fabrics and add a product when you are ready.</p><div class="checkout-empty-actions"><a class="btn btn-primary" href="shop.html">Shop outfits</a><a class="btn btn-outline" href="shop.html?section=materials">Shop fabrics</a></div></div>
+      <div class="container checkout-layout" id="checkoutLayout" hidden>
 
         <form id="checkoutForm" class="checkout-form">
 
@@ -104,8 +105,8 @@
 
             <div class="conditional-box pickup-box" data-delivery-box="Pickup" hidden>
               <strong>Pickup Location</strong>
-              <p>Timzy Fashion, Wuye Market, Abuja.</p>
-              <small>Exact shop address will be updated here.</small>
+              <p>Shop 4, Stella Obasanjo Block, Wuye Market, Abuja.</p>
+              <small>Confirm pickup timing and location with Timzy.</small>
             </div>
           </div>
 
@@ -166,7 +167,7 @@
             <div class="conditional-box visit-box" data-measurement-box="Request Measurement Visit" hidden>
               <strong>Request Measurement Visit — Abuja Only</strong>
               <p>Timzy Fashion, Wuye Market, Abuja.</p>
-              <small>Exact address will be updated once you provide it.</small>
+              <small>Arrange the exact appointment location and timing with Timzy.</small>
 
               <div class="grid-2 visit-fields">
                 <label>Preferred Date <input class="field" type="date" name="visit_date"></label>
@@ -228,31 +229,24 @@
 
         <aside class="checkout-summary">
           <div class="summary-card premium-summary">
-            <span class="eyebrow">Order Summary</span>
-            <h2>Your Bag</h2>
+            <h2>Your bag</h2>
 
             <div id="checkoutItems">
               <p class="notice">Your bag is empty.</p>
             </div>
 
             <div class="order-line total-line">
-              <strong>Total</strong>
+              <strong>Items subtotal</strong>
               <strong id="checkoutTotal">₦0</strong>
             </div>
 
-            <section id="testPayment" hidden><h3>Online payment — test only</h3><p>Pickup orders only. No real money is charged. Custom measurements and delivery must use WhatsApp checkout.</p><button type="button" id="testPayBtn" class="btn btn-outline btn-block">Test payment</button><p id="testPayStatus" role="status"></p></section><button id="clearCartBtn" class="btn btn-outline btn-block" type="button">
+            <p class="checkout-quote-note">Delivery and order total are confirmed by Timzy before payment.</p><section id="testPayment" hidden><h3>Online payment — test only</h3><p>Pickup orders only. No real money is charged. Custom measurements and delivery must use WhatsApp checkout.</p><button type="button" id="testPayBtn" class="btn btn-outline btn-block">Test payment</button><p id="testPayStatus" role="status"></p></section><button id="clearCartBtn" class="btn btn-outline btn-block" type="button">
               Clear Bag
             </button>
           </div>
 
           <div class="summary-card premium-summary">
-            <h3>Timzy Promise</h3>
-            <ul>
-              <li>Premium finishing</li>
-              <li>Custom measurement options</li>
-              <li>Complete styling support</li>
-              <li>WhatsApp order confirmation</li>
-            </ul>
+            <h3>Need help?</h3><p>Confirm fabric, sizing, delivery or payment directly with Timzy.</p><a class="btn btn-outline btn-block" href="https://wa.me/2347062607455" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
           </div>
         </aside>
 
@@ -275,6 +269,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/firebase.js"></script>
-  <script src="assets/js/app.js?v=launch4"></script><script src="assets/js/storefront-ui.js?v=1"></script>
+  <script src="assets/js/app.js?v=launch5"></script><script src="assets/js/storefront-ui.js?v=1"></script>
 <script src="assets/js/public-contact.js?v=3"></script><script src="assets/js/payment-client.js"></script><script src="assets/js/payment-config.js"></script><script src="assets/js/payment-checkout.js"></script></body>
 </html>
+

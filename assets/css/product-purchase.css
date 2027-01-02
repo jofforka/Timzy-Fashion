@@ -160,3 +160,17 @@
   background: #202429;
   border-radius: 8px;
 }
+
+
+/* Keep the important buying controls visually ahead of secondary metadata. */
+.page-product .product-purchase{border-radius:16px;margin-block:14px;padding:16px}
+.page-product .product-purchase h2{font-size:17px;font-weight:700}
+.page-product .product-purchase-actions .btn{min-height:48px;font-size:13px;border-radius:12px}
+.page-product .product-purchase-actions .btn-primary{font-weight:730}
+.page-product .detail-card .lead{font-size:14px;line-height:1.6}
+.page-product .gallery-main{border-radius:15px}
+@media(max-width:620px){
+ .page-product .product-purchase{padding:12px}
+ .page-product .product-purchase-actions .btn{min-height:48px;font-size:12px}
+ .page-product .detail-card h1{font-size:27px}
+}

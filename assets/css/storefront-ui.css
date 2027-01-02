@@ -174,3 +174,75 @@ body.timzy-public .showcase-skip-link {position:fixed;top:-100px;left:12px;z-ind
 body.timzy-public .showcase-skip-link:focus {top:10px}
 body.timzy-public main[id],body.timzy-public section[id] {scroll-margin-top:75px}
 body.timzy-public .contact-card strong {overflow-wrap:anywhere}
+
+
+/* Refined cross-page mobile storefront: restrained gold, larger targets and clear hierarchy. */
+body.timzy-public{--ui-bg:#121417;--ui-surface:#1d2024;--ui-surface-2:#24282d;--ui-line:rgba(255,255,255,.14);--ui-text:#f8f7f3;--ui-muted:#c6c8cc;--ui-accent:#e9c98d;line-height:1.55}
+body.timzy-public .site-header{background:rgba(18,20,23,.97);border-bottom:1px solid var(--ui-line);backdrop-filter:blur(14px)}
+body.timzy-public .nav{min-height:64px}
+body.timzy-public .brand-name{letter-spacing:.06em}
+body.timzy-public .shop-bag-btn{background:#292c30;border-color:#565044;border-radius:12px;min-height:44px}
+body.timzy-public .nav-links a{font-size:13px;font-weight:550}
+body.timzy-public .btn{border-radius:12px;min-height:44px;font-size:14px;padding:11px 16px}
+body.timzy-public .btn-primary{background:var(--ui-accent);color:#1b160e;font-weight:720}
+body.timzy-public .btn:disabled{opacity:.55;cursor:not-allowed}
+body.timzy-public .panel,body.timzy-public .training-card,body.timzy-public .contact-card,body.timzy-public .premium-form-card,body.timzy-public .premium-summary{background:#1d2024;border:1px solid var(--ui-line);border-radius:20px;box-shadow:0 12px 35px #0002}
+body.timzy-public .hero-title{font-weight:740;letter-spacing:-.045em}
+body.timzy-public .hero-text,body.timzy-public .lead{color:var(--ui-muted);font-size:15px}
+body.timzy-public .page-contact .contact-card{min-width:0}
+body.page-contact.timzy-public .contact-card{padding:18px;min-width:0}
+body.page-contact.timzy-public .contact-card strong{font-family:Inter,system-ui,sans-serif;font-size:clamp(17px,1.7vw,21px);font-weight:680;line-height:1.4}
+body.page-contact.timzy-public .contact-card [data-public-contact="address"]{font-size:14px;font-family:Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;line-height:1.5}
+body.page-contact.timzy-public .contact-card [data-public-contact="email"]{font-size:clamp(14px,1.45vw,17px);word-break:normal;overflow-wrap:anywhere}
+body.page-contact.timzy-public .contact-highlight,body.page-training.timzy-public .academy-visual{background:linear-gradient(125deg,#33291b,#1d2024 80%);border-color:rgba(233,201,141,.25)}
+body.page-training.timzy-public .training-card{min-height:0}
+body.page-training.timzy-public .training-card h3{font-family:Inter,system-ui,sans-serif;font-weight:680;font-size:19px;letter-spacing:-.025em}
+body.page-training.timzy-public .training-card p{color:var(--ui-muted);font-size:14px}
+body.page-training.timzy-public .academy-cover{margin:0 0 13px;position:relative;border-radius:14px;overflow:hidden;background:#151719}
+body.page-training.timzy-public .academy-cover img{width:100%;height:180px;object-fit:cover;object-position:center 40%}
+body.page-training.timzy-public .academy-cover figcaption{position:absolute;bottom:0;left:0;right:0;padding:10px;color:#fff;font-size:11px;background:linear-gradient(transparent,#000c)}
+body.page-training.timzy-public .academy-metric{padding:11px 12px;border-radius:12px}
+body.page-checkout.timzy-public .checkout-hero{padding-bottom:8px}
+body.page-checkout.timzy-public .checkout-steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+body.page-checkout.timzy-public .checkout-steps span{flex:1 1 auto;min-width:0;padding:8px 13px;border-radius:999px;border:1px solid #726044;font-size:11px;letter-spacing:.02em}
+body.page-checkout.timzy-public .checkout-layout{align-items:start;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+body.page-checkout.timzy-public .checkout-summary{position:sticky;top:79px;min-width:0;align-self:start}
+body.page-checkout.timzy-public .checkout-summary .summary-card{padding:17px}
+body.page-checkout.timzy-public .checkout-quote-note{font-size:12px;color:var(--ui-muted);margin:12px 0}
+body.page-checkout.timzy-public .checkout-empty{max-width:580px;padding:38px 20px;margin:8px auto 50px;border:1px solid var(--ui-line);border-radius:24px;background:#1d2024;text-align:center}
+body.page-checkout.timzy-public .checkout-empty p{color:var(--ui-muted);line-height:1.6}
+body.page-checkout.timzy-public .checkout-empty-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:18px}
+body.page-checkout.timzy-public .choice-card{border-radius:12px;border:1px solid var(--ui-line);min-height:64px}
+body.page-checkout.timzy-public .choice-card:has(input:checked){border-color:#e9c98d;background:#332d24}
+body.page-checkout.timzy-public .choice-unavailable{opacity:.5;cursor:not-allowed}
+body.page-checkout.timzy-public .checkout-form{min-width:0}
+body.page-checkout.timzy-public .checkout-submit{min-height:52px}
+body.page-checkout.timzy-public .checkout-section{padding-top:17px}
+body.timzy-public .cart-drawer .cart-footer{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+body.timzy-public .cart-drawer .cart-head{border-bottom:1px solid var(--ui-line)}
+body.timzy-public .cart-item{min-width:0}
+body.timzy-public .cart-item b{overflow-wrap:anywhere}
+@media(max-width:800px){
+ body.page-checkout.timzy-public .checkout-layout{grid-template-columns:minmax(0,1fr)}
+ body.page-checkout.timzy-public .checkout-summary{position:static;grid-row:1;display:grid;gap:8px}
+ body.page-checkout.timzy-public .checkout-summary>.summary-card:nth-child(2){display:none}
+}
+@media(max-width:620px){
+ body.timzy-public .nav{min-height:58px}
+ body.timzy-public .nav-toggle{min-width:44px;min-height:44px}
+ body.timzy-public .shop-bag-btn{min-height:44px;padding-inline:10px}
+ body.timzy-public .hero-title{font-size:clamp(27px,7.5vw,35px);line-height:1.15}
+ body.timzy-public .hero-text,body.timzy-public .lead{font-size:14px}
+ body.timzy-public .btn{font-size:13px;padding:10px 12px;min-height:44px}
+ body.timzy-public .section-xl{padding-block:25px}
+ body.page-contact.timzy-public .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ body.page-contact.timzy-public .contact-card{padding:12px;min-width:0;border-radius:15px}
+ body.page-contact.timzy-public .contact-card strong{font-size:16px}
+ body.page-contact.timzy-public .contact-card p{font-size:12px}
+ body.page-training.timzy-public .academy-cover img{height:145px}
+ body.page-training.timzy-public .training-card{padding:16px;border-radius:15px}
+ body.page-checkout.timzy-public .checkout-steps span{padding:7px 8px;font-size:10px}
+ body.page-checkout.timzy-public .premium-form-card,body.page-checkout.timzy-public .premium-summary{border-radius:16px;padding:15px}
+ body.page-checkout.timzy-public .checkout-empty{padding:25px 13px;width:calc(100% - 24px)}
+ body.page-checkout.timzy-public .checkout-submit{margin-bottom:8px}
+}

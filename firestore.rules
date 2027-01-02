@@ -265,9 +265,36 @@ service cloud.firestore {
       allow read: if owner();
       allow write: if false;
     }
+    // Manually recorded WhatsApp enquiries. Owner only, isolated from immutable
+    // payment orders, inventory, sales and investor records.
+    function validShopOrder(d) {
+      return d.keys().hasAll(['customer','phone','reference','delivery','items','status','total','payment','paymentRef','createdBy','createdAt','updatedAt'])
+        && d.keys().hasOnly(['customer','phone','reference','delivery','items','status','total','payment','paymentRef','createdBy','createdAt','updatedAt'])
+        && d.customer is string && d.customer.size() > 0 && d.customer.size() <= 120
+        && d.phone is string && d.phone.size() <= 30
+        && d.reference is string && d.reference.size() <= 120
+        && d.items is string && d.items.size() > 0 && d.items.size() <= 1200
+        && d.delivery in ['To confirm','Pickup','Delivery']
+        && d.status in ['Enquiry','Confirmed','In progress','Ready','Completed','Cancelled']
+        && (d.total == null || (d.total is number && d.total > 0 && d.total <= 1000000000))
+        && d.payment in ['Unconfirmed','Part paid','Paid','Refund pending','Refunded']
+        && d.paymentRef is string && d.paymentRef.size() <= 200
+        && (d.payment == 'Unconfirmed' || (d.total != null && d.paymentRef.size() > 0))
+        && d.createdBy == request.auth.uid && d.createdAt is timestamp && d.updatedAt == request.time;
+    }
+    match /shopOrders/{id} {
+      allow get,list: if owner();
+      allow create: if owner() && validShopOrder(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if owner() && validShopOrder(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+    }
     match /orders/{id} {
       allow read: if owner();
       allow write: if false;
     }
   }
 }
+

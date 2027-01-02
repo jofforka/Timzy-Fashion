@@ -129,7 +129,7 @@ cart:{validationError(){
   if(v&&(stock==null||!Number.isSafeInteger(stock))||stock!=null&&(!Number.isSafeInteger(stock)||totals.get(key)>stock))return 'An item changed stock. Refresh your bag before checkout.';
  }
  return '';
-},list(){const rows=store.get(K.cart,[]);if(!Array.isArray(rows))return [];return rows.filter(x=>x&&typeof x==='object'&&(typeof x.id==='string'||typeof x.id==='number')&&Number.isSafeInteger(x.qty)&&x.qty>0&&Number.isFinite(Number(x.price))&&Number(x.price)>0).map(x=>({...x,price:Number(x.price),stockLimit:Number.isSafeInteger(x.stockLimit)&&x.stockLimit>0?x.stockLimit:null}))},save(x){store.set(K.cart,x);App.cart.render();App.checkout.summaryRender()},add(id){const p=App.products.find(x=>String(x.id)===String(id));if(!p)return toast('Product not found.');if(App.isExplicitEnquiry(p))return toast('This item is enquiry-only. Contact Timzy for details.');if(String(p.status).toLowerCase()==='out of stock')return toast('This product is sold out.');const v=p.variants.length?p.variants[Number($('#fabricColor')?.value||0)]:null;if(p.variants.length&&!$('#fabricColor'))return toast('Choose a color on the product page before adding to bag.');if(p.variants.length&&!v)return toast('Select a valid color.');if(v&&(v.price==null||!Number.isFinite(Number(v.price))||Number(v.price)<=0||v.stockOnHand==null||!Number.isSafeInteger(Number(v.stockOnHand))||Number(v.stockOnHand)<=0))return toast('This color is not available for purchase yet.');if(!v&&p.stockOnHand===0)return toast("This product is sold out.");if(!v&&(!Number.isFinite(Number(p.price))||Number(p.price)<=0))return toast('Price is not confirmed.');const itemId=v?p.id+'::'+v.color:p.id;const c=App.cart.list(),ex=c.find(x=>String(x.id)===String(itemId));if(!v&&ex&&Number.isSafeInteger(p.stockOnHand)&&ex.qty>=p.stockOnHand)return toast('Only '+p.stockOnHand+' units are available.');if(v&&ex&&ex.qty>=Number(v.stockOnHand))return toast('Only '+v.stockOnHand+' units are available.');if(ex)ex.qty+=1;else c.push({id:itemId,productId:p.id,variantColor:v?.color||null,name:p.name+(v?' — '+v.color:''),category:p.category,price:v?Number(v.price):p.price,image:v?.image||App.image(p),stockLimit:v?Number(v.stockOnHand):p.stockOnHand,sampleListing:p.raw?.sampleListing===true,qty:1});App.cart.save(c);toast(`${p.name} added to cart.`)},remove(id){App.cart.save(App.cart.list().filter(x=>String(x.id)!==String(id)))},qty(id,d){App.cart.save(App.cart.list().map(x=>String(x.id)===String(id)?{...x,qty:Math.min(x.stockLimit??Infinity,Math.max(1,x.qty+d))}:x))},total(){return App.cart.list().reduce((s,x)=>s+num(x.price)*x.qty,0)},count(){return App.cart.list().reduce((s,x)=>s+x.qty,0)},mount(){if($('.cart-drawer'))return;document.body.insertAdjacentHTML('beforeend',`<dialog class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true" inert><div class="cart-head"><div><span class="eyebrow">Shopping Bag</span><h3 id="cartTitle">Your Look</h3></div><button class="btn btn-small" type="button" data-cart-close autofocus>Close</button></div><div class="cart-items" id="cartItems"></div><div class="cart-footer"><div class="order-line"><b>Total</b><b class="price" id="cartTotal">₦0</b></div><a class="btn btn-primary btn-block" href="checkout.html">Proceed to Checkout</a><button class="btn btn-outline btn-block" type="button" id="cartWhatsApp">Send to WhatsApp</button></div></dialog>`);$$('[data-open-bag],.floating-bag,.cart-fab').forEach(button=>{button.setAttribute('aria-controls','cartDrawer');button.setAttribute('aria-expanded','false');});document.addEventListener('click',e=>{const opener=e.target.closest('[data-open-bag],.floating-bag,.cart-fab');if(opener)App.cart.open(opener);if(e.target.closest('[data-cart-close]'))App.cart.close();const m=e.target.closest('[data-cart-minus]');if(m)App.cart.qty(m.dataset.cartMinus,-1);const p=e.target.closest('[data-cart-plus]');if(p)App.cart.qty(p.dataset.cartPlus,1);const r=e.target.closest('[data-cart-remove]');if(r)App.cart.remove(r.dataset.cartRemove)});$('#cartWhatsApp')?.addEventListener('click',App.whatsapp.sendBag);
+},list(){const rows=store.get(K.cart,[]);if(!Array.isArray(rows))return [];return rows.filter(x=>x&&typeof x==='object'&&(typeof x.id==='string'||typeof x.id==='number')&&Number.isSafeInteger(x.qty)&&x.qty>0&&Number.isFinite(Number(x.price))&&Number(x.price)>0).map(x=>({...x,price:Number(x.price),stockLimit:Number.isSafeInteger(x.stockLimit)&&x.stockLimit>0?x.stockLimit:null}))},save(x){store.set(K.cart,x);App.cart.render();App.checkout.summaryRender()},add(id){const p=App.products.find(x=>String(x.id)===String(id));if(!p)return toast('Product not found.');if(App.isExplicitEnquiry(p))return toast('This item is enquiry-only. Contact Timzy for details.');if(String(p.status).toLowerCase()==='out of stock')return toast('This product is sold out.');const v=p.variants.length?p.variants[Number($('#fabricColor')?.value||0)]:null;if(p.variants.length&&!$('#fabricColor'))return toast('Choose a color on the product page before adding to bag.');if(p.variants.length&&!v)return toast('Select a valid color.');if(v&&(v.price==null||!Number.isFinite(Number(v.price))||Number(v.price)<=0||v.stockOnHand==null||!Number.isSafeInteger(Number(v.stockOnHand))||Number(v.stockOnHand)<=0))return toast('This color is not available for purchase yet.');if(!v&&p.stockOnHand===0)return toast("This product is sold out.");if(!v&&(!Number.isFinite(Number(p.price))||Number(p.price)<=0))return toast('Price is not confirmed.');const itemId=v?p.id+'::'+v.color:p.id;const c=App.cart.list(),ex=c.find(x=>String(x.id)===String(itemId));if(!v&&ex&&Number.isSafeInteger(p.stockOnHand)&&ex.qty>=p.stockOnHand)return toast('Only '+p.stockOnHand+' units are available.');if(v&&ex&&ex.qty>=Number(v.stockOnHand))return toast('Only '+v.stockOnHand+' units are available.');if(ex)ex.qty+=1;else c.push({id:itemId,productId:p.id,variantColor:v?.color||null,name:p.name+(v?' — '+v.color:''),category:p.category,price:v?Number(v.price):p.price,image:v?.image||App.image(p),stockLimit:v?Number(v.stockOnHand):p.stockOnHand,sampleListing:p.raw?.sampleListing===true,qty:1});App.cart.save(c);toast(`${p.name} added to cart.`)},remove(id){App.cart.save(App.cart.list().filter(x=>String(x.id)!==String(id)))},qty(id,d){App.cart.save(App.cart.list().map(x=>String(x.id)===String(id)?{...x,qty:Math.min(x.stockLimit??Infinity,Math.max(1,x.qty+d))}:x))},total(){return App.cart.list().reduce((s,x)=>s+num(x.price)*x.qty,0)},count(){return App.cart.list().reduce((s,x)=>s+x.qty,0)},mount(){if($('.cart-drawer'))return;document.body.insertAdjacentHTML('beforeend',`<dialog class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true" inert><div class="cart-head"><div><span class="eyebrow">Shopping Bag</span><h3 id="cartTitle">Your Look</h3></div><button class="btn btn-small" type="button" data-cart-close autofocus>Close</button></div><div class="cart-items" id="cartItems"></div><div class="cart-footer"><div class="order-line"><b>Total</b><b class="price" id="cartTotal">₦0</b></div><a class="btn btn-primary btn-block" id="cartCheckout" href="checkout.html">Proceed to Checkout</a><button class="btn btn-outline btn-block" type="button" id="cartWhatsApp">Send to WhatsApp</button><a class="btn btn-primary btn-block" id="cartBrowse" href="shop.html" hidden>Browse collection</a></div></dialog>`);$$('[data-open-bag],.floating-bag,.cart-fab').forEach(button=>{button.setAttribute('aria-controls','cartDrawer');button.setAttribute('aria-expanded','false');});document.addEventListener('click',e=>{const opener=e.target.closest('[data-open-bag],.floating-bag,.cart-fab');if(opener)App.cart.open(opener);if(e.target.closest('[data-cart-close]'))App.cart.close();const m=e.target.closest('[data-cart-minus]');if(m)App.cart.qty(m.dataset.cartMinus,-1);const p=e.target.closest('[data-cart-plus]');if(p)App.cart.qty(p.dataset.cartPlus,1);const r=e.target.closest('[data-cart-remove]');if(r)App.cart.remove(r.dataset.cartRemove)});$('#cartWhatsApp')?.addEventListener('click',App.whatsapp.sendBag);
 $('#cartDrawer')?.addEventListener('cancel',e=>{e.preventDefault();App.cart.close();});
 document.addEventListener('keydown',e=>{
  const drawer=$('#cartDrawer'); if(!drawer?.classList.contains('open'))return;
@@ -166,6 +166,8 @@ document.addEventListener('keydown',e=>{
  drawer.inert=true;drawer.setAttribute('aria-hidden','true');
  (App.cart._returnFocus?.isConnected?App.cart._returnFocus:$('[data-open-bag]'))?.focus({preventScroll:true});
 },render(){const count=App.cart.count();['#bagCount','#cartCount'].forEach(s=>{const e=$(s);if(e)e.textContent=count});const total=$('#cartTotal');if(total)total.textContent=money(App.cart.total());const el=$('#cartItems');if(!el)return;const c=App.cart.list();
+for(const id of ['cartCheckout','cartWhatsApp']){const el=$('#'+id);if(el)el.hidden=!c.length;}
+if($('#cartBrowse'))$('#cartBrowse').hidden=!!c.length;
 const focused=document.activeElement?.closest?.('[data-cart-minus],[data-cart-plus],[data-cart-remove]');
 const action=focused&&['data-cart-minus','data-cart-plus','data-cart-remove'].find(a=>focused.hasAttribute(a));
 const oldId=action&&focused.getAttribute(action);el.innerHTML=c.length?c.map(x=>`<div class="cart-item"><img src="${esc(x.image)}" onerror="this.onerror=null;this.src='assets/img/product-photo-unavailable.svg';this.alt='Product photo unavailable'" alt="${esc(x.name)}"><div><b>${esc(x.name)}</b><small>${esc(x.category)} • ${money(x.price)}</small><div class="qty"><button type="button" data-cart-minus="${esc(x.id)}" aria-label="Decrease quantity of ${esc(x.name)}">−</button><span>${x.qty}</span><button type="button" data-cart-plus="${esc(x.id)}" aria-label="Increase quantity of ${esc(x.name)}">+</button></div></div><button type="button" class="btn btn-small" data-cart-remove="${esc(x.id)}" aria-label="Remove ${esc(x.name)} from bag">×</button></div>`).join(''):'<div class="empty">Your bag is empty.</div>';
@@ -207,6 +209,7 @@ init(){
   });
 
   $('#clearCartBtn')?.addEventListener('click',()=>{
+    if(!App.cart.list().length||!confirm('Remove all products from your bag?'))return;
     App.cart.save([]);
     App.checkout.summaryRender();
   });
@@ -221,7 +224,7 @@ fabricOnly(){
 },
 syncMeasurementSection(){
   const section=$('#measurements');if(!section)return;
-  const skip=App.checkout.fabricOnly();
+  const skip=!App.cart.list().length||App.checkout.fabricOnly();
   section.hidden=skip;
   const step=$('#measurementStep');if(step)step.hidden=skip;
   $$('input[name="measurement"]',section).forEach(x=>x.disabled=skip);
@@ -246,6 +249,12 @@ bindCheckoutUI(){
 
     App.checkout.syncMeasurementSection();
 
+    $$('input[name="payment"]').forEach(input=>{
+      const disabled=(delivery==='Pickup'&&input.value==='Pay on Delivery')||(delivery==='Home Delivery'&&input.value==='Pay on Pickup');
+      if(disabled&&input.checked)$('input[name="payment"][value="Bank Transfer — Confirm Details"]').checked=true;
+      input.disabled=disabled;
+      input.closest('label')?.classList.toggle('choice-unavailable',disabled);
+    });
     const payment=$('input[name="payment"]:checked')?.value || 'Pay Now';
     $$('[data-payment-box]').forEach(x=>x.hidden=x.dataset.paymentBox!==payment);
   };
@@ -265,8 +274,12 @@ summaryRender(){
   const el=$('#checkoutItems');
   if(!el)return;
   const c=App.cart.list();
-  el.innerHTML=c.length?c.map(x=>`<div class="order-line"><span>${esc(x.name)} × ${x.qty}${x.sampleListing?' (sample preview)':''}</span><b>${money(num(x.price)*x.qty)}</b></div>`).join(''):'<p class="notice">Your bag is empty.</p>';
-  if(c.some(x=>x.sampleListing))el.insertAdjacentHTML('afterbegin','<p class="notice" role="note">Sample previews are for testing only and cannot be submitted as real orders. Remove them to place an order.</p>');
+  const empty=$('#checkoutEmpty'),layout=$('#checkoutLayout'),steps=$('.checkout-steps');
+  if(empty)empty.hidden=!!c.length;
+  if(layout)layout.hidden=!c.length;
+  if(steps)steps.hidden=!c.length;
+  el.innerHTML=c.length?c.map(x=>`<div class="order-line"><span>${esc(x.name)} × ${x.qty}${x.sampleListing?' (reference preview)':''}</span><b>${money(num(x.price)*x.qty)}</b></div>`).join(''):'<p class="notice">Your bag is empty.</p>';
+  if(c.some(x=>x.sampleListing))el.insertAdjacentHTML('afterbegin','<p class="notice" role="note">Reference previews cannot be submitted as real orders. Remove them to place an order.</p>');
   const t=$('#checkoutTotal');
   if(t)t.textContent=money(App.cart.total());
   App.checkout.syncMeasurementSection();
@@ -408,3 +421,4 @@ close(){
 whatsapp:{number(){return String(C().whatsapp).replace(/[^0-9]/g,'')},send(m){window.open(`https://wa.me/${App.whatsapp.number()}?text=${encodeURIComponent(m)}`,'_blank','noopener')},async sendBag(){if(App.cart.list().length)await App.loadProducts();const c=App.cart.list();const problem=App.cart.validationError();if(problem)return toast(problem);App.whatsapp.send(c.length?`Hi Timzy Fashion, I want to order:\n\n${c.map(x=>`- ${x.name} x${x.qty}`).join('\n')}\n\nTotal: ${money(App.cart.total())}`:'Hi Timzy Fashion, I want to make an enquiry.')}}};
 document.addEventListener('DOMContentLoaded',App.init);window.Timzy=App;
 })();
+

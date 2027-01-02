@@ -51,10 +51,14 @@ const bootstrap = admin => `
   await admin.goto(base+'/admin/index.html');
   await admin.waitForFunction(()=>window.TimzyAdmin?.state.role==='admin');
   await admin.locator('[data-view="products"]').first().click();
+  await admin.locator('.side-nav [data-view="catalogue"]').click();
+  await admin.locator('#legacyCatalogueTools summary').click();
   await admin.locator('#prepareFinalCatalogueDrafts').click();
   await admin.waitForFunction(()=>document.querySelector('#finalCatalogueDraftStatus')?.textContent.includes('Private drafts created: 9'));
-  await admin.waitForFunction(()=>window.TimzyAdmin.state.products.length===9&&document.querySelector('#productResultCount')?.textContent==='9 of 9 catalogue records · 9 drafts for review');
-  assert.equal(await admin.locator('#productResultCount').textContent(),'9 of 9 catalogue records · 9 drafts for review');
+  await admin.locator('.side-nav [data-view="products"]').click();
+  await admin.waitForFunction(()=>window.TimzyAdmin.state.products.length===9&&document.querySelector('#productResultCount')?.textContent==='9 of 9 products · 9 drafts');
+  assert.equal(await admin.locator('#productResultCount').textContent(),'9 of 9 products · 9 drafts');
+  await admin.locator('#catalogueFilters summary').click();
   await admin.locator('#productStatusFilter').selectOption('Published');
   assert.equal(await admin.locator('#productTable .product-row').count(),0);
   await admin.locator('#productStatusFilter').selectOption('Draft');
@@ -63,8 +67,11 @@ const bootstrap = admin => `
   assert(drafts.every(p=>p.status==='Draft'&&p.price===null&&p.stockOnHand===null));
   assert.equal(drafts.find(p=>p.id==='tf-final-isi-agu-print').variants.length,3);
   await admin.waitForFunction(()=>[...document.querySelectorAll('#productTable img')].every(i=>i.complete&&i.naturalWidth>0));
+  await admin.locator('.side-nav [data-view="catalogue"]').click();
+  await admin.locator('#legacyCatalogueTools summary').click();
   await admin.locator('#prepareFinalCatalogueDrafts').click();
   await admin.waitForFunction(()=>document.querySelector('#finalCatalogueDraftStatus')?.textContent.includes('Private drafts created: 0'));
+  await admin.locator('.side-nav [data-view="products"]').click();
 
   await admin.locator('[data-edit-product="tf-final-isi-agu-ceremonial"]').click();
   assert.equal(await admin.locator('#productForm [name="price"]').inputValue(),'');
@@ -112,6 +119,8 @@ const bootstrap = admin => `
   await admin.waitForFunction(()=>document.querySelector('#productModal').hidden);
   doc=await admin.evaluate(async()=>(await TIMZY_FIREBASE.db.collection('products').doc('existing-concept').get()).data());
   assert.equal(doc.price,null);assert.equal(doc.badge,'Design concept · enquiry only');assert.equal(doc.description,'Existing concept reviewed');
+  await admin.locator('.side-nav [data-view="catalogue"]').click();
+  await admin.locator('#legacyCatalogueTools summary').click();
   await admin.locator('#repairFinalCatalogue').click();
   await admin.waitForFunction(()=>document.querySelector('#finalCatalogueRepairStatus')?.textContent.includes('Guarded records updated: 6'));
   for(const row of api.outfitRows){
@@ -133,6 +142,7 @@ const bootstrap = admin => `
   await admin.reload();
   await admin.waitForFunction(()=>window.TimzyAdmin?.state.products.some(p=>p.id==='legacy-price-review'));
   await admin.locator('[data-view="products"]').first().click();
+  await admin.locator('#catalogueFilters summary').click();
   await admin.locator('#catalogueReviewFilter').selectOption('conflict');
   const legacyRow=admin.locator('.product-row').filter({hasText:'Synthetic legacy price'});
   assert.equal(await legacyRow.count(),1);
@@ -154,6 +164,7 @@ const bootstrap = admin => `
   console.log('PASS: price review filter, validation before writes, preservation of existing conflicting prices on unrelated edits, and deliberate owner correction.');
   await admin.locator('#catalogueReviewFilter').selectOption('All');
   await admin.locator('[data-edit-product="legacy-price-review"]').click();
+  await admin.locator('#fabricProfileFields summary').click();
   await admin.locator('#productForm [name="fabric_width"]').fill('150 cm (synthetic fixture)');
   await admin.locator('#productForm [name="fabric_weight"]').fill('180 GSM (synthetic fixture)');
   await admin.locator('#productForm').evaluate(f=>f.requestSubmit());
@@ -204,3 +215,4 @@ const bootstrap = admin => `
   console.log('PASS: live-like anonymous storefront hides drafts and presents only explicitly labelled reference-category photos with WhatsApp enquiry and no zoom.');
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));await env.cleanup();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
