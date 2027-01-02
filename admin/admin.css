@@ -402,3 +402,31 @@ button:disabled{opacity:.55;cursor:not-allowed}
 }
 @media(max-width:375px){.catalogue-primary{grid-template-columns:1fr}.catalogue-primary .primary-btn{width:100%}.catalogue-filters .view-toolbar{grid-template-columns:1fr}.product-row .row-actions{grid-column:1/-1}.compact-item{grid-template-columns:42px minmax(0,1fr)}.compact-item strong{grid-column:2}.product-row img{width:62px;height:77px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important}}
+
+
+/* Owner's daily workspace: compact, accessible, mobile-first workbench. */
+.business-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.business-quick button{min-height:76px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:13px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#26251f,#1b1d20);color:var(--text);cursor:pointer}
+.business-quick strong{font-size:15px}.business-quick span{font-size:12px;color:#c5bfae}
+.desk-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.desk-controls{display:grid;gap:10px;margin-bottom:12px}
+.desk-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.desk-tabs button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#23262a;color:var(--text);font-weight:700}
+.desk-tabs button[aria-pressed=true]{background:#d1ad6e;color:#161616;border-color:#d1ad6e}
+.desk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.desk-product{min-width:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:#191b1e;overflow-wrap:anywhere}
+.desk-product header{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:12px}
+.desk-product header img{width:54px;height:62px;object-fit:cover;border-radius:8px;background:#25272a}
+.desk-product h3{font-size:16px;margin:0 0 4px;font-family:Inter,system-ui,sans-serif}
+.desk-product small,.desk-hint{color:#c0b9ac;font-size:12px;line-height:1.45}
+.desk-fields,.desk-variants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.desk-fields label,.desk-variants label{min-width:0;display:grid;gap:5px;font-size:12px}
+.desk-fields input,.desk-fields select,.desk-variants input{width:100%;min-width:0;min-height:44px;font-size:16px}
+.desk-page,.desk-save{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px}
+.desk-save{position:sticky;bottom:10px;z-index:3;background:rgba(20,22,25,.98);border:1px solid var(--line);border-radius:13px;padding:10px;box-shadow:0 8px 28px #0008}
+.desk-save p{flex:1;min-width:120px;font-size:12px;margin:0}
+.desk-save button{min-height:44px}
+.desk-product:focus-within{border-color:#d1ad6e}
+@media(max-width:980px){.desk-save{bottom:calc(72px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:700px){.business-quick{grid-template-columns:1fr 1fr}.business-quick button:last-child:nth-child(odd){grid-column:1/-1}.desk-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:375px){.desk-fields,.desk-variants{grid-template-columns:1fr}.desk-save p{flex-basis:100%}.desk-save .primary-btn{flex:1}}

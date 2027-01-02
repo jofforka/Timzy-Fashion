@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="admin.css?v=production1">
+  <link rel="stylesheet" href="admin.css?v=production3">
 </head>
 <body>
   <div id="adminLogin" class="auth-screen">
@@ -40,10 +40,13 @@
         <span class="nav-group" data-operations-only>Workspace</span>
         <button class="active" data-view="dashboard" data-operations-only>Dashboard</button>
         <button data-view="products" data-operations-only>Products</button>
+        <button data-view="pricing" data-admin-only>Pricing &amp; stock</button>
         <button data-view="orders" data-operations-only>Orders</button>
+        <button data-view="customers" data-admin-only>Customers</button>
         <button data-view="sales" data-operations-only>Sales</button>
         <button data-view="restock" data-operations-only>Restock Requests</button>
         <button data-view="expenses" data-operations-only>Expenses</button>
+        <button data-view="reports" data-admin-only>Reports &amp; exports</button>
         <span class="nav-group" data-admin-only>Administration</span>
         <button data-view="settings" data-admin-only>Settings</button>
         <button data-view="contact" data-admin-only>Contact Information</button>
@@ -83,12 +86,17 @@
           <article data-admin-only><span>Expenses</span><strong id="statExpenses">—</strong></article>
         </div>
 
+        <div class="business-quick" data-admin-only>
+          <button type="button" data-view="pricing"><strong>Set prices &amp; stock</strong><span>Review products together →</span></button>
+          <button type="button" data-view="orders"><strong>Manage orders</strong><span>Enquiry to completion →</span></button>
+          <button type="button" data-view="reports"><strong>Reports &amp; exports</strong><span>Download shop records →</span></button>
+        </div>
         <section class="admin-card action-panel" data-admin-only>
           <div class="card-head"><h2>Needs attention</h2></div>
           <div class="review-links">
             <button data-review-jump="draft"><span>Drafts for review</span><strong id="reviewDrafts">—</strong></button>
-            <button data-review-jump="unpriced"><span>Price unconfirmed</span><strong id="reviewUnpriced">—</strong></button>
-            <button data-review-jump="stock"><span>Stock not recorded</span><strong id="reviewStock">—</strong></button>
+            <button data-review-jump="unpriced"><span>Published prices missing</span><strong id="reviewUnpriced">—</strong></button>
+            <button data-review-jump="stock"><span>Stock not recorded (non-bespoke)</span><strong id="reviewStock">—</strong></button>
             <button data-review-jump="conflict"><span>Price conflicts</span><strong id="reviewConflicts">—</strong></button>
           </div>
         </section>
@@ -124,9 +132,31 @@
           <select id="catalogueReviewFilter" aria-label="Filter catalogue review"><option value="All">All review states</option><option value="conflict">Conflicting price fields</option><option value="unpriced">Price unconfirmed</option><option value="reference">Reference / design concept</option><option value="stock">Stock not recorded</option></select>
           <button type="button" id="clearProductFilters" class="secondary-btn">Clear filters</button></div>
           </details>
-          <button data-view="catalogue" data-admin-only class="subtle-link" type="button">Catalogue tools ↗</button>
+          <div class="desk-links" data-admin-only><button data-view="pricing" class="secondary-btn" type="button">Bulk pricing &amp; stock</button><button data-view="catalogue" class="subtle-link" type="button">Catalogue tools ↗</button></div>
         </div>
         <p id="productResultCount" role="status" aria-live="polite"></p><div id="productTable" class="product-table"></div>
+      </section>
+
+      <section id="pricingView" class="admin-view" hidden>
+        <div class="dashboard-intro"><div><h2>Pricing &amp; inventory</h2><p>Set customer prices per yard or unit and edit recorded quantities. Changes are staged until you save.</p></div><button data-view="products" type="button" class="secondary-btn">Products</button></div>
+        <div class="desk-controls admin-card">
+          <div class="desk-tabs" aria-label="Pricing or stock"><button type="button" id="deskModePrice" aria-pressed="true">Pricing</button><button type="button" id="deskModeStock" aria-pressed="false">Inventory</button></div>
+          <div class="desk-fields"><label><span>Search product or variety</span><input id="deskSearch" type="search" placeholder="Search catalogue"></label><label><span>Review filter</span><select id="deskFilter"><option value="unpriced">Missing prices</option><option value="all">All published records</option><option value="conflict">Price conflicts</option><option value="sourced">Warehouse sourcing</option><option value="unknown">Stock not recorded</option><option value="confirmed">Recorded stock</option><option value="made">Made to measure</option></select></label></div>
+          <p class="desk-hint">Warehouse quantities do not guarantee shelf stock. Reference listings remain enquiry-only; verify photos and availability in the individual product editor before changing their status.</p>
+          <p id="deskCount" role="status"></p>
+        </div>
+        <div id="deskRows" class="desk-grid"></div>
+        <div class="desk-page"><button type="button" id="deskPrev" class="secondary-btn">← Previous</button><button type="button" id="deskNext" class="secondary-btn">Next →</button></div>
+        <div class="desk-save"><p id="deskPending" role="status">No unsaved changes</p><button type="button" id="deskDiscard" class="secondary-btn" disabled>Discard</button><button type="button" id="deskSave" class="primary-btn" disabled>Save reviewed changes</button></div>
+      </section>
+      <section id="customersView" class="admin-view" hidden>
+        <div class="dashboard-intro"><div><h2>Customer history</h2><p>Private customer records from the order register. No new customer information is collected.</p></div><button data-view="orders" type="button" class="secondary-btn">Orders</button></div>
+        <div class="admin-card"><label>Search customers<input id="customerSearch" type="search" placeholder="Name, phone or reference"></label><p id="customerStatus" role="status">Loading…</p><div id="customerRows" class="desk-grid"></div></div>
+      </section>
+      <section id="reportsView" class="admin-view" hidden>
+        <div class="dashboard-intro"><div><h2>Shop reports</h2><p>Export the records currently loaded by your workspace. These are operational summaries, not complete accounting statements.</p></div></div>
+        <div class="stats-grid"><article><span>Products</span><strong id="reportProductCount">—</strong></article><article><span>Loaded sales</span><strong id="reportSales">—</strong></article><article><span>Loaded expenses</span><strong id="reportExpenses">—</strong></article><article><span>Loaded orders</span><strong id="reportOrders">—</strong></article></div>
+        <section class="admin-card"><h2>Export records</h2><p>Files download to your device. Store private files securely. Sales, expenses and orders may be limited to the latest 100 records in each register.</p><div class="business-quick"><button type="button" id="reportCatalogue"><strong>Catalogue CSV</strong><span>Prices, options and stock</span></button><button type="button" id="reportFinance"><strong>Finance CSV</strong><span>Loaded sales and expenses</span></button><button type="button" id="reportOrdersExport"><strong>Private orders JSON</strong><span>Owner-only backup of loaded orders</span></button></div></section>
       </section>
 
       <section id="catalogueView" class="admin-view" hidden>
@@ -391,7 +421,7 @@
             </div>
 
             <label>Description<textarea name="description" rows="5"></textarea></label>
-            <label>Tags<input name="tags" placeholder="Wedding, Executive, Traditional"></label>
+            <label>Tags<input name="tags" placeholder="Wedding, Executive, Traditional"><small>Keep Warehouse sourcing until exact samples and available stock are verified. Remove that tag only after checking every variety, actual quantity and price; reference-only badges must remain until the corresponding photos are confirmed.</small></label>
 
             <div class="toggle-row">
               <label><input type="checkbox" name="featured"> Feature on Homepage</label>
@@ -463,9 +493,10 @@
   <script src="../assets/js/firebase.js"></script>
   <script src="product-placement.js?v=1"></script>
   <script src="outfit-atelier-import.js?v=1"></script>
-  <script src="../assets/js/fabric-profile.js?v=2"></script><script src="material-research-import.js?v=2"></script><script src="mens-fabric-drafts.js?v=3"></script><script src="material-catalogue-repair.js?v=3"></script><script src="outfit-concept-publication.js?v=1"></script><script src="catalogue-edit-policy.js?v=5"></script><script src="catalogue-finalization.js?v=1"></script><script src="catalogue-launch.js?v=1"></script><script src="admin.js?v=production2"></script>
+  <script src="../assets/js/fabric-profile.js?v=2"></script><script src="material-research-import.js?v=2"></script><script src="mens-fabric-drafts.js?v=3"></script><script src="material-catalogue-repair.js?v=3"></script><script src="outfit-concept-publication.js?v=1"></script><script src="catalogue-edit-policy.js?v=5"></script><script src="catalogue-finalization.js?v=1"></script><script src="catalogue-launch.js?v=1"></script><script src="admin.js?v=production3"></script>
   <script src="spark-roles.js?v=investor-ledger-2"></script>
-  <script src="order-register.js?v=1"></script>
+  <script src="order-register.js?v=2"></script>
+  <script src="business-desk.js?v=1"></script>
 </body>
 </html>
 

@@ -246,3 +246,11 @@ body.timzy-public .cart-item b{overflow-wrap:anywhere}
  body.page-checkout.timzy-public .checkout-empty{padding:25px 13px;width:calc(100% - 24px)}
  body.page-checkout.timzy-public .checkout-submit{margin-bottom:8px}
 }
+
+
+/* Mobile finishing: accessible form controls, safe footer/navigation spacing. */
+@media(max-width:620px){
+ body.timzy-public input:not([type=checkbox]):not([type=radio]),body.timzy-public select,body.timzy-public textarea{font-size:16px}
+ body.timzy-public .shop-footer a{min-height:44px;display:inline-flex;align-items:center}
+ body.timzy-public .checkout-summary{scroll-margin-top:88px}
+}

@@ -36,23 +36,45 @@ bindGlobalActions(){
     }
   });
 },
-async loadProducts(){
+async loadProducts({forceFresh=false}={}){
+  if(/\/(?:training|contact|policies)\.html$/.test(location.pathname)&&!App.cart.list().length){App.products=[];return;}
   const fb=window.TIMZY_FIREBASE;
   const collectionName=window.TIMZY_CONFIG?.collections?.products||"products";
 
   if(fb?.db){
     try{
+      // Browse-to-product navigation may reuse the public collection context for
+      // related-product links, but always fetch the selected product from the server.
+      // Checkout and catalogue refreshes always use a fresh public query.
+      const productId = document.querySelector('#productDetails') ? new URLSearchParams(location.search).get('id') : null;
+      const cacheKey='timzy.public.catalogue.v1';
+      let cached=null;
+      try{cached=JSON.parse(sessionStorage.getItem(cacheKey)||'null');}catch{}
+      if(!forceFresh&&productId&&cached&&Array.isArray(cached.rows)&&Date.now()-cached.time>=0&&Date.now()-cached.time<90000){
+        const others=cached.rows.filter(p=>p.id!==productId&&['Published','Out of Stock'].includes(p.status));
+        // Related products are browse context only. Never use cached selected-product
+        // stock or price, including after the product is unpublished or inaccessible.
+        try{
+          const detail=await fb.db.collection(collectionName).doc(productId).get({source:'server'});
+          const selected=detail.exists?{id:detail.id,...detail.data()}:null;
+          App.products=App.normalize(selected&&['Published','Out of Stock'].includes(selected.status)?[selected,...others.map(p=>({...p,sampleListing:true}))]:others.map(p=>({...p,sampleListing:true})));
+        }catch(error){
+          App.products=App.normalize(others.map(p=>({...p,sampleListing:true})));
+        }
+        return;
+      }
       // Firestore rules are not filters. Public queries must explicitly
       // constrain status so draft product data cannot be fetched.
       const snapshot=await fb.db.collection(collectionName)
-        .where('status','in',['Published','Out of Stock']).get();
+        .where('status','in',['Published','Out of Stock']).get({source:'server'});
       const firestoreProducts=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
-
-      if(firestoreProducts.length){
-        App.products=App.normalize(firestoreProducts);
-        console.log(`Loaded ${App.products.length} products from Firestore.`);
-        return;
+      if(document.querySelector('#productGrid')){
+        try{sessionStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),rows:firestoreProducts}));}catch{}
       }
+
+      App.products=App.normalize(firestoreProducts);
+      console.log(`Loaded ${App.products.length} products from Firestore.`);
+      return;
     }catch(error){
       console.warn("Firestore product load failed. Falling back to products.json.",error);
     }
@@ -82,7 +104,7 @@ normalize(rows){return rows.filter(p=>p&&!['hidden','deleted','draft'].includes(
   return 'assets/img/'+x;
 });return{id,sku:p.sku||id,name:p.name||p.productName||'Timzy Product',category:p.category||'Collection',productType:p.productType||'',status:p.status||'Published',stockOnHand:Number.isSafeInteger(p.stockOnHand)?p.stockOnHand:null,price:num(p.salePrice)>0?p.salePrice:p.price,color:p.color||p.colour||'As shown',sizes:p.sizes??p.size??'',badge:p.badge||'',featured:p.featured===true||String(p.featured).toLowerCase()==='true',tags:p.tags||'',fabricType:p.fabricType||p.fabric||'',measurementRequired:p.measurementRequired===true||String(p.measurementRequired).toLowerCase()==='true',deliveryEstimate:p.deliveryEstimate||'7–14 business days after confirmation',description:p.description||'Premium Timzy Fashion piece.',instagramVideoUrl:p.instagramVideoUrl||p.videoUrl||'',images:[...new Set(imgs)],variants:Array.isArray(p.variants)?p.variants:[],raw:p}})},
 image(p){return p.images?.[0]||p.variants?.[0]?.image||'assets/img/product-photo-unavailable.svg'},url(p){return`product.html?id=${encodeURIComponent(p.id)}`},
-isExplicitEnquiry(p){return /^(Design concept|Reference image) · enquiry only$/.test(String(p?.badge || ''));},
+isExplicitEnquiry(p){return /^(Design concept|Reference image) · enquiry only$/.test(String(p?.badge || '')) || String(p?.tags||'').split(',').some(t=>t.trim()==='Warehouse sourcing');},
 card(p){return`<article class="product-card" data-product-id="${esc(p.id)}"><a class="product-card-link" href="${App.url(p)}"><div class="product-media"><img loading="lazy" src="${esc(App.image(p))}" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='assets/img/product-photo-unavailable.svg';this.alt='Product photo unavailable'">${p.badge?`<span class="product-badge">${esc(p.badge)}</span>`:''}</div><div class="product-info"><h3>${esc(p.name)}</h3><div class="product-meta"><span>${esc(p.category)}</span><span class="price">${num(p.price)>0?money(p.price):"Enquire for price"}</span></div></div></a><div class="product-actions"><button type="button" class="icon-btn" data-wishlist="${esc(p.id)}">♡</button>${p.variants.length?`<a class="btn btn-small btn-soft" href="${App.url(p)}">Choose color</a>`:`<button type="button" class="btn btn-small btn-soft" data-add-bag="${esc(p.id)}">Add</button>`}</div></article>`},
 featured(){const el=$("#featuredProducts");if(!el)return;const rows=App.products.filter(p=>p.featured).slice(0,8);el.innerHTML=(rows.length?rows:App.products.slice(0,8)).map(App.card).join('')||'<div class="empty">No products yet.</div>'},
 catalog:{init(){if(!$("#productGrid"))return;const c=new URLSearchParams(location.search).get('category');if(c)App.activeCategory=c;App.catalog.chips();App.catalog.bind();App.catalog.render()},categories(){return['All',...new Set(App.products.map(p=>p.category).filter(Boolean))]},chips(){const el=$("#chips");if(!el)return;el.innerHTML=App.catalog.categories().map(c=>`<button class="chip ${c===App.activeCategory?'active':''}" type="button" data-category="${esc(c)}">${esc(c)}</button>`).join('')},bind(){$("#chips")?.addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;App.activeCategory=b.dataset.category;App.catalog.chips();App.catalog.render()});$("#search")?.addEventListener('input',e=>{App.search=e.target.value.toLowerCase().trim();App.catalog.render()});$("#sortProducts")?.addEventListener('change',e=>{App.sort=e.target.value;App.catalog.render()})},filtered(){let r=App.products.filter(p=>(App.activeCategory==='All'||p.category===App.activeCategory)&&(!App.search||JSON.stringify(p).toLowerCase().includes(App.search)));if(App.sort==='price-low')r.sort((a,b)=>num(a.price)-num(b.price));if(App.sort==='price-high')r.sort((a,b)=>num(b.price)-num(a.price));if(App.sort==='name')r.sort((a,b)=>a.name.localeCompare(b.name));if(App.sort==='newest')r.reverse();if(App.sort==='featured')r.sort((a,b)=>Number(b.featured)-Number(a.featured));return r},render(){const g=$("#productGrid");if(!g)return;const rows=App.catalog.filtered();g.innerHTML=rows.length?rows.map(App.card).join(''):'<div class="empty">No matching products.</div>';const c=$("#productCount");if(c)c.textContent=`${rows.length} product${rows.length===1?'':'s'}`}},
@@ -189,7 +211,7 @@ init(){
     const button = f.querySelector('[type="submit"]');
     if (button) button.disabled = true;
     try {
-    await App.loadProducts();
+    await App.loadProducts({forceFresh:true});
     const d=Object.fromEntries(new FormData(f).entries());
     if(!App.cart.list().length)return toast('Your bag is empty.');
     const problem=App.cart.validationError();
@@ -418,7 +440,8 @@ close(){
   document.body.classList.remove('modal-open');
   setTimeout(()=>modal.remove(),180);
 }},
-whatsapp:{number(){return String(C().whatsapp).replace(/[^0-9]/g,'')},send(m){window.open(`https://wa.me/${App.whatsapp.number()}?text=${encodeURIComponent(m)}`,'_blank','noopener')},async sendBag(){if(App.cart.list().length)await App.loadProducts();const c=App.cart.list();const problem=App.cart.validationError();if(problem)return toast(problem);App.whatsapp.send(c.length?`Hi Timzy Fashion, I want to order:\n\n${c.map(x=>`- ${x.name} x${x.qty}`).join('\n')}\n\nTotal: ${money(App.cart.total())}`:'Hi Timzy Fashion, I want to make an enquiry.')}}};
+whatsapp:{number(){return String(C().whatsapp).replace(/[^0-9]/g,'')},send(m){window.open(`https://wa.me/${App.whatsapp.number()}?text=${encodeURIComponent(m)}`,'_blank','noopener')},async sendBag(){if(App.cart.list().length)await App.loadProducts({forceFresh:true});const c=App.cart.list();const problem=App.cart.validationError();if(problem)return toast(problem);App.whatsapp.send(c.length?`Hi Timzy Fashion, I want to order:\n\n${c.map(x=>`- ${x.name} x${x.qty}`).join('\n')}\n\nTotal: ${money(App.cart.total())}`:'Hi Timzy Fashion, I want to make an enquiry.')}}};
 document.addEventListener('DOMContentLoaded',App.init);window.Timzy=App;
 })();
+
 

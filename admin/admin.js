@@ -128,7 +128,7 @@
     state.role = null;
     state.uid = null;
     state.products = []; state.sales = []; state.expenses = []; state.settings = {}; state.expenseRequests = []; state.restockRequests = []; state.publicContact = {};
-    window.TimzyOrders?.clear(); clearProductFilters(false); closeSidebar(false); $("#workspaceLoadStatus").hidden=true; $("#legacyCatalogueTools").open=false;
+    window.TimzyOrders?.clear(); window.TimzyBusinessDesk?.clear(); clearProductFilters(false); closeSidebar(false); $("#workspaceLoadStatus").hidden=true; $("#legacyCatalogueTools").open=false;
     $("#productModal").hidden = true;
     document.body.classList.remove('editor-open');
     $("#productForm").reset(); $("#settingsForm").reset();
@@ -280,6 +280,7 @@
     renderRecords("expenses");
     renderSettings();
     renderOperations();
+    if(state.role==="admin"){if(state.view==="pricing")window.TimzyBusinessDesk?.render();if(state.view==="reports")window.TimzyBusinessDesk?.reports();}
   }
 
   function renderStats() {
@@ -292,7 +293,7 @@
     $("#catalogueDrafts").textContent=drafts;
     $("#reviewDrafts").textContent=drafts;
     for(const [id,key] of [["reviewUnpriced","unpriced"],["reviewStock","stock"],["reviewConflicts","conflict"]]) {
-      $("#"+id).textContent=state.products.filter(p=>catalogueEdit.needsReview(p,key)).length;
+      $("#"+id).textContent=state.products.filter(p=>(key==="unpriced"?p.status==="Published":key==="stock"?p.status==="Published"&&p.productType!=="Custom Sewing":true)&&catalogueEdit.needsReview(p,key)).length;
     }
     $("#salesStatLabel").textContent = state.role === 'staff' ? 'Your recorded sales (up to 100 records)' : 'Recorded sales (up to 100 records)';
     $("#statSales").textContent = money(state.sales.reduce((sum, item) => sum + Number(item.amount || 0), 0));
@@ -317,7 +318,7 @@
     return state.products.filter(product => {
       const matchesSearch = !search || JSON.stringify(product).toLowerCase().includes(search);
       const matchesCategory = category === "All" || product.category === category;
-      return matchesSearch && matchesCategory && catalogueEdit.needsReview(product,review) && (status === "All" || (product.status || "Published") === status) && (section === "All" || placement.sectionOf(product) === section);
+      return matchesSearch && matchesCategory && !(review==="stock"&&product.productType==="Custom Sewing") && catalogueEdit.needsReview(product,review) && (status === "All" || (product.status || "Published") === status) && (section === "All" || placement.sectionOf(product) === section);
     });
   }
 
@@ -337,7 +338,7 @@
     if(state.role!=="admin")return;
     clearProductFilters(false);
     if(review==="draft")$("#productStatusFilter").value="Draft";
-    else $("#catalogueReviewFilter").value=review;
+    else {$("#catalogueReviewFilter").value=review;if(review==="unpriced"||review==="stock")$("#productStatusFilter").value="Published";}
     switchView("products"); renderCategoryFilter(); renderProducts();
   }
 
@@ -440,7 +441,7 @@
     $(".sidebar [data-view]:not([hidden])")?.focus();
   }
   function switchView(view) {
-    const allowed = state.role === 'admin' ? ['dashboard','products','orders','sales','expenses','restock','settings','contact','accounts','allocations','catalogue'] : state.role === 'staff' ? ['dashboard','products','orders','sales','expenses','restock'] : ['portfolio'];
+    const allowed = state.role === 'admin' ? ['dashboard','products','pricing','orders','customers','sales','expenses','restock','reports','settings','contact','accounts','allocations','catalogue'] : state.role === 'staff' ? ['dashboard','products','orders','sales','expenses','restock'] : ['portfolio'];
     if (!allowed.includes(view)) return;
     state.view = view;
     if (view === 'accounts' || view === 'allocations') window.TimzyRoles?.loadAccounts().catch(error => toast(error.message));
@@ -449,13 +450,18 @@
       const active=button.dataset.view===view;button.classList.toggle("active",active);
       if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
     });
-    const labels={dashboard:"Dashboard",products:"Products",orders:"Orders",sales:"Sales",expenses:"Expenses",restock:"Restock requests",settings:"Settings",contact:"Contact information",accounts:"Account permissions",allocations:"Investor products",portfolio:"My products",catalogue:"Catalogue tools"};
+    const labels={dashboard:"Dashboard",products:"Products",pricing:"Pricing & stock",customers:"Customers",reports:"Reports & exports",orders:"Orders",sales:"Sales",expenses:"Expenses",restock:"Restock requests",settings:"Settings",contact:"Contact information",accounts:"Account permissions",allocations:"Investor products",portfolio:"My products",catalogue:"Catalogue tools"};
     $("#viewTitle").textContent=labels[view];
-    $("#quickAddProduct").hidden=state.role!=="admin"||view==="products"||view==="catalogue";
+    $("#quickAddProduct").hidden=state.role!=="admin"||["products","catalogue","pricing","customers","reports"].includes(view);
     if(view!=="catalogue")$("#legacyCatalogueTools").open=false;
     closeSidebar(false);
     window.scrollTo?.({top:0,behavior:"instant"});
-    if(view==="orders"&&state.role==="admin")window.TimzyOrders?.load();
+    if(state.role==="admin"){
+      if(view==="pricing")window.TimzyBusinessDesk?.render();
+      if(view==="orders"||view==="customers"||view==="reports")window.TimzyOrders?.load().then(()=>{if(state.view==="customers")window.TimzyBusinessDesk?.customers();if(state.view==="reports")window.TimzyBusinessDesk?.reports();});
+      if(view==="customers")window.TimzyBusinessDesk?.customers();
+      if(view==="reports")window.TimzyBusinessDesk?.reports();
+    }
   }
 
   function populateMaterialOptions(selected = "") {
@@ -1569,7 +1575,7 @@
     });
   }
 
-  window.TimzyAdmin = {state, escapeHTML, money, toast, imageOf};
+  window.TimzyAdmin = {state, escapeHTML, money, toast, imageOf, async reloadCatalogue(){ await loadProducts();renderAll(); }};
   document.addEventListener("DOMContentLoaded", init);
 })();
 
